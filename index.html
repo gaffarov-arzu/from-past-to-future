@@ -43,7 +43,7 @@ button{font:14px system-ui}
 <div id="jm" hidden><div id="jc"><h3>JSON yedek</h3>
 <p>Telefonda en kolayı: <b>Kopyala</b>, sonra Notlar'a yapıştır. Geri yüklemek için aşağıdaki kutuya yapıştırıp <b>Metinden yükle</b>'ye bas.</p>
 <textarea id="jt" spellcheck="false"></textarea>
-<div id="jb"><button class="tb" id="jcopy">Kopyala</button><button class="tb" id="jdl">Dosya olarak indir</button><button class="tb" id="jtxt">Metinden yükle</button><button class="tb" id="jfile">Dosyadan yükle</button><button class="tb" id="jx">Kapat</button></div>
+<div id="jb"><button class="tb" id="jcopy">Kopyala</button><button class="tb" id="jdl">Dosya indir / paylaş</button><button class="tb" id="jtxt">Metinden yükle</button><button class="tb" id="jfile">Dosyadan yükle</button><button class="tb" id="jx">Kapat</button></div>
 <input type="file" id="up" accept=".json,application/json,text/plain" hidden><div id="js"></div></div></div>
 <script>
 const NS="http://www.w3.org/2000/svg",sv=document.getElementById("sv");
@@ -113,7 +113,7 @@ kayit.onclick=()=>{save();stt("Kaydedildi ✓")};
 go.onclick=toArzu;
 /* JSON yedek */
 let dns=null;
-(async()=>{try{dns=await claude.use("downloads")}catch(e){}if(!dns)jdl.hidden=true})();
+(async()=>{try{dns=await claude.use("downloads")}catch(e){}})();
 const dump=()=>JSON.stringify(state(),null,2);
 jbtn.onclick=()=>{jt.value=dump();jst("");jm.hidden=false};
 jx.onclick=()=>{jm.hidden=true};
@@ -122,10 +122,13 @@ jcopy.onclick=async()=>{jt.value=dump();
  try{await navigator.clipboard.writeText(jt.value);jst("Kopyalandı ✓")}
  catch(e){jt.focus();jt.select();let ok=false;try{ok=document.execCommand("copy")}catch(_){}
   jst(ok?"Kopyalandı ✓":"Metin seçildi: uzun basıp Kopyala'yı seç.",!ok)}};
-jdl.onclick=()=>{if(!dns){jst("Bu cihazda dosya indirme yok; Kopyala'yı kullan.",true);return}
- dns.save({filename:"arzu-iplar-"+new Date().toISOString().slice(0,10)+".json",data:dump()})
-  .then(()=>jst("İndirme başlatıldı ✓"))
-  .catch(e=>{const c=e&&e.code;jst(c=="declined"?"İndirme iptal edildi.":"Dosya indirilemedi; Kopyala'yı kullan.",true)})};
+jdl.onclick=async()=>{
+ const name="arzu-iplar-"+new Date().toISOString().slice(0,10)+".json",txt=dump(),file=new File([txt],name,{type:"application/json"});
+ const canShare=()=>navigator.canShare&&navigator.canShare({files:[file]});
+ if(dns){try{await dns.save({filename:name,data:txt});jst("İndirme başlatıldı ✓");return}catch(e){if(e&&e.code=="declined"){jst("İndirme iptal edildi.",true);return}}}
+ try{if(canShare()){await navigator.share({files:[file],title:name});jst("Paylaşım menüsü açıldı ✓— 'Dosyalara kaydet' seçebilirsin.");return}}catch(e){if(e&&e.name=="AbortError"){jst("İptal edildi.",true);return}}
+ try{const a=document.createElement("a");a.href=URL.createObjectURL(file);a.download=name;document.body.appendChild(a);a.click();a.remove();jst("İndirme denendi; dosya gelmediyse Kopyala'yı kullan.")}
+ catch(e){jst("Bu cihazda dosya indirilemiyor; Kopyala'yı kullan.",true)}};
 function apply(txt){
  try{const s=JSON.parse(txt),p=Number(s.pos);if(!Number.isFinite(p)||!s.data||typeof s.data!="object")throw 0;
   const nd={};for(const k in s.data){const v=s.data[k]||{};if(/^\d+$/.test(k)&&+k<=N)nd[k]={d:/^\d{4}-\d{2}-\d{2}$/.test(v.d)?v.d:"",n:String(v.n||"")}}
