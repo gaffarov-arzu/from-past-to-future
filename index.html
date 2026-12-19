@@ -7,8 +7,8 @@
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121212;--fg:#eee;--mut:#999;--card:#1c1c1c;--line:#ddd}}
 :root[data-theme="dark"]{--bg:#121212;--fg:#eee;--mut:#999;--card:#1c1c1c;--line:#ddd}
 *{-webkit-tap-highlight-color:transparent}
-body{margin:0 auto;background:var(--bg);color:var(--fg);font-family:system-ui,sans-serif;padding:12px;max-width:1000px}
-h1{font-size:20px;margin:4px 0}p.s{color:var(--mut);margin:0 0 10px;font-size:14px}
+body{margin:0 auto;background:var(--bg);color:var(--fg);font-family:system-ui,sans-serif;padding:12px;max-width:none}
+h1{font-size:24px;margin:4px 0}p.s{color:var(--mut);margin:0 0 10px;font-size:15px}
 #wrap{overflow-x:auto;background:var(--card);border-radius:12px;-webkit-overflow-scrolling:touch}
 svg{display:block;touch-action:pan-x;-webkit-user-select:none;user-select:none}
 .fig{cursor:grab;touch-action:none}.tk{cursor:pointer}
@@ -50,7 +50,8 @@ button{font:14px system-ui}
 <script>
 const NS="http://www.w3.org/2000/svg",sv=document.getElementById("sv");
 const N=60,X0=70,U=100,Y=250,W=X0*2+N*U,MAXD=4;
-sv.setAttribute("viewBox",`0 0 ${W} 340`);sv.setAttribute("width",W);sv.setAttribute("height",340);
+const K=1;
+sv.setAttribute("viewBox",`0 0 ${W} 340`);sv.setAttribute("width",W*K);sv.setAttribute("height",340*K);
 let pos=1,po=0,pn=2,data={},sel=1,anchors=[],open=false;
 try{const s=JSON.parse(localStorage.getItem("selves2")||"null");if(s){pos=typeof s.pos=="object"?s.pos.now:s.pos;data=s.data||{};sel=s.sel??1;po=Number(s.old??(s.pos&&s.pos.old))||0;pn=Number(s.new??(s.pos&&s.pos.new))||0;
  anchors=normA(s.anchors)}}catch(e){}
@@ -89,7 +90,7 @@ function clampA(){["o","n"].forEach(k=>{const[lo,hi]=range(k);if(lo<=hi)sp(k,Mat
 function wire(g,k){g.addEventListener("pointerdown",e=>{g.setPointerCapture(e.pointerId);g.dragging=true;e.preventDefault()});
  g.addEventListener("pointermove",e=>{if(!g.dragging)return;const p=sv.createSVGPoint();p.x=e.clientX;p.y=e.clientY;
   const u=(p.matrixTransform(sv.getScreenCTM().inverse()).x-X0)/U,[lo,hi]=range(k);
-  if(lo<=hi)sp(k,Math.max(lo,Math.min(hi,u)));const px=X0+gp(k)*U;
+  if(lo<=hi)sp(k,Math.max(lo,Math.min(hi,u)));const px=(X0+gp(k)*U)*K;
   if(px<wrap.scrollLeft+80)wrap.scrollLeft=px-80;else if(px>wrap.scrollLeft+wrap.clientWidth-80)wrap.scrollLeft=px-wrap.clientWidth+80;
   draw()});
  const end=()=>{if(!g.dragging)return;g.dragging=false;const[lo,hi]=range(k);let r=Math.round(gp(k));if(lo<=hi)r=Math.max(lo,Math.min(hi,r));sp(k,r);draw();save()};
@@ -113,7 +114,7 @@ function draw(){
   t.l.setAttribute("stroke",open&&i==sel?"#e8b400":"currentColor");t.l.setAttribute("stroke-width",open&&i==sel?4:1)})}
 function fill(){const v=data[sel]||{};edh.textContent="Nokta "+sel;dt.value=v.d||"";nt.value=v.n||"";msg.textContent="";refreshAb()}
 function refreshAb(){const a=anchors.find(x=>x.p==sel);ab.classList.toggle("on",!!a);ab2.hidden=!!a;ab.textContent=a?"İpi çöz ("+(a.s=="o"?"old":"new")+" Self'e bağlı)":"old Self'e ip bağla"}
-function place(){pop.hidden=!open;inner.style.paddingBottom=open?"290px":"0";if(open){pop.style.left=Math.max(4,Math.min(W-254,X0+sel*U-125))+"px";pop.style.top=(Y+78)+"px"}}
+function place(){pop.hidden=!open;inner.style.paddingBottom=open?"290px":"0";if(open){pop.style.left=Math.max(4,Math.min(W*K-254,(X0+sel*U)*K-125))+"px";pop.style.top=((Y+78)*K)+"px"}}
 function select(i){if(open&&sel==i)open=false;else{sel=i;open=true;fill()}place();draw();save()}
 cl.onclick=()=>{open=false;place();draw()};
 function tie(s){const i=anchors.findIndex(x=>x.p==sel);
@@ -128,7 +129,7 @@ const state=()=>({pos,old:po,new:pn,data,sel,anchors});
 function save(){try{localStorage.setItem("selves2",JSON.stringify(state()))}catch(e){}}
 const stt=m=>{st.textContent=m;clearTimeout(stt.t);stt.t=setTimeout(()=>st.textContent="",3000)};
 const jst=(m,bad)=>{js.textContent=m;js.style.color=bad?"var(--bad)":"var(--ok)"};
-function toArzu(){wrap.scrollLeft=Math.max(0,X0+pos*U-wrap.clientWidth/2)}
+function toArzu(){wrap.scrollLeft=Math.max(0,(X0+pos*U)*K-wrap.clientWidth/2)}
 kayit.onclick=()=>{save();stt("Kaydedildi ✓")};
 go.onclick=toArzu;
 /* JSON yedek */
@@ -160,5 +161,5 @@ function apply(txt){
 jtxt.onclick=()=>apply(jt.value);
 jfile.onclick=()=>up.click();
 up.onchange=async()=>{const f=up.files[0];if(!f)return;const t=await f.text();jt.value=t;apply(t);up.value=""};
-clampA();inner.style.width=W+"px";fill();place();draw();toArzu();
+clampA();inner.style.width=(W*K)+"px";fill();place();draw();toArzu();
 </script></body></html>
