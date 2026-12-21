@@ -73,8 +73,6 @@ for(let i=0;i<=N;i++){const x=X0+i*U;
   const b=el("text",{x,y:ty+63,"text-anchor":"middle","font-size":12,fill:"currentColor",style:"color:var(--mut)"},g);
   const d=el("circle",{cx:x,cy:ty+73,r:3,fill:"var(--sel)",display:"none"},g);
   g.addEventListener("click",()=>select(r,i));tk[r].push({l,rc,b,d})})}
-const rS=el("path",{}),rM=el("path",{});
-const ag=el("g",{});
 function mk(label,color,cls,op){const g=el("g",{class:cls,opacity:op||1});
  el("rect",{x:-45,y:-115,width:90,height:150,fill:"transparent"},g);
  const s=el("g",{transform:"scale(.8)"},g);
@@ -84,6 +82,7 @@ function mk(label,color,cls,op){const g=el("g",{class:cls,opacity:op||1});
  else el("text",{y:42,"text-anchor":"middle","font-size":13,"font-weight":700,fill:color},g).textContent=label;
  return g}
 const figA=mk("Arzu","var(--fg)","az"),F={s:mk(NM.s,COL.s,"fig"),m:mk(NM.m,COL.m,"fig")};
+const CH=-38,rS=el("path",{"pointer-events":"none"}),rM=el("path",{"pointer-events":"none"}),ag=el("g",{"pointer-events":"none"});
 function range(k){const o=k=="s"?pp.m:pp.s;let lo=Math.max(1,o-MAXD),hi=Math.min(N,o+MAXD);
  anchors.filter(a=>a.s==k).forEach(({p})=>{lo=Math.max(lo,p-MAXD);hi=Math.min(hi,p+MAXD)});
  return[lo,hi]}
@@ -106,9 +105,9 @@ function draw(){
  const xs=X0+pp.s*U,xm=X0+pp.m*U,xa=arzuX(),t=ten(Math.abs(pp.s-pp.m));
  KEYS.forEach(k=>F[k].setAttribute("transform",`translate(${X0+pp[k]*U},${ROW[k]})`));
  figA.setAttribute("transform",`translate(${xa},${RA})`);
- wavy(rS,xs,RS+52,xa,RA-94,t);wavy(rM,xa,RA+28,xm,RM-94,t);
+ wavy(rS,xs,RS+CH,xa,RA+CH,t);wavy(rM,xa,RA+CH,xm,RM+CH,t);
  ag.replaceChildren();
- anchors.forEach(({p,s})=>{const x=X0+p*U,top=s=="s",y=top?YT+14:YB-14,q=pp[s],qx=X0+q*U,qy=top?RS-95:RM+52,d=Math.abs(q-p),pa=el("path",{},ag);
+ anchors.forEach(({p,s})=>{const x=X0+p*U,top=s=="s",y=top?YT+14:YB-14,q=pp[s],qx=X0+q*U,qy=(top?RS:RM)+CH,d=Math.abs(q-p),pa=el("path",{},ag);
   wavy(pa,x,y+(top?8:-8),qx,qy,ten(d));pa.setAttribute("opacity",.85);
   el("line",{x1:x,x2:x,y1:y,y2:top?YT:YB,stroke:"currentColor","stroke-width":3,style:"color:var(--line)"},ag);
   el("circle",{cx:x,cy:y,r:7,fill:COL[s],stroke:"currentColor","stroke-width":2,style:"color:var(--line)"},ag)});
