@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<html lang="tr"><head><meta charset="utf-8"><title>Arzu · İplerle Zaman Çizgisi</title>
-<meta name="claude:search" content="Uzun bir zaman çizgisinde üç figürü (old Self, Arzu, new Self) sürükleyerek, noktalara bağlı iplerin old Self ve new Self'i nasıl geren ya da gevşettiğini gösteren araç. Her noktaya tarih ve not eklenebilir; JSON yedeği alınabilir. Telefonda da çalışır.">
+<html lang="tr"><head><meta charset="utf-8"><title>Arzu · İki Ayak</title>
+<meta name="claude:search" content="Uzun bir zaman çizgisinde Spiritual Arzu ve Materialistic Arzu figürlerini sürükleyerek Arzu'yu ikisinin ortasında yürüten araç. İki ayak arasındaki seviye farkı en fazla 4'tür. Üstte Spiritual, altta Materialistic için iki ayrı takvim satırı vardır; noktalara tarih, not ve ip eklenebilir; JSON yedeği alınabilir. Telefonda da çalışır.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
-:root{--bg:#f6f5f1;--fg:#1c1c1c;--mut:#777;--card:#fff;--line:#222;--ok:#2e9e5b;--bad:#d23b3b;--sel:#e8b400;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121212;--fg:#eee;--mut:#999;--card:#1c1c1c;--line:#ddd}}
-:root[data-theme="dark"]{--bg:#121212;--fg:#eee;--mut:#999;--card:#1c1c1c;--line:#ddd}
+:root{--bg:#f6f5f1;--fg:#1c1c1c;--mut:#777;--card:#fff;--line:#222;--ok:#2e9e5b;--bad:#d23b3b;--sel:#e8b400;--sp:#7a4fd6;--mt:#d9822b;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121212;--fg:#eee;--mut:#999;--card:#1c1c1c;--line:#ddd;--sp:#a688f5;--mt:#f0a050}}
+:root[data-theme="dark"]{--bg:#121212;--fg:#eee;--mut:#999;--card:#1c1c1c;--line:#ddd;--sp:#a688f5;--mt:#f0a050}
 *{-webkit-tap-highlight-color:transparent}
 body{margin:0 auto;background:var(--bg);color:var(--fg);font-family:system-ui,sans-serif;padding:12px;max-width:none}
 h1{font-size:24px;margin:4px 0}p.s{color:var(--mut);margin:0 0 10px;font-size:15px}
@@ -19,13 +19,10 @@ svg{display:block;touch-action:pan-x;-webkit-user-select:none;user-select:none}
 input,textarea{background:transparent;color:var(--fg);border:1px solid var(--mut);border-radius:8px;padding:8px;font:16px system-ui;box-sizing:border-box}
 textarea{width:100%;min-height:90px;margin-top:8px}
 button{font:14px system-ui}
-#ab[hidden],#ab2[hidden]{display:none}
-#ab,#ab2{margin-top:8px;padding:10px 12px;border:1px solid var(--mut);border-radius:8px;background:transparent;color:var(--fg);cursor:pointer}
-#ab2{padding:10px 12px;border:1px solid var(--mut);border-radius:8px;background:transparent;color:var(--fg);cursor:pointer}
-#ab.on,#ab2.on{background:var(--ok);color:#fff;border-color:var(--ok)}
+.ab{margin:8px 6px 0 0;padding:10px 12px;border:1px solid var(--mut);border-radius:8px;background:transparent;color:var(--fg);cursor:pointer}.ab.on{background:var(--ok);color:#fff;border-color:var(--ok)}
 #msg{font-size:12px;color:var(--bad);display:block;min-height:14px;margin-top:4px}
 #bar{margin:0 0 10px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
-.tb{padding:10px 12px;border:1px solid var(--mut);border-radius:8px;background:var(--card);color:var(--fg);cursor:pointer}.tb[hidden]{display:none}
+.tb{padding:10px 12px;border:1px solid var(--mut);border-radius:8px;background:var(--card);color:var(--fg);cursor:pointer}
 #st{font-size:13px;color:var(--ok)}
 #jm{position:fixed;inset:0;background:#0007;z-index:20;display:flex;align-items:flex-start;justify-content:center;padding:calc(env(safe-area-inset-top,0px) + 12px) 12px 12px;overflow:auto}
 #jm[hidden]{display:none}
@@ -36,12 +33,12 @@ button{font:14px system-ui}
 #js{font-size:13px;margin-top:8px;min-height:16px}
 @media(max-width:600px){#pop{width:230px}}
 </style></head><body>
-<h1>Arzu · İplerle Zaman Çizgisi</h1>
-<p class="s">old Self, Arzu ve new Self'i sürükle. Komşu figürler arası 1 puan fark rahat, 4 puan fark tam gergin. Bir noktaya dokun: tarih, not ekle ve old Self'e ya da new Self'e ip bağla (bağlı figür o noktadan 4 puandan fazla uzaklaşamaz).</p>
+<h1>Arzu · İki Ayak</h1>
+<p class="s">Üstte Spiritual Arzu, altta Materialistic Arzu var; ikisini de sürükle. Ortadaki Arzu ikisinin ortasında yürür. İki figür arasındaki fark en fazla 4. Üstteki takvim Spiritual Arzu için, alttaki takvim Materialistic Arzu için. Bir yaprağa dokun: tarih, not ekle ve o figüre ip bağla.</p>
 <div id="bar"><button class="tb" id="kayit">Kaydet</button><button class="tb" id="jbtn">JSON yedek</button><button class="tb" id="go">Arzu'ya git</button><span id="st"></span></div>
 <div id="wrap"><div id="inner"><svg id="sv"></svg>
 <div id="pop" hidden><button id="cl">×</button><b id="edh"></b><input type="date" id="dt"><textarea id="nt" placeholder="Bu noktaya not yaz..."></textarea>
-<button id="ab">old Self'e ip bağla</button> <button id="ab2">new Self'e ip bağla</button><span id="msg"></span></div></div></div>
+<button class="ab" id="tieb"></button><span id="msg"></span></div></div></div>
 <div id="jm" hidden><div id="jc"><h3>JSON yedek</h3>
 <p>Telefonda en kolayı: <b>Kopyala</b>, sonra Notlar'a yapıştır. Geri yüklemek için aşağıdaki kutuya yapıştırıp <b>Metinden yükle</b>'ye bas.</p>
 <textarea id="jt" spellcheck="false"></textarea>
@@ -49,90 +46,94 @@ button{font:14px system-ui}
 <input type="file" id="up" accept=".json,application/json,text/plain" hidden><div id="js"></div></div></div>
 <script>
 const NS="http://www.w3.org/2000/svg",sv=document.getElementById("sv");
-const N=60,X0=70,U=100,Y=250,W=X0*2+N*U,MAXD=4;
-const K=1;
-sv.setAttribute("viewBox",`0 0 ${W} 340`);sv.setAttribute("width",W*K);sv.setAttribute("height",340*K);
-let pos=1,po=0,pn=2,data={},sel=1,anchors=[],open=false;
-try{const s=JSON.parse(localStorage.getItem("selves2")||"null");if(s){pos=typeof s.pos=="object"?s.pos.now:s.pos;data=s.data||{};sel=s.sel??1;po=Number(s.old??(s.pos&&s.pos.old))||0;pn=Number(s.new??(s.pos&&s.pos.new))||0;
- anchors=normA(s.anchors)}}catch(e){}
-pos=Math.max(1,Math.min(N-1,Math.round(pos)||1));fixOn();
+const N=60,X0=70,U=100,YT=112,RS=250,RA=410,RM=580,YB=660,H=790,W=X0*2+N*U,MAXD=4,K=1;
+const cl01=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
+sv.setAttribute("viewBox",`0 0 ${W} ${H}`);sv.setAttribute("width",W*K);sv.setAttribute("height",H*K);
+const KEYS=["s","m"],pp={s:1,m:1},ROW={s:RS,m:RM},COL={s:"var(--sp)",m:"var(--mt)"},
+NM={s:"Spiritual Arzu",m:"Materialistic Arzu"};
+let data={s:{},m:{}},selI=1,selR="s",anchors=[],open=false;
+function normA(a){const m=new Map();(Array.isArray(a)?a:[]).forEach(x=>{const p=Number(x&&typeof x=="object"?x.p:x),r=x&&(x.s=="m"||x.s=="om"||x.s=="n")?"m":"s";if(Number.isInteger(p)&&p>=0&&p<=N)m.set(p+r,{p,s:r})});return[...m.values()]}
+function normData(d){if(!d||typeof d!="object")return{s:{},m:{}};if((d.s&&typeof d.s=="object")||(d.m&&typeof d.m=="object"))return{s:d.s||{},m:d.m||{}};return{s:{...d},m:{...d}}}
+function fixOn(){pp.s=cl01(Math.round(pp.s)||1,1,N);pp.m=cl01(Math.round(pp.m)||1,1,N);pp.m=cl01(pp.m,pp.s-MAXD,pp.s+MAXD)}
+try{const s=JSON.parse(localStorage.getItem("selves3")||"null");if(s){pp.s=Number(s.sp);pp.m=Number(s.mt);data=normData(s.data);selI=Math.round(Number(s.sel))||0;selR=s.selr=="m"?"m":"s";anchors=normA(s.anchors)}}catch(e){}
+fixOn();selI=cl01(selI,0,N);
 const el=(t,a,p=sv)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);p.appendChild(e);return e};
-el("line",{x1:20,x2:W-20,y1:Y,y2:Y,stroke:"currentColor","stroke-width":2,style:"color:var(--line)"});
-const tk=[];
-for(let i=0;i<=N;i++){const x=X0+i*U,g=el("g",{class:"tk"});
- el("rect",{x:x-45,y:Y-12,width:90,height:90,fill:"transparent"},g);
- const l=el("line",{x1:x,x2:x,y1:Y-8,y2:Y+8,stroke:"currentColor",style:"color:var(--line)"},g);
- const a=el("text",{x,y:Y+28,"text-anchor":"middle","font-size":15,fill:"currentColor",style:"color:var(--mut)"},g);a.textContent=i;
- const b=el("text",{x,y:Y+46,"text-anchor":"middle","font-size":12,fill:"currentColor",style:"color:var(--mut)"},g);
- const d=el("circle",{cx:x,cy:Y+62,r:4,fill:"var(--sel)",display:"none"},g);
- g.addEventListener("click",()=>select(i));tk.push({l,b,d})}
+el("line",{x1:20,x2:W-20,y1:YT,y2:YT,stroke:"currentColor","stroke-width":2,style:"color:var(--line)"});
+el("line",{x1:20,x2:W-20,y1:YB,y2:YB,stroke:"currentColor","stroke-width":2,style:"color:var(--line)"});
+const tk={s:[],m:[]};
+for(let i=0;i<=N;i++){const x=X0+i*U;
+ el("line",{x1:x,x2:x,y1:YT,y2:YB,stroke:"currentColor","stroke-width":1,opacity:.08,style:"color:var(--fg)"});
+ KEYS.forEach(r=>{const g=el("g",{class:"tk"}),AY=r=="s"?YT:YB,ty=r=="s"?16:YB+14;
+  el("rect",{x:x-45,y:r=="s"?0:YB-12,width:90,height:r=="s"?YT+12:112,fill:"transparent"},g);
+  const l=el("line",{x1:x,x2:x,y1:AY-8,y2:AY+8,stroke:"currentColor",style:"color:var(--line)"},g);
+  const rc=el("rect",{x:x-38,y:ty,width:76,height:80,rx:9,fill:"var(--card)",stroke:"currentColor","stroke-width":1.5,style:"color:var(--mut)"},g);
+  el("circle",{cx:x-16,cy:ty,r:3.5,fill:"currentColor",style:"color:var(--line)"},g);
+  el("circle",{cx:x+16,cy:ty,r:3.5,fill:"currentColor",style:"color:var(--line)"},g);
+  el("text",{x,y:ty+43,"text-anchor":"middle","font-size":28,"font-weight":700,fill:"currentColor",style:"color:var(--fg)"},g).textContent=i;
+  const b=el("text",{x,y:ty+63,"text-anchor":"middle","font-size":12,fill:"currentColor",style:"color:var(--mut)"},g);
+  const d=el("circle",{cx:x,cy:ty+73,r:3,fill:"var(--sel)",display:"none"},g);
+  g.addEventListener("click",()=>select(r,i));tk[r].push({l,rc,b,d})})}
+const rS=el("path",{}),rM=el("path",{});
 const ag=el("g",{});
-const fig=el("g",{class:"fig"});
-el("rect",{x:-45,y:-120,width:90,height:150,fill:"transparent"},fig);
-el("rect",{x:-30,y:-70,width:60,height:90,rx:6,fill:"var(--card)",stroke:"currentColor","stroke-width":2,style:"color:var(--line)"},fig);
-el("ellipse",{cx:0,cy:-92,rx:16,ry:22,fill:"var(--card)",stroke:"currentColor","stroke-width":2,style:"color:var(--line)"},fig);
-el("text",{y:-22,"text-anchor":"middle","font-size":13,"font-weight":700,fill:"currentColor",style:"color:var(--fg)"},fig).textContent="Arzu";
-function mk(label){const g=el("g",{class:"fig"});
- el("rect",{x:-45,y:-120,width:90,height:150,fill:"transparent"},g);
- el("rect",{x:-30,y:-70,width:60,height:90,rx:6,fill:"var(--card)",stroke:"currentColor","stroke-width":2,style:"color:var(--line)"},g);
- el("ellipse",{cx:0,cy:-92,rx:16,ry:22,fill:"var(--card)",stroke:"currentColor","stroke-width":2,style:"color:var(--line)"},g);
- el("text",{y:-22,"text-anchor":"middle","font-size":13,"font-weight":700,fill:"currentColor",style:"color:var(--fg)"},g).textContent=label;return g}
-const figO=mk("old Self"),figN=mk("new Self"),rO=el("path",{}),rN=el("path",{});
-function normA(a){const m=new Map();(Array.isArray(a)?a:[]).forEach(x=>{const p=Number(x&&typeof x=="object"?x.p:x),s=x&&x.s=="n"?"n":"o";if(Number.isInteger(p)&&p>=0&&p<=N)m.set(p,{p,s})});return[...m.values()]}
-function fixOn(){if(!(po>=pos-MAXD&&po<=pos-1&&po>=0))po=Math.max(0,pos-1);if(!(pn>=pos+1&&pn<=pos+MAXD&&pn<=N))pn=Math.min(N,pos+1);po=Math.round(po);pn=Math.round(pn)}
-function range(k){let lo=0,hi=N;
- if(k=="o"){lo=pos-MAXD;hi=pos-1;anchors.filter(a=>a.s=="o").forEach(({p})=>{lo=Math.max(lo,p-MAXD);hi=Math.min(hi,p+MAXD)})}
- else if(k=="n"){lo=pos+1;hi=pos+MAXD;anchors.filter(a=>a.s=="n").forEach(({p})=>{lo=Math.max(lo,p-MAXD);hi=Math.min(hi,p+MAXD)})}
- else{lo=Math.max(po+1,pn-MAXD);hi=Math.min(pn-1,po+MAXD)}
- return[Math.max(0,lo),Math.min(N,hi)]}
-const gp=k=>k=="o"?po:k=="n"?pn:pos,sp=(k,v)=>{if(k=="o")po=v;else if(k=="n")pn=v;else pos=v};
-function clampA(){["o","n"].forEach(k=>{const[lo,hi]=range(k);if(lo<=hi)sp(k,Math.max(lo,Math.min(hi,Math.round(gp(k)))))})}
+function mk(label,color,cls,op){const g=el("g",{class:cls,opacity:op||1});
+ el("rect",{x:-45,y:-115,width:90,height:150,fill:"transparent"},g);
+ const s=el("g",{transform:"scale(.8)"},g);
+ el("rect",{x:-30,y:-70,width:60,height:90,rx:6,fill:"var(--card)",stroke:color,"stroke-width":3},s);
+ el("ellipse",{cx:0,cy:-92,rx:16,ry:22,fill:"var(--card)",stroke:color,"stroke-width":3},s);
+ if(label=="Arzu")el("text",{y:-22,"text-anchor":"middle","font-size":13,"font-weight":700,fill:"currentColor",style:"color:var(--fg)"},s).textContent="Arzu";
+ else el("text",{y:42,"text-anchor":"middle","font-size":13,"font-weight":700,fill:color},g).textContent=label;
+ return g}
+const figA=mk("Arzu","var(--fg)","az"),F={s:mk(NM.s,COL.s,"fig"),m:mk(NM.m,COL.m,"fig")};
+function range(k){const o=k=="s"?pp.m:pp.s;let lo=Math.max(1,o-MAXD),hi=Math.min(N,o+MAXD);
+ anchors.filter(a=>a.s==k).forEach(({p})=>{lo=Math.max(lo,p-MAXD);hi=Math.min(hi,p+MAXD)});
+ return[lo,hi]}
 function wire(g,k){g.addEventListener("pointerdown",e=>{g.setPointerCapture(e.pointerId);g.dragging=true;e.preventDefault()});
  g.addEventListener("pointermove",e=>{if(!g.dragging)return;const p=sv.createSVGPoint();p.x=e.clientX;p.y=e.clientY;
   const u=(p.matrixTransform(sv.getScreenCTM().inverse()).x-X0)/U,[lo,hi]=range(k);
-  if(lo<=hi)sp(k,Math.max(lo,Math.min(hi,u)));const px=(X0+gp(k)*U)*K;
+  if(lo<=hi)pp[k]=cl01(u,lo,hi);const px=(X0+pp[k]*U)*K;
   if(px<wrap.scrollLeft+80)wrap.scrollLeft=px-80;else if(px>wrap.scrollLeft+wrap.clientWidth-80)wrap.scrollLeft=px-wrap.clientWidth+80;
   draw()});
- const end=()=>{if(!g.dragging)return;g.dragging=false;const[lo,hi]=range(k);let r=Math.round(gp(k));if(lo<=hi)r=Math.max(lo,Math.min(hi,r));sp(k,r);draw();save()};
+ const end=()=>{if(!g.dragging)return;g.dragging=false;const[lo,hi]=range(k);let r=Math.round(pp[k]);if(lo<=hi)r=cl01(r,lo,hi);pp[k]=r;draw();save()};
  g.addEventListener("pointerup",end);g.addEventListener("pointercancel",end)}
-wire(fig,"a");wire(figO,"o");wire(figN,"n");
+KEYS.forEach(k=>wire(F[k],k));
 const ten=d=>Math.max(0,Math.min(1,(d-1)/(MAXD-1)));
 function wavy(p,x1,y1,x2,y2,t){const dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy)||1,nx=-dy/L,ny=dx/L,amp=(1-t)*14,w=Math.max(2,Math.round(L/22));let d=`M${x1} ${y1}`;
  for(let i=1;i<=60;i++){const f=i/60,o=Math.sin(f*w*Math.PI*2)*amp*Math.sin(f*Math.PI);d+=` L${x1+dx*f+nx*o} ${y1+dy*f+ny*o}`}
  p.setAttribute("d",d);p.setAttribute("stroke",`hsl(${Math.round(120*(1-t))} 75% 42%)`);p.setAttribute("stroke-width",2+t*3);p.setAttribute("fill","none");p.setAttribute("stroke-linecap","round")}
-function rope2(p,a,b){const x1=X0+a*U+30,x2=X0+b*U-30;if(x2-x1<8){p.setAttribute("d","");return}wavy(p,x1,Y-45,x2,Y-45,ten(b-a))}
 const fmt=s=>{if(!s)return"";const[y,m,d]=s.split("-");return`${d}.${m}.${y.slice(2)}`};
+const arzuX=()=>X0+(pp.s+pp.m)/2*U;
 function draw(){
- const fx=X0+pos*U;fig.setAttribute("transform",`translate(${fx},${Y-20})`);
- figO.setAttribute("transform",`translate(${X0+po*U},${Y-20})`);figN.setAttribute("transform",`translate(${X0+pn*U},${Y-20})`);rope2(rO,po,pos);rope2(rN,pos,pn);
+ const xs=X0+pp.s*U,xm=X0+pp.m*U,xa=arzuX(),t=ten(Math.abs(pp.s-pp.m));
+ KEYS.forEach(k=>F[k].setAttribute("transform",`translate(${X0+pp[k]*U},${ROW[k]})`));
+ figA.setAttribute("transform",`translate(${xa},${RA})`);
+ wavy(rS,xs,RS+52,xa,RA-94,t);wavy(rM,xa,RA+28,xm,RM-94,t);
  ag.replaceChildren();
- anchors.forEach(({p,s})=>{const x=X0+p*U,y=Y-14;
-  el("line",{x1:x,x2:x,y1:y,y2:Y,stroke:"currentColor","stroke-width":3,style:"color:var(--line)"},ag);
-  [s=="o"?po:pn].forEach(q=>{const d=Math.abs(q-p);if(d>.4){const qx=X0+q*U,pa=el("path",{},ag);wavy(pa,x+(qx>x?7:-7),y,qx+(qx>x?-30:30),y,ten(d))}});
-  el("circle",{cx:x,cy:y,r:7,fill:"var(--sel)",stroke:"currentColor","stroke-width":2,style:"color:var(--line)"},ag)});
- tk.forEach((t,i)=>{const v=data[i]||{};t.b.textContent=fmt(v.d);t.d.setAttribute("display",v.n?"":"none");
-  t.l.setAttribute("stroke",open&&i==sel?"#e8b400":"currentColor");t.l.setAttribute("stroke-width",open&&i==sel?4:1)})}
-function fill(){const v=data[sel]||{};edh.textContent="Nokta "+sel;dt.value=v.d||"";nt.value=v.n||"";msg.textContent="";refreshAb()}
-function refreshAb(){const a=anchors.find(x=>x.p==sel);ab.classList.toggle("on",!!a);ab2.hidden=!!a;ab.textContent=a?"İpi çöz ("+(a.s=="o"?"old":"new")+" Self'e bağlı)":"old Self'e ip bağla"}
-function place(){pop.hidden=!open;inner.style.paddingBottom=open?"290px":"0";if(open){pop.style.left=Math.max(4,Math.min(W*K-254,(X0+sel*U)*K-125))+"px";pop.style.top=((Y+78)*K)+"px"}}
-function select(i){if(open&&sel==i)open=false;else{sel=i;open=true;fill()}place();draw();save()}
+ anchors.forEach(({p,s})=>{const x=X0+p*U,top=s=="s",y=top?YT+14:YB-14,q=pp[s],qx=X0+q*U,qy=top?RS-95:RM+52,d=Math.abs(q-p),pa=el("path",{},ag);
+  wavy(pa,x,y+(top?8:-8),qx,qy,ten(d));pa.setAttribute("opacity",.85);
+  el("line",{x1:x,x2:x,y1:y,y2:top?YT:YB,stroke:"currentColor","stroke-width":3,style:"color:var(--line)"},ag);
+  el("circle",{cx:x,cy:y,r:7,fill:COL[s],stroke:"currentColor","stroke-width":2,style:"color:var(--line)"},ag)});
+ KEYS.forEach(r=>tk[r].forEach((t,i)=>{const v=(data[r]||{})[i]||{},on=open&&r==selR&&i==selI;t.b.textContent=fmt(v.d);t.d.setAttribute("display",v.n?"":"none");
+  t.l.setAttribute("stroke",on?"#e8b400":"currentColor");t.l.setAttribute("stroke-width",on?4:1);
+  t.rc.style.color=on?"#e8b400":"var(--mut)";t.rc.setAttribute("stroke-width",on?3:1.5)}))}
+function fill(){const v=data[selR][selI]||{};edh.textContent=NM[selR]+" · Nokta "+selI;dt.value=v.d||"";nt.value=v.n||"";msg.textContent="";refreshAb()}
+function refreshAb(){const on=anchors.some(x=>x.p==selI&&x.s==selR);tieb.classList.toggle("on",on);tieb.textContent=on?"İpi çöz ("+NM[selR]+"'e bağlı)":NM[selR]+"'e ip bağla"}
+function place(){pop.hidden=!open;inner.style.paddingBottom=open&&selR=="m"?"340px":"0";if(open){pop.style.left=Math.max(4,Math.min(W*K-254,(X0+selI*U)*K-125))+"px";pop.style.top=((selR=="s"?YT+20:YB+102)*K)+"px"}}
+function select(r,i){if(open&&selR==r&&selI==i)open=false;else{selR=r;selI=i;open=true;fill()}place();draw();save()}
 cl.onclick=()=>{open=false;place();draw()};
-function tie(s){const i=anchors.findIndex(x=>x.p==sel);
+tieb.onclick=()=>{const i=anchors.findIndex(x=>x.p==selI&&x.s==selR);
  if(i>=0){anchors.splice(i,1);msg.textContent=""}
- else if(Math.abs((s=="o"?po:pn)-sel)>MAXD){msg.textContent=(s=="o"?"old":"new")+" Self bu noktadan "+MAXD+" puandan fazla uzak; önce yaklaştır.";return}
- else{anchors.push({p:sel,s});msg.textContent=""}
- refreshAb();draw();save()}
-ab.onclick=()=>tie("o");ab2.onclick=()=>tie("n");
-function upd(){data[sel]={d:dt.value,n:nt.value};draw();save()}
+ else if(Math.abs(pp[selR]-selI)>MAXD){msg.textContent=NM[selR]+" bu noktadan "+MAXD+" basamaktan fazla uzak; önce yaklaştır.";return}
+ else{anchors.push({p:selI,s:selR});msg.textContent=""}
+ refreshAb();draw();save()};
+function upd(){data[selR][selI]={d:dt.value,n:nt.value};draw();save()}
 dt.addEventListener("input",upd);nt.addEventListener("input",upd);
-const state=()=>({pos,old:po,new:pn,data,sel,anchors});
-function save(){try{localStorage.setItem("selves2",JSON.stringify(state()))}catch(e){}}
+const state=()=>({sp:pp.s,mt:pp.m,data,sel:selI,selr:selR,anchors});
+function save(){try{localStorage.setItem("selves3",JSON.stringify(state()))}catch(e){}}
 const stt=m=>{st.textContent=m;clearTimeout(stt.t);stt.t=setTimeout(()=>st.textContent="",3000)};
 const jst=(m,bad)=>{js.textContent=m;js.style.color=bad?"var(--bad)":"var(--ok)"};
-function toArzu(){wrap.scrollLeft=Math.max(0,(X0+pos*U)*K-wrap.clientWidth/2)}
+function toArzu(){wrap.scrollLeft=Math.max(0,arzuX()*K-wrap.clientWidth/2)}
 kayit.onclick=()=>{save();stt("Kaydedildi ✓")};
 go.onclick=toArzu;
-/* JSON yedek */
 let dns=null;
 (async()=>{try{dns=await claude.use("downloads")}catch(e){}})();
 const dump=()=>JSON.stringify(state(),null,2);
@@ -144,22 +145,21 @@ jcopy.onclick=async()=>{jt.value=dump();
  catch(e){jt.focus();jt.select();let ok=false;try{ok=document.execCommand("copy")}catch(_){}
   jst(ok?"Kopyalandı ✓":"Metin seçildi: uzun basıp Kopyala'yı seç.",!ok)}};
 jdl.onclick=async()=>{
- const name="arzu-iplar-"+new Date().toISOString().slice(0,10)+".json",txt=dump(),file=new File([txt],name,{type:"application/json"});
- const canShare=()=>navigator.canShare&&navigator.canShare({files:[file]});
+ const name="arzu-iki-ayak-"+new Date().toISOString().slice(0,10)+".json",txt=dump(),file=new File([txt],name,{type:"application/json"});
  if(dns){try{await dns.save({filename:name,data:txt});jst("İndirme başlatıldı ✓");return}catch(e){if(e&&e.code=="declined"){jst("İndirme iptal edildi.",true);return}}}
- try{if(canShare()){await navigator.share({files:[file],title:name});jst("Paylaşım menüsü açıldı ✓— 'Dosyalara kaydet' seçebilirsin.");return}}catch(e){if(e&&e.name=="AbortError"){jst("İptal edildi.",true);return}}
+ try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:name});jst("Paylaşım menüsü açıldı ✓");return}}catch(e){if(e&&e.name=="AbortError"){jst("İptal edildi.",true);return}}
  try{const a=document.createElement("a");a.href=URL.createObjectURL(file);a.download=name;document.body.appendChild(a);a.click();a.remove();jst("İndirme denendi; dosya gelmediyse Kopyala'yı kullan.")}
  catch(e){jst("Bu cihazda dosya indirilemiyor; Kopyala'yı kullan.",true)}};
 function apply(txt){
- try{const s=JSON.parse(txt),p=Number(s.pos);if(!Number.isFinite(p)||!s.data||typeof s.data!="object")throw 0;
-  const nd={};for(const k in s.data){const v=s.data[k]||{};if(/^\d+$/.test(k)&&+k<=N)nd[k]={d:/^\d{4}-\d{2}-\d{2}$/.test(v.d)?v.d:"",n:String(v.n||"")}}
-  anchors=normA(s.anchors);
-  data=nd;pos=Math.max(1,Math.min(N-1,Math.round(p)));po=Math.round(Number(s.old??(s.pos&&s.pos.old))||0);pn=Math.round(Number(s.new??(s.pos&&s.pos.new))||0);fixOn();clampA();sel=Math.max(0,Math.min(N,Math.round(Number(s.sel))||0));open=false;
-  const[lo,hi]=range();if(lo<=hi)pos=Math.max(lo,Math.min(hi,pos));
+ try{const s=JSON.parse(txt),a=Number(s.sp),b=Number(s.mt);if(!Number.isFinite(a)||!Number.isFinite(b)||!s.data||typeof s.data!="object")throw 0;
+  const src=normData(s.data),nd={s:{},m:{}};
+  KEYS.forEach(r=>{for(const k in src[r]){const v=src[r][k]||{};if(/^\d+$/.test(k)&&+k<=N)nd[r][k]={d:/^\d{4}-\d{2}-\d{2}$/.test(v.d)?v.d:"",n:String(v.n||"")}}});
+  anchors=normA(s.anchors);data=nd;pp.s=a;pp.m=b;fixOn();
+  selI=cl01(Math.round(Number(s.sel))||0,0,N);selR=s.selr=="m"?"m":"s";open=false;
   fill();place();draw();save();toArzu();jst("Yüklendi ✓");return true}
  catch(e){jst("Geçersiz JSON.",true);return false}}
 jtxt.onclick=()=>apply(jt.value);
 jfile.onclick=()=>up.click();
 up.onchange=async()=>{const f=up.files[0];if(!f)return;const t=await f.text();jt.value=t;apply(t);up.value=""};
-clampA();inner.style.width=(W*K)+"px";fill();place();draw();toArzu();
+inner.style.width=(W*K)+"px";fill();place();draw();toArzu();
 </script></body></html>
