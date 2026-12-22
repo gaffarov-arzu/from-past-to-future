@@ -173,11 +173,11 @@ const node=(x,y)=>({x,y,px:x,py:y});
 const path=n=>"M"+n.map(v=>v.x.toFixed(1)+" "+v.y.toFixed(1)).join("L");
 const step=(v,damp)=>{const x=v.x,y=v.y;v.x+=(v.x-v.px)*damp;v.y+=(v.y-v.py)*damp+.6;v.px=x;v.py=y};
 /* yerçekimli ip parçası: n[0] sabit, uzunluk korunur */
-function hang(n,seg,[x,y]){n.forEach((v,i)=>{if(i)step(v,.93)});n[0].x=n[0].px=x;n[0].y=n[0].py=y;
+function hang(n,seg,[x,y]){n.forEach((v,i)=>{if(i)step(v,.95)});n[0].x=n[0].px=x;n[0].y=n[0].py=y;
  for(let k=0;k<12;k++)for(let i=1;i<n.length;i++){const A=n[i-1],B=n[i],dx=B.x-A.x,dy=B.y-A.y,d=Math.hypot(dx,dy)||1,c=(d-seg*.8)/d*.6,w=i==1?0:.5;
   A.x+=dx*c*w;A.y+=dy*c*w;B.x-=dx*c*(1-w);B.y-=dy*c*(1-w)}
  n.forEach(v=>{if(v.y>H-6){v.y=H-6;v.px=v.x}})}
-function drop(n,col){return;const p=el("path",{fill:"none",stroke:col,"stroke-width":5,"stroke-linecap":"round","pointer-events":"none"});p.setAttribute("d",path(n));falling.push({n,p,t:0})}
+function drop(n,col){if(n.length<2)return;const p=el("path",{fill:"none",stroke:col,"stroke-width":5,"stroke-linecap":"round","pointer-events":"none"});p.setAttribute("d",path(n));falling.push({n,p,t:0})}
 function mkStub(join,trash){const g=el("g",{},sv),o={g,N:[[],[]],S:[0,0],P:[],Q:[],D:[],K:[],c:null,hide:[null,null]};
  [0,1].forEach(i=>{o.P[i]=el("path",{fill:"none","stroke-width":5,"stroke-linecap":"round","stroke-linejoin":"round"},g);
   o.Q[i]=el("path",{fill:"none",stroke:"transparent","stroke-width":22,"pointer-events":"stroke",style:"cursor:crosshair"},g);
@@ -225,7 +225,7 @@ function untie(o,i,d){const g=el("g",{"pointer-events":"none"},sv);g.style.color
  const tip=el("circle",{r:6,fill:"currentColor",stroke:"var(--fg)","stroke-width":2},g);
  untying.push({o,i,d,c:o.c,g,seg:[],tip,t:0})}
 const ease=v=>v*v*(3-2*v),span=(t,a,b)=>ease(Math.max(0,Math.min(1,(t-a)/(b-a))));
-function knotShape(loose,flat){const k=3.6*(1+1.1*loose),tr=u=>[(Math.sin(u)+2*Math.sin(2*u))*k,(Math.cos(u)-2*Math.cos(2*u)+3)*k*(1-flat),-Math.sin(3*u)];
+function knotShape(loose,flat){const k=3.6*(1+.7*loose),tr=u=>[(Math.sin(u)+2*Math.sin(2*u))*k,(Math.cos(u)-2*Math.cos(2*u)+3)*k*(1-flat),-Math.sin(3*u)];
  const a=Math.PI+.3,b=3*Math.PI-.3,P=[],first=tr(a),last=tr(b);
  for(let j=0;j<12;j++){const v=j/12;P.push([-34+(first[0]+34)*v,first[1]*v*v,0])}
  for(let j=0;j<=66;j++)P.push(tr(a+(b-a)*j/66));
@@ -235,20 +235,23 @@ function knotShape(loose,flat){const k=3.6*(1+1.1*loose),tr=u=>[(Math.sin(u)+2*M
 function prefix(P,len){const out=[P[0]];for(let i=1;i<P.length;i++){const p=P[i-1],q=P[i],d=Math.hypot(q[0]-p[0],q[1]-p[1]);
  if(d>=len){const f=len/(d||1);out.push([p[0]+(q[0]-p[0])*f,p[1]+(q[1]-p[1])*f,p[2]]);break}len-=d;out.push(q)}return out}
 const plen=P=>P.reduce((t,q,i)=>i?t+Math.hypot(q[0]-P[i-1][0],q[1]-P[i-1][1]):0,0);
-function untieStep(){for(let k=untying.length-1;k>=0;k--){const u=untying[k],o=u.o,i=u.i,n=o.N[i],S=o.S[i],t=++u.t/160;
+function untieStep(){for(let k=untying.length-1;k>=0;k--){const u=untying[k],o=u.o,i=u.i,n=o.N[i],S=o.S[i],t=++u.t/260;
  const j=Math.max(0,Math.min(n.length-2,Math.floor(u.d/S))),v=n[j],w=n[j+1];
  if(t>=1||o.c!==u.c||!v||!w){o.hide[i]=null;u.g.remove();untying.splice(k,1);continue}
  /* düğümden sonrasını yalnız bu çizim gösterir: tek uç vardır */
  const from=Math.max(0,j-Math.ceil(58/S));o.hide[i]=from;
  const ang=Math.atan2(w.y-v.y,w.x-v.x),co=Math.cos(ang)*1.7,si=Math.sin(ang)*1.7;
  const head=n.slice(from).filter((p,m)=>from+m<j&&Math.hypot(p.x-v.x,p.y-v.y)>58).map(p=>[p.x,p.y,0]);
- const knot=knotShape(span(t,0,.25),0).map(([x,y,z])=>[v.x+x*co-y*si,v.y+x*si+y*co,z]);
+ const knot=knotShape(span(t,0,.18),span(t,.6,.7)).map(([x,y,z])=>[v.x+x*co-y*si,v.y+x*si+y*co,z]);
  const tail=n.slice(j+1).filter(p=>Math.hypot(p.x-v.x,p.y-v.y)>58).map(p=>[p.x,p.y,0]);
- const route=head.concat(knot,tail);
- /* boy sabit: düğümlü yol ile düz ip aynı uzunlukta; ilmek uçtan başlayarak açılır */
- const flatPath=n.slice(from).map(p=>[p.x,p.y,0]),fl=plen(flatPath),knotted=prefix(route,fl),kl=plen(knotted);
- const at=(Q,d)=>{const x=prefix(Q,Math.max(.01,d));return x[x.length-1]};
- const P=Array.from({length:81},(_,m)=>{const f=m/80,A=at(knotted,kl*f),B=at(flatPath,fl*f),e=span(t,.2+(1-f)*.35,.65+(1-f)*.35);return A.map((x,c)=>x+(B[c]-x)*e)});
+ const all=head.concat(knot,tail),full=plen(all),stop=plen(head.concat(knot.slice(0,8)));
+ /* uç geri yürür, düğümün içinden çıkar; sonra ip düz olarak tekrar uzanır */
+ const flatPath=n.slice(from).map(p=>[p.x,p.y,0]),fl=plen(flatPath);
+ /* sürtünme: ip takılır, sonra kayar */
+ const q0=span(t,.18,.68),slip=q0-Math.sin(q0*Math.PI*8)/(Math.PI*8)*.8;
+ let P=t<.7?prefix(all,full-(full-stop)*slip):prefix(flatPath,Math.min(fl,stop+(fl-stop)*span(t,.72,.98)));
+ /* düğümün bıraktığı kıvrım sönerek düzelir */
+ if(t>=.7){const amp=9*(1-span(t,.7,1));P=P.map(p=>{const r=Math.hypot(p[0]-v.x,p[1]-v.y),a=amp*Math.exp(-r*r/3600)*Math.sin(r/11-t*40);return[p[0]-si/1.7*a,p[1]+co/1.7*a,p[2]]})}
  /* eşit aralıklara böl: burgu çizgileri uçla birlikte kayar */
  const R=[P[0]];for(let m=1;m<P.length;m++){const p=P[m-1],q=P[m],c=Math.max(1,Math.ceil(Math.hypot(q[0]-p[0],q[1]-p[1])/4));for(let h=1;h<=c;h++)R.push(p.map((x,d)=>x+(q[d]-x)*h/c))}
  const S2=R.slice(1).map((q,m)=>[R[m],q,R.length-m]).sort((x,y)=>x[0][2]+x[1][2]-y[0][2]-y[1][2]);
@@ -266,7 +269,7 @@ const smooth=n=>{let d=`M${n[0].x} ${n[0].y}`;for(let i=1;i<n.length-1;i++)d+=`Q
 function rubber(r){const n=r.n,m=n.length-1,seg=40/m;
  if(r.q){n.forEach((v,j)=>{const t=j/m;v.x=v.px=r.x+(r.q.x-r.x)*t;v.y=v.py=r.y+(r.q.y-r.y)*t+Math.sin(t*Math.PI)*6});r.awake=90}
  else{if(r.awake<=0)return;r.awake--;
-  n.forEach((v,j)=>{if(!j)return;const x=v.x,y=v.y;v.x+=(v.x-v.px)*.88+(r.x+r.curl*Math.sin(j/m*4)-v.x)*.012;v.y+=(v.y-v.py)*.88+.45*r.dir;v.px=x;v.py=y});
+  n.forEach((v,j)=>{if(!j)return;const x=v.x,y=v.y;v.x+=(v.x-v.px)*.9+(r.x+r.curl*Math.sin(j/m*4)-v.x)*.012;v.y+=(v.y-v.py)*.9+.45*r.dir;v.px=x;v.py=y});
   for(let k=0;k<3;k++)for(let i=1;i<=m;i++){const A=n[i-1],B=n[i],dx=B.x-A.x,dy=B.y-A.y,d=Math.hypot(dx,dy)||1,c=(d-seg)/d*.5,w=i==1?0:.5;A.x+=dx*c*w;A.y+=dy*c*w;B.x-=dx*c*(1-w);B.y-=dy*c*(1-w)}}
  const e=n[m],len=Math.hypot(e.x-r.x,e.y-r.y);
  r.ln.setAttribute("d",smooth(n));r.ln.setAttribute("stroke-width",5*cl01(Math.sqrt(40/(len||1)),.45,1.1));
@@ -299,14 +302,13 @@ function build(a){const g=el("g",{style:"cursor:crosshair"},ag),o={g};
  el("circle",{cx:end(a)[0],cy:end(a)[1],r:6,fill:COL[a.s]},g);
  o.k=el("g",{"pointer-events":"none"},g);o.stub=mkStub(m=>retie(a,m),()=>{const i=anchors.indexOf(a);if(i>=0)anchors.splice(i,1)});
  o.h.addEventListener("click",e=>{const c=cutAt(e,end(a),chest());split(a,c);done("Lastik kesildi")});return o}
-let last=0;
-function frame(now){if(now-last<15){requestAnimationFrame(frame);return}last=now;
+function frame(){
  let moving=false;
  if(figA.dragging)vel=0;else{const f=-anchors.reduce((t,a)=>a.cut==null?t+Math.sign(az-a.p)*Math.max(0,Math.abs(az-a.p)-SL):t,0);
   vel=(vel+f*.03)*.8;if(Math.abs(f)<.02&&Math.abs(vel)<.005)vel=0;else{az=cl01(az+vel,1,N);moving=true}}
  /* yükseklik: bağlı her ip kendi yoluna eşit çeker; ip yoksa bırakıldığı yerde */
  const n=k=>anchors.filter(a=>a.s==k&&a.cut==null).length,u=n("s"),d=n("m"),hy=u+d?(UP*u+DN*d)/(u+d):null;
- if(!figA.dragging&&hy!=null&&Math.abs(hy-ay)>.3){ay+=(hy-ay)*.2;moving=true}
+ if(!figA.dragging&&hy!=null&&Math.abs(hy-ay)>.3){ay+=(hy-ay)*.1;moving=true}
  if(moving){draw();dirty=true}else if(dirty){dirty=false;save()}
  strands.forEach(r=>{const tied=anchors.some(a=>a.p==r.p&&a.s==r.s);r.g.style.display=tied?"none":"";if(!tied)rubber(r)});
  KEYS.forEach(k=>{const[x,y]=chest();handles[k].setAttribute("transform",`translate(${x+44},${y+(k=="s"?-22:22)})`)});
