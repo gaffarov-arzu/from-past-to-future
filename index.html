@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="tr"><head><meta charset="utf-8"><title>Arzu · İki Ayak</title>
-<meta name="claude:search" content="Uzun bir zaman çizgisinde Spiritual Arzu ve Materialistic Arzu figürlerini sürükleyerek Arzu'yu ikisinin ortasında yürüten araç. İki ayak arasındaki seviye farkı en fazla 4'tür. Üstte Spiritual, altta Materialistic için iki ayrı takvim satırı vardır; noktalara tarih, not ve ip eklenebilir; JSON yedeği alınabilir. Telefonda da çalışır.">
+<meta name="claude:search" content="Uzun bir zaman çizgisinde Spiritual Arzu ve Materialistic Arzu figürlerini sürükleyerek Arzu'yu ikisinin ortasında yürüten araç. İki ayak arasındaki seviye farkı en fazla 4'tür. Üstte Spiritual, altta Materialistic için iki ayrı takvim satırı vardır; noktalara tarih, not ve lastik ip eklenebilir; ipler kesilir, düğümle yeniden bağlanır veya atılır; JSON yedeği alınabilir. Telefonda da çalışır.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
 :root{--bg:#f6f5f1;--fg:#1c1c1c;--mut:#777;--card:#fff;--line:#222;--ok:#2e9e5b;--bad:#d23b3b;--sel:#e8b400;--sp:#7a4fd6;--mt:#d9822b;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -34,7 +34,7 @@ button{font:14px system-ui}
 @media(max-width:600px){#pop{width:230px}}
 </style></head><body>
 <h1>Arzu · İki Ayak</h1>
-<p class="s">Üstte Spiritual Arzu, altta Materialistic Arzu var; ikisini de sürükle. Ortadaki Arzu ikisinin ortasında yürür. İki figür arasındaki fark en fazla 4. Üstteki takvim Spiritual Arzu için, alttaki takvim Materialistic Arzu için. Bir yaprağa dokun: tarih, not ekle ve o figüre ip bağla.</p>
+<p class="s">Figürleri sürükle. İpe dokun: kesilir. Sallanan parçaya dokun: oradan yine kesilir. Ucunu diğer parçaya çek: düğümle bağlanır. ✕: ipi atar. Yeni ip için rakamın ucunu figüre, ya da figürün + halkasını rakama veya Arzu’ya çek. Yaprağa dokun: tarih ve not ekle.</p>
 <div id="bar"><button class="tb" id="kayit">Kaydet</button><button class="tb" id="jbtn">JSON yedek</button><button class="tb" id="go">Arzu'ya git</button><span id="st"></span></div>
 <div id="wrap"><div id="inner"><svg id="sv"></svg>
 <div id="pop" hidden><button id="cl">×</button><b id="edh"></b><input type="date" id="dt"><textarea id="nt" placeholder="Bu noktaya not yaz..."></textarea>
@@ -46,16 +46,21 @@ button{font:14px system-ui}
 <input type="file" id="up" accept=".json,application/json,text/plain" hidden><div id="js"></div></div></div>
 <script>
 const NS="http://www.w3.org/2000/svg",sv=document.getElementById("sv");
-const N=60,X0=70,U=100,YT=112,RS=250,RA=410,RM=580,YB=660,H=790,W=X0*2+N*U,MAXD=4,K=1;
+const N=60,X0=70,U=100,YT=112,RS=250,RA=410,RM=580,YB=660,H=790,W=X0*2+N*U,MAXD=4,MAXT=10,SL=1,K=1;
 const cl01=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
 sv.setAttribute("viewBox",`0 0 ${W} ${H}`);sv.setAttribute("width",W*K);sv.setAttribute("height",H*K);
 const KEYS=["s","m"],pp={s:1,m:1},ROW={s:RS,m:RM},COL={s:"var(--sp)",m:"var(--mt)"},
 NM={s:"Spiritual Arzu",m:"Materialistic Arzu"};
-let data={s:{},m:{}},selI=1,selR="s",anchors=[],open=false;
-function normA(a){const m=new Map();(Array.isArray(a)?a:[]).forEach(x=>{const p=Number(x&&typeof x=="object"?x.p:x),r=x&&(x.s=="m"||x.s=="om"||x.s=="n")?"m":"s";if(Number.isInteger(p)&&p>=0&&p<=N)m.set(p+r,{p,s:r})});return[...m.values()]}
+let links={s:true,m:true},data={s:{},m:{}},selI=1,selR="s",anchors=[],open=false;
+const okT=v=>typeof v=="number"&&v>0&&v<1?v:null,okK=a=>(Array.isArray(a)?a:[]).filter(okT).slice(-6);
+const okD=a=>(Array.isArray(a)?a:[]).filter(d=>typeof d=="number"&&d>0&&d<2400).slice(-6);
+const okC=c=>c&&c.a>0&&c.b>0?{a:Math.min(1200,+c.a),b:Math.min(1200,+c.b),ka:okD(c.ka),kb:okD(c.kb)}:okT(c)?{a:150*c,b:150*(1-c),ka:[],kb:[]}:null;
+const okL=o=>({s:{cut:okC(o&&o.s&&o.s.cut),knots:okK(o&&o.s&&o.s.knots)},m:{cut:okC(o&&o.m&&o.m.cut),knots:okK(o&&o.m&&o.m.knots)}});
+let lk=okL();
+function normA(a){const m=new Map();(Array.isArray(a)?a:[]).forEach(x=>{const p=Number(x&&typeof x=="object"?x.p:x),r=x&&(x.s=="m"||x.s=="om"||x.s=="n")?"m":"s";if(Number.isInteger(p)&&p>=0&&p<=N)m.set(p+r,{p,s:r,max:Math.max(MAXD,Number(x&&x.max)||0),cut:okC(x&&x.cut),knots:okK(x&&x.knots)})});return[...m.values()]}
 function normData(d){if(!d||typeof d!="object")return{s:{},m:{}};if((d.s&&typeof d.s=="object")||(d.m&&typeof d.m=="object"))return{s:d.s||{},m:d.m||{}};return{s:{...d},m:{...d}}}
-function fixOn(){pp.s=cl01(Math.round(pp.s)||1,1,N);pp.m=cl01(Math.round(pp.m)||1,1,N);pp.m=cl01(pp.m,pp.s-MAXD,pp.s+MAXD)}
-try{const s=JSON.parse(localStorage.getItem("selves3")||"null");if(s){pp.s=Number(s.sp);pp.m=Number(s.mt);data=normData(s.data);selI=Math.round(Number(s.sel))||0;selR=s.selr=="m"?"m":"s";anchors=normA(s.anchors)}}catch(e){}
+function fixOn(){pp.s=cl01(Math.round(pp.s)||1,1,N);pp.m=cl01(Math.round(pp.m)||1,1,N);if(links.s&&links.m)pp.m=cl01(pp.m,pp.s-MAXD,pp.s+MAXD)}
+try{const s=JSON.parse(localStorage.getItem("selves3")||"null");if(s){pp.s=Number(s.sp);pp.m=Number(s.mt);data=normData(s.data);selI=Math.round(Number(s.sel))||0;selR=s.selr=="m"?"m":"s";anchors=normA(s.anchors);lk=okL(s.lk);if(s.links)links={s:s.links.s!==false,m:s.links.m!==false}}}catch(e){}
 fixOn();selI=cl01(selI,0,N);
 const el=(t,a,p=sv)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);p.appendChild(e);return e};
 el("line",{x1:20,x2:W-20,y1:YT,y2:YT,stroke:"currentColor","stroke-width":2,style:"color:var(--line)"});
@@ -82,51 +87,49 @@ function mk(label,color,cls,op){const g=el("g",{class:cls,opacity:op||1});
  else el("text",{y:42,"text-anchor":"middle","font-size":13,"font-weight":700,fill:color},g).textContent=label;
  return g}
 const figA=mk("Arzu","var(--fg)","az"),F={s:mk(NM.s,COL.s,"fig"),m:mk(NM.m,COL.m,"fig")};
-const CH=-38,rS=el("path",{"pointer-events":"none"}),rM=el("path",{"pointer-events":"none"}),ag=el("g",{"pointer-events":"none"});
-function range(k){const o=k=="s"?pp.m:pp.s;let lo=Math.max(1,o-MAXD),hi=Math.min(N,o+MAXD);
- anchors.filter(a=>a.s==k).forEach(({p})=>{lo=Math.max(lo,p-MAXD);hi=Math.min(hi,p+MAXD)});
+const hit={},CH=-38,rS=el("path",{"pointer-events":"none"}),rM=el("path",{"pointer-events":"none"}),hg=el("g",{}),ag=el("g",{});sv.insertBefore(hg,figA);sv.insertBefore(ag,figA);
+function range(k){let lo=1,hi=N;
+ anchors.filter(a=>a.s==k&&a.cut==null).forEach(({p})=>{lo=Math.max(lo,p-MAXT);hi=Math.min(hi,p+MAXT)});
  return[lo,hi]}
-function wire(g,k){g.addEventListener("pointerdown",e=>{g.setPointerCapture(e.pointerId);g.dragging=true;e.preventDefault()});
+function wire(g,k){g.addEventListener("pointerdown",e=>{vel[k]=0;g.setPointerCapture(e.pointerId);g.dragging=true;g.down=[e.clientX,e.clientY];e.preventDefault()});
  g.addEventListener("pointermove",e=>{if(!g.dragging)return;const p=sv.createSVGPoint();p.x=e.clientX;p.y=e.clientY;
   const u=(p.matrixTransform(sv.getScreenCTM().inverse()).x-X0)/U,[lo,hi]=range(k);
   if(lo<=hi)pp[k]=cl01(u,lo,hi);const px=(X0+pp[k]*U)*K;
   if(px<wrap.scrollLeft+80)wrap.scrollLeft=px-80;else if(px>wrap.scrollLeft+wrap.clientWidth-80)wrap.scrollLeft=px-wrap.clientWidth+80;
   draw()});
  const end=()=>{if(!g.dragging)return;g.dragging=false;const[lo,hi]=range(k);let r=Math.round(pp[k]);if(lo<=hi)r=cl01(r,lo,hi);pp[k]=r;draw();save()};
- g.addEventListener("pointerup",end);g.addEventListener("pointercancel",end)}
+ g.addEventListener("pointerup",e=>{end();if(g.down&&Math.hypot(e.clientX-g.down[0],e.clientY-g.down[1])<6)tapRope(e);g.down=null});g.addEventListener("pointercancel",end)}
 KEYS.forEach(k=>wire(F[k],k));
-const ten=d=>Math.max(0,Math.min(1,(d-1)/(MAXD-1)));
+const ten=d=>Math.max(0,Math.min(1,d/MAXD));
 function wavy(p,x1,y1,x2,y2,t){const dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy)||1,nx=-dy/L,ny=dx/L,amp=(1-t)*14,w=Math.max(2,Math.round(L/22));let d=`M${x1} ${y1}`;
  for(let i=1;i<=60;i++){const f=i/60,o=Math.sin(f*w*Math.PI*2)*amp*Math.sin(f*Math.PI);d+=` L${x1+dx*f+nx*o} ${y1+dy*f+ny*o}`}
  p.setAttribute("d",d);p.setAttribute("stroke",`hsl(${Math.round(120*(1-t))} 75% 42%)`);p.setAttribute("stroke-width",2+t*3);p.setAttribute("fill","none");p.setAttribute("stroke-linecap","round")}
+function band(p,x1,y1,x2,y2,t){p.setAttribute("d",`M${x1} ${y1} L${x2} ${y2}`);p.setAttribute("stroke",`hsl(${Math.round(120*(1-t))} 75% 42%)`);p.setAttribute("stroke-width",6);p.setAttribute("stroke-linecap","round")}
 const fmt=s=>{if(!s)return"";const[y,m,d]=s.split("-");return`${d}.${m}.${y.slice(2)}`};
-const arzuX=()=>X0+(pp.s+pp.m)/2*U;
+let azu=null;
+const arzuX=()=>{const l=KEYS.filter(k=>links[k]);if(l.length)azu=l.reduce((t,k)=>t+pp[k],0)/l.length;else if(azu==null)azu=(pp.s+pp.m)/2;return X0+azu*U};
 function draw(){
  const xs=X0+pp.s*U,xm=X0+pp.m*U,xa=arzuX(),t=ten(Math.abs(pp.s-pp.m));
  KEYS.forEach(k=>F[k].setAttribute("transform",`translate(${X0+pp[k]*U},${ROW[k]})`));
  figA.setAttribute("transform",`translate(${xa},${RA})`);
- wavy(rS,xs,RS+CH,xa,RA+CH,t);wavy(rM,xa,RA+CH,xm,RM+CH,t);
- ag.replaceChildren();
- anchors.forEach(({p,s})=>{const x=X0+p*U,top=s=="s",y=top?YT+14:YB-14,q=pp[s],qx=X0+q*U,qy=(top?RS:RM)+CH,d=Math.abs(q-p),pa=el("path",{},ag);
-  wavy(pa,x,y+(top?8:-8),qx,qy,ten(d));pa.setAttribute("opacity",.85);
-  el("line",{x1:x,x2:x,y1:y,y2:top?YT:YB,stroke:"currentColor","stroke-width":3,style:"color:var(--line)"},ag);
-  el("circle",{cx:x,cy:y,r:7,fill:COL[s],stroke:"currentColor","stroke-width":2,style:"color:var(--line)"},ag)});
+ band(rS,xs,RS+CH,xa,RA+CH,t);band(rM,xa,RA+CH,xm,RM+CH,t);
+ [[rS,"s"],[rM,"m"]].forEach(([p,k])=>{p.style.display=links[k]?"":"none";if(hit[k]){hit[k].setAttribute("d",p.getAttribute("d"));hit[k].style.display=p.style.display}});
  KEYS.forEach(r=>tk[r].forEach((t,i)=>{const v=(data[r]||{})[i]||{},on=open&&r==selR&&i==selI;t.b.textContent=fmt(v.d);t.d.setAttribute("display",v.n?"":"none");
   t.l.setAttribute("stroke",on?"#e8b400":"currentColor");t.l.setAttribute("stroke-width",on?4:1);
   t.rc.style.color=on?"#e8b400":"var(--mut)";t.rc.setAttribute("stroke-width",on?3:1.5)}))}
 function fill(){const v=data[selR][selI]||{};edh.textContent=NM[selR]+" · Nokta "+selI;dt.value=v.d||"";nt.value=v.n||"";msg.textContent="";refreshAb()}
-function refreshAb(){const on=anchors.some(x=>x.p==selI&&x.s==selR);tieb.classList.toggle("on",on);tieb.textContent=on?"İpi çöz ("+NM[selR]+"'e bağlı)":NM[selR]+"'e ip bağla"}
+function refreshAb(){const on=anchors.some(x=>x.p==selI&&x.s==selR);const a=anchors.find(x=>x.p==selI&&x.s==selR),c=a&&a.cut!=null;tieb.classList.toggle("on",on&&!c);tieb.textContent=c?"Kopan ipi yeniden bağla":on?"İpi çöz ("+NM[selR]+"'e bağlı)":NM[selR]+"'e ip bağla"}
 function place(){pop.hidden=!open;inner.style.paddingBottom=open&&selR=="m"?"340px":"0";if(open){pop.style.left=Math.max(4,Math.min(W*K-254,(X0+selI*U)*K-125))+"px";pop.style.top=((selR=="s"?YT+20:YB+102)*K)+"px"}}
 function select(r,i){if(open&&selR==r&&selI==i)open=false;else{selR=r;selI=i;open=true;fill()}place();draw();save()}
 cl.onclick=()=>{open=false;place();draw()};
-tieb.onclick=()=>{const i=anchors.findIndex(x=>x.p==selI&&x.s==selR);
- if(i>=0){anchors.splice(i,1);msg.textContent=""}
- else if(Math.abs(pp[selR]-selI)>MAXD){msg.textContent=NM[selR]+" bu noktadan "+MAXD+" basamaktan fazla uzak; önce yaklaştır.";return}
- else{anchors.push({p:selI,s:selR});msg.textContent=""}
+tieb.onclick=()=>{const i=anchors.findIndex(x=>x.p==selI&&x.s==selR),a=anchors[i];msg.textContent="";
+ if(a&&a.cut!=null)retie(a);
+ else if(a)anchors.splice(i,1);
+ else if(!tie(selR,selI)){msg.textContent=NM[selR]+" bu noktadan "+MAXT+" basamaktan fazla uzak; önce yaklaştır.";return}
  refreshAb();draw();save()};
 function upd(){data[selR][selI]={d:dt.value,n:nt.value};draw();save()}
 dt.addEventListener("input",upd);nt.addEventListener("input",upd);
-const state=()=>({sp:pp.s,mt:pp.m,data,sel:selI,selr:selR,anchors});
+const state=()=>({lk,links,sp:pp.s,mt:pp.m,data,sel:selI,selr:selR,anchors});
 function save(){try{localStorage.setItem("selves3",JSON.stringify(state()))}catch(e){}}
 const stt=m=>{st.textContent=m;clearTimeout(stt.t);stt.t=setTimeout(()=>st.textContent="",3000)};
 const jst=(m,bad)=>{js.textContent=m;js.style.color=bad?"var(--bad)":"var(--ok)"};
@@ -153,12 +156,121 @@ function apply(txt){
  try{const s=JSON.parse(txt),a=Number(s.sp),b=Number(s.mt);if(!Number.isFinite(a)||!Number.isFinite(b)||!s.data||typeof s.data!="object")throw 0;
   const src=normData(s.data),nd={s:{},m:{}};
   KEYS.forEach(r=>{for(const k in src[r]){const v=src[r][k]||{};if(/^\d+$/.test(k)&&+k<=N)nd[r][k]={d:/^\d{4}-\d{2}-\d{2}$/.test(v.d)?v.d:"",n:String(v.n||"")}}});
-  anchors=normA(s.anchors);data=nd;pp.s=a;pp.m=b;fixOn();
+  lk=okL(s.lk);anchors=normA(s.anchors);links={s:!s.links||s.links.s!==false,m:!s.links||s.links.m!==false};data=nd;pp.s=a;pp.m=b;fixOn();
   selI=cl01(Math.round(Number(s.sel))||0,0,N);selR=s.selr=="m"?"m":"s";open=false;
   fill();place();draw();save();toArzu();jst("Yüklendi ✓");return true}
  catch(e){jst("Geçersiz JSON.",true);return false}}
 jtxt.onclick=()=>apply(jt.value);
 jfile.onclick=()=>up.click();
 up.onchange=async()=>{const f=up.files[0];if(!f)return;const t=await f.text();jt.value=t;apply(t);up.value=""};
+
+/* lastik ip fiziği */
+const sims=new Map(),falling=[],vel={s:0,m:0};let dirty=false;
+function tie(s,p){const old=anchors.find(a=>a.p==p&&a.s==s);if(old){if(old.cut!=null)retie(old);return true}if(Math.abs(pp[s]-p)>MAXT)return false;anchors.push({p,s,cut:null,knots:[]});return true}
+/* kesince düğümler bulundukları parçada kalır; kesilen yerdeki düğüm yok olur */
+const split=(o,c)=>{const L=c.a+c.b,t=c.a/L;c.ka=o.knots.filter(k=>(t-k)*L>13).map(k=>k*L);c.kb=o.knots.filter(k=>(k-t)*L>13).map(k=>(1-k)*L);o.knots=[];o.cut=c};
+const knot=o=>{const c=o.cut,L=c.a+c.b;o.knots=[...(c.ka||[]).map(d=>d/L),...(c.kb||[]).map(d=>1-d/L),cl01(c.a/L,.05,.95)].slice(-6);o.cut=null};
+const done=m=>{stt(m);refreshAb();draw();save()};
+function retie(a){knot(a);done("Düğüm atıldı, ip bağlandı")}
+function relink(k){if(lk[k].cut!=null)knot(lk[k]);links[k]=true;fixOn();done("İp bağlandı")}
+const cutAt=(e,[x1,y1],[x2,y2])=>{const q=pt(e),dx=x2-x1,dy=y2-y1,L=Math.max(40,Math.hypot(dx,dy)),t=cl01(((q.x-x1)*dx+(q.y-y1)*dy)/(dx*dx+dy*dy||1),.08,.92);return{a:L*t,b:L*(1-t)}};
+const node=(x,y)=>({x,y,px:x,py:y});
+const path=n=>"M"+n.map(v=>v.x.toFixed(1)+" "+v.y.toFixed(1)).join("L");
+const step=(v,damp)=>{const x=v.x,y=v.y;v.x+=(v.x-v.px)*damp;v.y+=(v.y-v.py)*damp+.6;v.px=x;v.py=y};
+/* yerçekimli ip parçası: n[0] sabit, uzunluk korunur */
+function hang(n,seg,[x,y]){n.forEach((v,i)=>{if(i)step(v,.93)});n[0].x=n[0].px=x;n[0].y=n[0].py=y;
+ for(let k=0;k<12;k++)for(let i=1;i<n.length;i++){const A=n[i-1],B=n[i],dx=B.x-A.x,dy=B.y-A.y,d=Math.hypot(dx,dy)||1,c=(d-seg)/d,w=i==1?0:.5;
+  A.x+=dx*c*w;A.y+=dy*c*w;B.x-=dx*c*(1-w);B.y-=dy*c*(1-w)}
+ n.forEach(v=>{if(v.y>H-6){v.y=H-6;v.px=v.x}})}
+function drop(n,col){if(n.length<2)return;const p=el("path",{fill:"none",stroke:col,"stroke-width":5,"stroke-linecap":"round","pointer-events":"none"});p.setAttribute("d",path(n));falling.push({n,p,t:0})}
+function mkStub(join,trash){const g=el("g",{},sv),o={g,N:[[],[]],S:[0,0],P:[],Q:[],D:[],K:[],c:null};
+ [0,1].forEach(i=>{o.P[i]=el("path",{fill:"none","stroke-width":5,"stroke-linecap":"round","stroke-linejoin":"round"},g);
+  o.Q[i]=el("path",{fill:"none",stroke:"transparent","stroke-width":22,"pointer-events":"stroke",style:"cursor:crosshair"},g);
+  /* parçayı yeniden kes: uç kısmı düşer */
+  o.Q[i].addEventListener("click",e=>{const n=o.N[i],q=pt(e);let k=0,bd=1e9;n.forEach((v,j)=>{const d=Math.hypot(v.x-q.x,v.y-q.y);if(d<bd){bd=d;k=j}});
+   k=Math.max(1,Math.min(k,n.length-2));if(n.length<3)return;drop(n.slice(k).map(v=>({...v})),o.col);n.length=k+1;o.c[i?"b":"a"]=k*o.S[i];const key=i?"kb":"ka";o.c[key]=(o.c[key]||[]).filter(d=>d<k*o.S[i]-10);done("Parça kesilip atıldı")})});
+ [0,1].forEach(i=>{const d=el("g",{},g),c=el("circle",{r:7},d),z=el("circle",{r:16,fill:"transparent"},d);o.D[i]=[c,z];
+  const tip=()=>{const v=o.N[i][o.N[i].length-1];return[v.x,v.y]};
+  puller(d,tip,q=>{if(o.N[1-i].some(v=>near(q,v.x,v.y))||near(q,...o.B[1-i]))join();else stt("Ucu diğer parçaya bırak")},join,q=>{o.pull=q?{i,q}:null})});
+ o.K=[0,1].map(()=>el("g",{"pointer-events":"none"},g));
+ o.x=el("g",{style:"cursor:pointer"},g);el("circle",{r:11,fill:"var(--card)",stroke:"var(--bad)","stroke-width":2},o.x);
+ el("path",{d:"M-4 -4L4 4M4 -4L-4 4",stroke:"var(--bad)","stroke-width":2},o.x);
+ o.x.addEventListener("click",()=>{o.N.forEach(n=>drop(n.map(v=>({...v})),o.col));trash();done("İp atıldı")});
+ return o}
+function setStub(o,A,B,cut,col){o.B=[A,B];o.col=col;
+ if(o.c!==cut){o.c=cut;[0,1].forEach(i=>{const p=o.B[i],q=o.B[1-i],len=i?cut.b:cut.a,m=Math.max(2,Math.ceil(len/12)),d=Math.hypot(q[0]-p[0],q[1]-p[1])||1;o.S[i]=len/m;
+  o.N[i]=Array.from({length:m+1},(_,j)=>node(p[0]+(q[0]-p[0])/d*o.S[i]*j+(i?1.5:-1.5)*j,p[1]+(q[1]-p[1])/d*o.S[i]*j))})}
+ [0,1].forEach(i=>{const n=o.N[i],h=o.pull&&o.pull.i==i?o.pull.q:null;let wd=6;
+  if(h){const[x,y]=o.B[i],m=n.length-1;n.forEach((v,j)=>{v.x=v.px=x+(h.x-x)*j/m;v.y=v.py=y+(h.y-y)*j/m});wd=6}else hang(n,o.S[i],o.B[i]);
+  o.P[i].setAttribute("stroke-width",wd);const s=path(n),v=n[n.length-1];o.P[i].setAttribute("d",s);o.Q[i].setAttribute("d",s);o.P[i].setAttribute("stroke",col);
+  o.D[i].forEach((c,j)=>{c.setAttribute("cx",v.x);c.setAttribute("cy",v.y);if(!j)c.setAttribute("fill",col)})});
+ [0,1].forEach(i=>{const n=o.N[i],S=o.S[i];putKnots(o.K[i],((i?cut.kb:cut.ka)||[]).map(d=>{const j=Math.max(0,Math.min(n.length-2,Math.floor(d/S))),f=cl01(d/S-j,0,1),p=n[j],q=n[j+1];
+  return{x:p.x+(q.x-p.x)*f,y:p.y+(q.y-p.y)*f,ang:Math.atan2(q.y-p.y,q.x-p.x)*180/Math.PI}}),col)});
+ o.x.setAttribute("transform",`translate(${A[0]-30},${A[1]+(A[1]<B[1]?24:-24)})`)}
+/* gerçek düğüm: kendi üstünden geçen ilmek */
+/* dolgun halat düğümü: kalın sarımlar, koyu kenar ve burgu çizgileri (arkadan öne) */
+const KNOT=[...["M-24 0C-17 0.72 -7.92 0 -4.32 -1.44", "M-5.04 -1.08C-1.44 -2.16 0.72 -6.48 5.04 -6.48C7.92 -6.48 8.64 -4.32 8.64 -2.16", "M8.64 -2.16C9.36 2.16 5.04 5.76 0 5.76C-5.04 5.76 -9.36 2.16 -9.36 -2.88C-9.36 -6.48 -7.2 -8.64 -4.32 -8.64C-0.72 -8.64 0.72 -4.32 3.6 -1.44", "M-2.52 -2.38C-0.22 -4.03 1.8 -6.48 5.04 -6.48C7.92 -6.48 8.64 -4.32 8.64 -2.16", "M2.88 -1.8C6.48 1.44 15 0.72 24 0"].flatMap(d=>[[d,8,"var(--card)","butt"],[d,6,"currentColor","butt"]])];
+function putKnots(g,list,col,W=6){while(g.childNodes.length>list.length)g.lastChild.remove();
+ while(g.childNodes.length<list.length){const k=el("g",{},g);KNOT.forEach(([d,w,c,cap])=>el("path",{d,fill:"none","stroke-width":w,stroke:c,"stroke-linecap":cap,"stroke-linejoin":"round"},k))}
+ list.forEach((p,i)=>{const c=g.childNodes[i];
+  c.style.color=col;[...c.childNodes].forEach((n,j)=>n.setAttribute("stroke-width",n.getAttribute("stroke")=="currentColor"?W+.6:W+1.4));c.setAttribute("transform",`translate(${p.x},${p.y}) rotate(${p.ang})`)})}
+function knots(g,list,[x1,y1],[x2,y2],sag,col,W){putKnots(g,list.map(u=>{const x=x1+(x2-x1)*u,y=y1+(y2-y1)*u+2*u*(1-u)*sag,ang=Math.atan2(y2-y1+2*(1-2*u)*sag,x2-x1)*180/Math.PI;return{x,y,ang}}),col,W)}
+const pt=e=>{const q=sv.createSVGPoint();q.x=e.clientX;q.y=e.clientY;return q.matrixTransform(sv.getScreenCTM().inverse())};
+/* kesilen ip iki parça olarak düşüp kaybolur */
+const chest=k=>[X0+pp[k]*U,ROW[k]+CH],end=a=>[X0+a.p*U,a.s=="s"?YT+8:YB-8];
+function addAnchor(s,p){if(tie(s,p)){stt(p+" → "+NM[s]+" bağlandı");refreshAb();draw();save()}else stt("Çok uzak: en fazla "+MAXT+" basamak")}
+/* sürükleyerek ip uzatma */
+function puller(g,from,drop,tap,live){g.style.touchAction="none";g.style.cursor="grab";let d=null;
+ g.addEventListener("pointerdown",e=>{e.preventDefault();g.setPointerCapture(e.pointerId);d={c:pt(e),moved:false,l:el("path",{stroke:live?"none":"var(--sel)","stroke-width":5,"stroke-linecap":"round",fill:"none","pointer-events":"none"})}});
+ g.addEventListener("pointermove",e=>{if(!d)return;const q=pt(e),[x,y]=from();if(Math.hypot(q.x-d.c.x,q.y-d.c.y)>10)d.moved=true;d.l.setAttribute("d",`M${x} ${y} L${q.x} ${q.y}`);if(live&&d.moved)live(q)});
+ const up=(e,ok)=>{if(!d)return;d.l.remove();const m=d.moved;d=null;if(live)live(null);if(!ok)return;if(m)drop(pt(e));else if(tap)tap()};
+ g.addEventListener("pointerup",e=>up(e,true));g.addEventListener("pointercancel",e=>up(e,false))}
+const near=(q,x,y)=>Math.hypot(q.x-x,q.y-y)<65;
+const strands=[];
+KEYS.forEach(s=>{for(let p=0;p<=N;p++){const g=el("g",{},hg),x=X0+p*U,y=s=="s"?YT+8:YB-8,ey=y+(s=="s"?40:-40);
+ const ln=el("path",{stroke:COL[s],"stroke-width":5,"stroke-linecap":"round"},g),c1=el("circle",{r:7,fill:COL[s]},g),c2=el("circle",{r:18,fill:"transparent"},g);
+ const pull=q=>{const tx=q?q.x:x,ty=q?q.y:ey;ln.setAttribute("d",`M${x} ${y} L${tx} ${ty}`);ln.setAttribute("stroke-width",5*cl01(40/(Math.hypot(tx-x,ty-y)||1),.6,1));[c1,c2].forEach(c=>{c.setAttribute("cx",tx);c.setAttribute("cy",ty)});g.setAttribute("opacity",q?1:.75)};pull(null);
+ puller(g,()=>[x,y],q=>{if(near(q,...chest(s)))addAnchor(s,p);else stt("İpin ucunu "+NM[s]+" üzerine bırak")},()=>addAnchor(s,p),pull);
+ strands.push({s,p,g})}});
+/* figürlerin uzatma halkası: rakama ya da Arzu'ya çek */
+const handles={};
+KEYS.forEach(k=>{const g=el("g",{});el("circle",{r:11,fill:"var(--card)",stroke:COL[k],"stroke-width":3},g);
+ el("path",{d:"M-5 0H5M0 -5V5",stroke:COL[k],"stroke-width":2},g);el("circle",{r:20,fill:"transparent"},g);handles[k]=g;
+ puller(g,()=>chest(k),q=>{if(near(q,arzuX(),RA+CH)){relink(k);return}
+  const p=Math.round((q.x-X0)/U),top=k=="s";if(p>=0&&p<=N&&(top?q.y<RS-50:q.y>RM+10))addAnchor(k,p);else stt("Halkayı bir rakama ya da Arzu'ya bırak")})});
+const ends=k=>[chest(k),[arzuX(),RA+CH]];
+function tapRope(e){const q=pt(e),k=KEYS.find(k=>{if(!links[k])return false;const[[x1,y1],[x2,y2]]=ends(k),dx=x2-x1,dy=y2-y1,t=cl01(((q.x-x1)*dx+(q.y-y1)*dy)/(dx*dx+dy*dy||1),0,1);return Math.hypot(q.x-x1-dx*t,q.y-y1-dy*t)<14});
+ if(k){split(lk[k],cutAt(e,...ends(k)));links[k]=false;done("Lastik kesildi")}}
+figA.addEventListener("click",tapRope);
+/* Arzu bağları: dokununca kesilir */
+[["s",rS],["m",rM]].forEach(([k,path])=>{const g=hit[k]=el("path",{fill:"none",stroke:"transparent","stroke-width":22,"pointer-events":"stroke",style:"cursor:crosshair"},ag);
+ g.addEventListener("click",e=>{const c=cutAt(e,...ends(k));split(lk[k],c);links[k]=false;done("Lastik kesildi")})});
+const lstub={},lknot={};KEYS.forEach(k=>{lstub[k]=mkStub(()=>relink(k),()=>{lk[k].cut=null;lk[k].knots=[]});lknot[k]=el("g",{"pointer-events":"none"},ag)});
+function build(a){const g=el("g",{style:"cursor:crosshair"},ag),o={g};
+ o.v=el("path",{fill:"none","stroke-linecap":"round"},g);o.h=el("path",{fill:"none",stroke:"transparent","stroke-width":22,"pointer-events":"stroke"},g);
+ el("circle",{cx:end(a)[0],cy:end(a)[1],r:6,fill:COL[a.s]},g);
+ o.k=el("g",{"pointer-events":"none"},g);o.stub=mkStub(()=>retie(a),()=>{const i=anchors.indexOf(a);if(i>=0)anchors.splice(i,1)});
+ o.h.addEventListener("click",e=>{const c=cutAt(e,end(a),chest(a.s));split(a,c);done("Lastik kesildi")});return o}
+function frame(){
+ let moving=false;const joined=links.s&&links.m;
+ KEYS.forEach(k=>{if(F[k].dragging){vel[k]=0;return}const x=pp[k];
+  const f=-anchors.reduce((t,a)=>a.s==k&&a.cut==null?t+Math.sign(x-a.p)*Math.max(0,Math.abs(x-a.p)-SL):t,0)-(joined?x-pp[k=="s"?"m":"s"]:0);
+  vel[k]=(vel[k]+f*.03)*.8;if(Math.abs(f)<.02&&Math.abs(vel[k])<.005){vel[k]=0;return}
+  pp[k]=cl01(x+vel[k],1,N);moving=true});
+ if(joined)KEYS.forEach(k=>{const o=k=="s"?"m":"s";if(F[k].dragging&&Math.abs(pp[o]-pp[k])>MAXD){pp[o]=cl01(pp[o],pp[k]-MAXD,pp[k]+MAXD);moving=true}});
+ if(moving){draw();dirty=true}else if(dirty){dirty=false;save()}
+ strands.forEach(r=>{r.g.style.display=anchors.some(a=>a.p==r.p&&a.s==r.s)?"none":""});
+ KEYS.forEach(k=>{const[x,y]=chest(k);handles[k].setAttribute("transform",`translate(${x+44},${y})`)});
+ sims.forEach((o,a)=>{if(!anchors.includes(a)){o.g.remove();o.stub.g.remove();sims.delete(a)}});
+ anchors.forEach(a=>{let o=sims.get(a);if(!o){o=build(a);sims.set(a,o)}
+  const[x1,y1]=end(a),[x2,y2]=chest(a.s),sag=Math.max(0,150-Math.hypot(x2-x1,y2-y1))*.6,q=Math.min(1,Math.max(0,Math.abs(pp[a.s]-a.p)-SL)/MAXD);
+  const d=`M${x1} ${y1} Q${(x1+x2)/2} ${(y1+y2)/2+sag} ${x2} ${y2}`;const cut=a.cut!=null;o.v.setAttribute("d",cut?"":d);o.h.setAttribute("d",cut?"":d);o.stub.g.style.display=cut?"":"none";o.k.style.display=cut?"none":"";
+  if(cut)setStub(o.stub,[x1,y1],[x2,y2],a.cut,COL[a.s]);else knots(o.k,a.knots,[x1,y1],[x2,y2],sag,`hsl(${Math.round(120*(1-q))} 75% 42%)`,6);
+  o.v.setAttribute("stroke",`hsl(${Math.round(120*(1-q))} 75% 42%)`);o.v.setAttribute("stroke-width",6)});
+ KEYS.forEach(k=>{const[A,B]=ends(k),cut=!links[k]&&lk[k].cut!=null;lstub[k].g.style.display=cut?"":"none";lknot[k].style.display=links[k]?"":"none";
+  if(cut)setStub(lstub[k],A,B,lk[k].cut,COL[k]);else knots(lknot[k],lk[k].knots,A,B,0,(k=="s"?rS:rM).getAttribute("stroke"),+(k=="s"?rS:rM).getAttribute("stroke-width"))});
+ for(let i=falling.length-1;i>=0;i--){const f=falling[i];f.t++;f.n.forEach(v=>step(v,.98));f.p.setAttribute("d",path(f.n));f.p.setAttribute("opacity",1-f.t/45);if(f.t>45){f.p.remove();falling.splice(i,1)}}
+ requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
 inner.style.width=(W*K)+"px";fill();place();draw();toArzu();
 </script></body></html>
