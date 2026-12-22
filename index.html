@@ -206,14 +206,14 @@ function setStub(o,A,B,cut,col){o.B=[A,B];o.col=col;
   o.N[i]=Array.from({length:m+1},(_,j)=>node(p[0]+(q[0]-p[0])/d*o.S[i]*j+(i?1.5:-1.5)*j,p[1]+(q[1]-p[1])/d*o.S[i]*j))})}
  [0,1].forEach(i=>{const n=o.N[i],h=o.pull&&o.pull.i==i?o.pull.q:null;let wd=6;
   if(o.frz&&o.frz[i]){}else if(h){const[x,y]=o.B[i],m=n.length-1;n.forEach((v,j)=>{v.x=v.px=x+(h.x-x)*j/m;v.y=v.py=y+(h.y-y)*j/m});wd=6}else hang(n,o.S[i],o.B[i]);
-  o.P[i].setAttribute("stroke-width",wd);const hd=o.hide[i],s=path(hd==null?n:n.slice(0,hd+1)),v=n[n.length-1];o.D[i].forEach(d=>d.style.display=hd==null?"":"none");o.P[i].setAttribute("d",s);o.Q[i].setAttribute("d",s);o.P[i].setAttribute("stroke",col);
+  o.P[i].setAttribute("stroke-width",wd);const hd=o.hide[i],s=path(hd==null?n:n.slice(0,hd+1)),v=n[n.length-1];o.P[i].setAttribute("d",s);o.Q[i].setAttribute("d",s);o.P[i].setAttribute("stroke",col);
   o.D[i].forEach((d,m)=>{d.setAttribute("transform",`translate(${v.x+(m?15:-15)},${v.y})`);d.style.color=col})});
  [0,1].forEach(i=>{const n=o.N[i],S=o.S[i];putKnots(o.K[i],((i?cut.kb:cut.ka)||[]).map(d=>{const j=Math.max(0,Math.min(n.length-2,Math.floor(d/S))),f=cl01(d/S-j,0,1),p=n[j],q=n[j+1];
   return{x:p.x+(q.x-p.x)*f,y:p.y+(q.y-p.y)*f,ang:Math.atan2(q.y-p.y,q.x-p.x)*180/Math.PI}}),col)});
  o.x.setAttribute("transform",`translate(${A[0]-30},${A[1]+(A[1]<B[1]?24:-24)})`)}
 /* gerçek düğüm: kendi üstünden geçen ilmek */
 /* dolgun halat düğümü: kalın sarımlar, koyu kenar ve burgu çizgileri (arkadan öne) */
-const KNOT=[...["M-24 0C-17 0.72 -7.92 0 -4.32 -1.44", "M-5.04 -1.08C-1.44 -2.16 0.72 -6.48 5.04 -6.48C7.92 -6.48 8.64 -4.32 8.64 -2.16", "M8.64 -2.16C9.36 2.16 5.04 5.76 0 5.76C-5.04 5.76 -9.36 2.16 -9.36 -2.88C-9.36 -6.48 -7.2 -8.64 -4.32 -8.64C-0.72 -8.64 0.72 -4.32 3.6 -1.44", "M-2.52 -2.38C-0.22 -4.03 1.8 -6.48 5.04 -6.48C7.92 -6.48 8.64 -4.32 8.64 -2.16", "M2.88 -1.8C6.48 1.44 15 0.72 24 0"].flatMap((d,i)=>i==0||i==4?[[d,6,"currentColor","butt"]]:[[d,8,"var(--card)","butt"],[d,6,"currentColor","round"]])];
+const KNOT=[...["M-24 0C-17 0.72 -7.92 0 -4.32 -1.44", "M-5.04 -1.08C-1.44 -2.16 0.72 -6.48 5.04 -6.48C7.92 -6.48 8.64 -4.32 8.64 -2.16", "M8.64 -2.16C9.36 2.16 5.04 5.76 0 5.76C-5.04 5.76 -9.36 2.16 -9.36 -2.88C-9.36 -6.48 -7.2 -8.64 -4.32 -8.64C-0.72 -8.64 0.72 -4.32 3.6 -1.44", "M-2.52 -2.38C-0.22 -4.03 1.8 -6.48 5.04 -6.48C7.92 -6.48 8.64 -4.32 8.64 -2.16", "M2.88 -1.8C6.48 1.44 15 0.72 24 0"].flatMap((d,i)=>i==0?[[d,6,"currentColor","butt"]]:i==4?[["M2.88 -1.8C5.04 0.14 8.97 0.66 13.72 0.61",8,"var(--card)","butt"],[d,6,"currentColor","butt"]]:[[d,8,"var(--card)","butt"],[d,6,"currentColor","round"]])];
 function putKnots(g,list,col,W=6){while(g.childNodes.length>list.length)g.lastChild.remove();
  while(g.childNodes.length<list.length){const k=el("g",{},g);KNOT.forEach(([d,w,c,cap])=>el("path",{d,fill:"none","stroke-width":w,stroke:c,"stroke-linecap":cap,"stroke-linejoin":"round"},k))}
  list.forEach((p,i)=>{const c=g.childNodes[i];
@@ -221,17 +221,21 @@ function putKnots(g,list,col,W=6){while(g.childNodes.length>list.length)g.lastCh
 function knots(g,list,[x1,y1],[x2,y2],sag,col,W){putKnots(g,list.map(u=>{const x=x1+(x2-x1)*u,y=y1+(y2-y1)*u+2*u*(1-u)*sag,ang=Math.atan2(y2-y1+2*(1-2*u)*sag,x2-x1)*180/Math.PI;return{x,y,ang}}),col,W)}
 /* çözülme: düğüm gevşer, uç ilmekten geri çıkar, ip düzleşir. İp bu sırada sabit durur, sallanmaz */
 const untying=[],UNTIE_MS=2200;
-function untie(o,i,d){const g=el("g",{"pointer-events":"none"},sv);g.style.color=o.col;
+function untie(o,i,d){const g=el("g",{"pointer-events":"none"});o.g.insertBefore(g,o.K[0]);g.style.color=o.col;
  (o.frz||(o.frz=[]))[i]=true;o.N[i].forEach(v=>{v.px=v.x;v.py=v.y});
- const tip=el("circle",{r:8,fill:"currentColor"},g);
- untying.push({o,i,d,c:o.c,B:[...o.B[i]],g,seg:[],tip,t0:performance.now()})}
+ untying.push({o,i,d,c:o.c,B:[...o.B[i]],g,t0:performance.now()})}
 const ease=v=>v*v*(3-2*v),span=(t,a,b)=>ease(Math.max(0,Math.min(1,(t-a)/(b-a))));
-function knotShape(loose,flat){const k=3.6*(1+.7*loose),tr=u=>[(Math.sin(u)+2*Math.sin(2*u))*k,(Math.cos(u)-2*Math.cos(2*u)+3)*k*(1-flat),-Math.sin(3*u)];
- const a=Math.PI+.3,b=3*Math.PI-.3,P=[],first=tr(a),last=tr(b);
- for(let j=0;j<12;j++){const v=j/12;P.push([-34+(first[0]+34)*v,first[1]*v*v,0])}
- for(let j=0;j<=66;j++)P.push(tr(a+(b-a)*j/66));
- for(let j=1;j<=12;j++){const v=j/12;P.push([last[0]+(34-last[0])*v,last[1]*(1-v)*(1-v),0])}
- return P}
+/* durağan düğümle (KNOT) aynı eğriler: [x, y, katman] */
+const SHAPE=(()=>{const P=[],bz=(c,z)=>{for(let j=0;j<=14;j++){const t=j/14,u=1-t,f=k=>u*u*u*c[k]+3*u*u*t*c[k+2]+3*u*t*t*c[k+4]+t*t*t*c[k+6],x=f(0);P.push([x,f(1),z(x,t)])}};
+ bz([-24,0,-17,.72,-7.92,0,-4.32,-1.44],()=>0);
+ bz([-5.04,-1.08,-1.44,-2.16,.72,-6.48,5.04,-6.48],x=>x>-2.52?3:1);
+ bz([5.04,-6.48,7.92,-6.48,8.64,-4.32,8.64,-2.16],()=>3);
+ bz([8.64,-2.16,9.36,2.16,5.04,5.76,0,5.76],()=>2);
+ bz([0,5.76,-5.04,5.76,-9.36,2.16,-9.36,-2.88],()=>2);
+ bz([-9.36,-2.88,-9.36,-6.48,-7.2,-8.64,-4.32,-8.64],()=>2);
+ bz([-4.32,-8.64,-.72,-8.64,.72,-4.32,3.6,-1.44],()=>2);
+ bz([2.88,-1.8,6.48,1.44,15,.72,24,0],(x,t)=>t<.6?4:5);
+ return P})();
 /* yolun ilk len kadarı */
 function prefix(P,len){const out=[P[0]];for(let i=1;i<P.length;i++){const p=P[i-1],q=P[i],d=Math.hypot(q[0]-p[0],q[1]-p[1]);
  if(d>=len){const f=len/(d||1);out.push([p[0]+(q[0]-p[0])*f,p[1]+(q[1]-p[1])*f,p[2]]);break}len-=d;out.push(q)}return out}
@@ -241,22 +245,22 @@ function even(P,m){const L=[0];for(let i=1;i<P.length;i++)L.push(L[i-1]+Math.hyp
  let k=1;return Array.from({length:m+1},(_,h)=>{const l=L[P.length-1]*h/m;while(k<P.length-1&&L[k]<l)k++;
   const f=cl01((l-L[k-1])/(L[k]-L[k-1]||1),0,1);return P[k-1].map((x,c)=>x+(P[k][c]-x)*f)})}
 function untieStep(){for(let k=untying.length-1;k>=0;k--){const u=untying[k],o=u.o,i=u.i,n=o.N[i],S=o.S[i],t=(performance.now()-u.t0)/UNTIE_MS;
- const j=Math.max(0,Math.min(n.length-2,Math.floor(u.d/S))),v=n[j],w=n[j+1];
- if(t>=1||o.c!==u.c||!v||!w||!o.g.isConnected||o.g.style.display=="none"||Math.hypot(o.B[i][0]-u.B[0],o.B[i][1]-u.B[1])>2){o.frz[i]=false;o.hide[i]=null;u.g.remove();untying.splice(k,1);continue}
- const from=Math.max(0,j-Math.ceil(58/S));o.hide[i]=from;
- const ang=Math.atan2(w.y-v.y,w.x-v.x),co=Math.cos(ang)*1.7,si=Math.sin(ang)*1.7,far=p=>Math.hypot(p.x-v.x,p.y-v.y)>58,xy=p=>[p.x,p.y,0];
- const head=n.slice(from,j).filter(far).map(xy);if(!head.length)head.push(xy(n[from]));
- const knot=knotShape(span(t,0,.3),0).map(([x,y,z])=>[v.x+x*co-y*si,v.y+x*si+y*co,z]);
- const all=head.concat(knot,n.slice(j+1).filter(far).map(xy)),full=plen(all),stop=plen(head.concat(knot.slice(0,8)));
+ const L=(n.length-1)*S,seg=s=>Math.max(0,Math.min(n.length-2,Math.floor(s/S))),at=s=>{const j=seg(s),f=cl01(s/S-j,0,1),a=n[j],b=n[j+1];return[a.x+(b.x-a.x)*f,a.y+(b.y-a.y)*f,0]};
+ if(t>=1||o.c!==u.c||n.length<2||!o.g.isConnected||o.g.style.display=="none"||Math.hypot(o.B[i][0]-u.B[0],o.B[i][1]-u.B[1])>2){o.frz[i]=false;o.hide[i]=null;u.g.remove();untying.splice(k,1);continue}
+ o.hide[i]=0;o.P[i].setAttribute("d","");o.Q[i].setAttribute("d","");
+ const j=seg(u.d),c=at(u.d),ang=Math.atan2(n[j+1].y-n[j].y,n[j+1].x-n[j].x),co=Math.cos(ang),si=Math.sin(ang),loose=span(t,0,.25);
+ const knot=SHAPE.map(([x,y,z])=>{const X=x*(1+.3*loose*(1-x*x/576)),Y=y*(1+.8*loose);return[c[0]+X*co-Y*si,c[1]+X*si+Y*co,z]});
+ const head=[at(0)],tail=[];n.forEach((v,m)=>{const l=m*S;if(m&&l<u.d-24)head.push([v.x,v.y,0]);if(l>u.d+24)tail.push([v.x,v.y,5])});
+ const all=head.concat(knot,tail),full=plen(all),stop=plen(head.concat(knot.slice(0,12)));
  let P;
- if(t<.75)P=prefix(all,full-(full-stop)*span(t,.3,.75));
- else{const a=even(prefix(all,stop),80),b=even(n.slice(from).map(xy),80),f=span(t,.75,1);P=a.map((p,m)=>p.map((x,c)=>x+(b[m][c]-x)*f))}
- /* sabit 4px adımlar: çizgiler kare kare yer değiştirmez */
- const R=[P[0]];for(let m=1;m<P.length;m++){const p=P[m-1],q=P[m],c=Math.max(1,Math.ceil(Math.hypot(q[0]-p[0],q[1]-p[1])/4));for(let h=1;h<=c;h++)R.push(p.map((x,d)=>x+(q[d]-x)*h/c))}
- const S2=R.slice(1).map((q,m)=>[R[m],q]).sort((x,y)=>x[0][2]+x[1][2]-y[0][2]-y[1][2]);
- while(u.seg.length<S2.length)u.seg.push([["var(--card)",8,"butt"],["currentColor",6,"round"]].map(([c,wd,cap])=>el("path",{fill:"none",stroke:c,"stroke-width":wd,"stroke-linecap":cap},u.g)));
- u.seg.forEach((e,m)=>{const g=S2[m],line=g?`M${g[0][0]} ${g[0][1]}L${g[1][0]} ${g[1][1]}`:"";e.forEach(x=>x.setAttribute("d",line))});
- const z=R[R.length-1];u.tip.setAttribute("cx",z[0]);u.tip.setAttribute("cy",z[1]);u.g.appendChild(u.tip)}}
+ if(t<.75)P=prefix(all,full-(full-stop)*span(t,.25,.75));
+ else{const a=even(prefix(all,stop),80),b=even(Array.from({length:81},(_,m)=>at(L*m/80)),80),f=span(t,.75,1);P=a.map((p,m)=>[p[0]+(b[m][0]-p[0])*f,p[1]+(b[m][1]-p[1])*f,0])}
+ /* aynı katmandaki ardışık noktalar tek çizgi; alt katman önce çizilir */
+ const runs=[];P.forEach((p,m)=>{const z=Math.round(p[2]||0),r=runs[runs.length-1];if(r&&r.z==z)r.pts.push(p);else runs.push({z,pts:m?[P[m-1],p]:[p]})});
+ u.g.textContent="";runs.sort((x,y)=>x.z-y.z).forEach(({z,pts})=>{const d="M"+pts.map(p=>p[0].toFixed(2)+" "+p[1].toFixed(2)).join("L");
+  if(z>0&&z<5)el("path",{d,fill:"none",stroke:"var(--card)","stroke-width":7.4,"stroke-linecap":"butt","stroke-linejoin":"round"},u.g);
+  el("path",{d,fill:"none",stroke:"currentColor","stroke-width":6,"stroke-linecap":"round","stroke-linejoin":"round"},u.g)});
+ const e=P[P.length-1];o.D[i].forEach((dot,m)=>dot.setAttribute("transform",`translate(${e[0]+(m?15:-15)},${e[1]})`))}}
 /* rakam altındaki kopuk lastikler */
 const smooth=n=>{let d=`M${n[0].x} ${n[0].y}`;for(let i=1;i<n.length-1;i++)d+=`Q${n[i].x} ${n[i].y} ${(n[i].x+n[i+1].x)/2} ${(n[i].y+n[i+1].y)/2}`;const v=n[n.length-1];return d+`L${v.x} ${v.y}`};
 function rubber(r){const n=r.n,m=n.length-1,seg=40/m;
