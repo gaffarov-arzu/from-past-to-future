@@ -34,8 +34,9 @@ button{font:14px system-ui}
 @media(max-width:600px){#pop{width:230px}}
 </style></head><body>
 <h1>Arzu · İki Yol</h1>
-<p class="s">Üst rakamlar spiritualizm yolu, alt rakamlar materyalizm yolu. Arzu’yu sürükle. İpin ucunu Arzu’ya, ya da Arzu’nun + halkasını rakama çek. İpe dokun: kesilir. Ucunu diğer parçaya çek: düğümle bağlanır. ✕: ipi atar. Yaprağa dokun: tarih ve not ekle.</p>
+<p class="s">Yol adlarını aşağıdaki iki kutudan değiştirebilirsin. Arzu’yu sürükle. İpin ucunu Arzu’ya, ya da Arzu’nun + halkasını rakama çek. İpe dokun: kesilir. Ucunu diğer parçaya çek: düğümle bağlanır. ✕: ipi atar. Yaprağa dokun: tarih ve not ekle.</p>
 <div id="bar"><button class="tb" id="kayit">Kaydet</button><button class="tb" id="jbtn">JSON yedek</button><button class="tb" id="go">Arzu'ya git</button><span id="st"></span></div>
+<div id="yol" style="display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px"><label>Üst yol <input id="ns" maxlength="40" style="border-color:var(--sp)"></label><label>Alt yol <input id="nm" maxlength="40" style="border-color:var(--mt)"></label></div>
 <div id="wrap"><div id="inner"><svg id="sv"></svg>
 <div id="pop" hidden><button id="cl">×</button><b id="edh"></b><input type="date" id="dt"><textarea id="nt" placeholder="Bu noktaya not yaz..."></textarea>
 <button class="ab" id="tieb"></button><span id="msg"></span></div></div></div>
@@ -60,7 +61,8 @@ function normData(d){if(!d||typeof d!="object")return{s:{},m:{}};if((d.s&&typeof
 function fixOn(){az=cl01(Math.round(az)||1,1,N)}
 /* eski kayıtlarda iki figür vardı: Arzu ikisinin ortasına gelir */
 const oldPos=s=>Number.isFinite(+s.az)&&s.az!=null?+s.az:(Number(s.sp)+Number(s.mt))/2;
-try{const s=JSON.parse(localStorage.getItem("selves3")||"null");if(s){az=oldPos(s);data=normData(s.data);selI=Math.round(Number(s.sel))||0;selR=s.selr=="m"?"m":"s";anchors=normA(s.anchors)}}catch(e){}
+let savedNm=null;
+try{const s=JSON.parse(localStorage.getItem("selves3")||"null");if(s){az=oldPos(s);savedNm=s.nm;data=normData(s.data);selI=Math.round(Number(s.sel))||0;selR=s.selr=="m"?"m":"s";anchors=normA(s.anchors)}}catch(e){}
 fixOn();selI=cl01(selI,0,N);
 const el=(t,a,p=sv)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);p.appendChild(e);return e};
 el("line",{x1:20,x2:W-20,y1:YT,y2:YT,stroke:"currentColor","stroke-width":2,style:"color:var(--line)"});
@@ -85,8 +87,12 @@ function mk(){const g=el("g",{class:"fig"});
  el("ellipse",{cx:0,cy:-92,rx:16,ry:22,fill:"var(--card)",stroke:c,"stroke-width":3},s);
  el("text",{y:-22,"text-anchor":"middle","font-size":13,"font-weight":700,fill:c},s).textContent="Arzu";
  return g}
-for(let x=X0+U/2;x<W;x+=U*6)KEYS.forEach(k=>el("text",{x,y:k=="s"?YT+70:YB-62,"text-anchor":"middle","font-size":14,"font-weight":700,fill:COL[k],"pointer-events":"none"}).textContent=NM[k]+" →");
+for(let x=X0+U/2;x<W;x+=U*6)KEYS.forEach(k=>el("text",{x,y:k=="s"?YT+70:YB-62,"text-anchor":"middle","font-size":14,"font-weight":700,fill:COL[k],"pointer-events":"none","data-yol":k}).textContent=NM[k]+" →");
 const figA=mk();
+const DEF={...NM},YI={s:document.getElementById("ns"),m:document.getElementById("nm")};
+/* yol adlarını yazıya, kutuya ve açık pencereye uygular; boş ad varsayılana döner */
+function setNames(n,keep){KEYS.forEach(k=>{const v=String((n&&n[k])||"").slice(0,40);NM[k]=v.trim()?v:DEF[k];if(!keep)YI[k].value=NM[k];
+ sv.querySelectorAll('[data-yol="'+k+'"]').forEach(e=>e.textContent=NM[k]+" →")})}
 const CH=-38,hg=el("g",{}),ag=el("g",{});sv.insertBefore(hg,figA);sv.insertBefore(ag,figA);
 function range(){let lo=1,hi=N;
  anchors.filter(a=>a.cut==null).forEach(({p})=>{lo=Math.max(lo,p-MAXT);hi=Math.min(hi,p+MAXT)});
@@ -118,7 +124,7 @@ tieb.onclick=()=>{const i=anchors.findIndex(x=>x.p==selI&&x.s==selR),a=anchors[i
  refreshAb();draw();save()};
 function upd(){data[selR][selI]={d:dt.value,n:nt.value};draw();save()}
 dt.addEventListener("input",upd);nt.addEventListener("input",upd);
-const state=()=>({az,data,sel:selI,selr:selR,anchors});
+const state=()=>({az,nm:{...NM},data,sel:selI,selr:selR,anchors});
 function save(){try{localStorage.setItem("selves3",JSON.stringify(state()))}catch(e){}}
 const stt=m=>{st.textContent=m;clearTimeout(stt.t);stt.t=setTimeout(()=>st.textContent="",3000)};
 const jst=(m,bad)=>{js.textContent=m;js.style.color=bad?"var(--bad)":"var(--ok)"};
@@ -145,7 +151,7 @@ function apply(txt){
  try{const s=JSON.parse(txt),a=oldPos(s);if(!Number.isFinite(a)||!s.data||typeof s.data!="object")throw 0;
   const src=normData(s.data),nd={s:{},m:{}};
   KEYS.forEach(r=>{for(const k in src[r]){const v=src[r][k]||{};if(/^\d+$/.test(k)&&+k<=N)nd[r][k]={d:/^\d{4}-\d{2}-\d{2}$/.test(v.d)?v.d:"",n:String(v.n||"")}}});
-  anchors=normA(s.anchors);data=nd;az=a;fixOn();
+  anchors=normA(s.anchors);data=nd;az=a;setNames(s.nm);fixOn();
   selI=cl01(Math.round(Number(s.sel))||0,0,N);selR=s.selr=="m"?"m":"s";open=false;
   fill();place();draw();save();toArzu();jst("Yüklendi ✓");return true}
  catch(e){jst("Geçersiz JSON.",true);return false}}
@@ -246,5 +252,8 @@ function frame(){
  for(let i=falling.length-1;i>=0;i--){const f=falling[i];f.t++;f.n.forEach(v=>step(v,.98));f.p.setAttribute("d",path(f.n));f.p.setAttribute("opacity",1-f.t/45);if(f.t>45){f.p.remove();falling.splice(i,1)}}
  requestAnimationFrame(frame)}
 requestAnimationFrame(frame);
+setNames(savedNm);
+KEYS.forEach(k=>{YI[k].addEventListener("input",()=>{setNames({...NM,[k]:YI[k].value},true);if(open){edh.textContent=NM[selR]+" · Nokta "+selI;refreshAb()}save()});
+ YI[k].addEventListener("change",()=>{YI[k].value=NM[k]})});
 inner.style.width=(W*K)+"px";fill();place();draw();toArzu();
 </script></body></html>
