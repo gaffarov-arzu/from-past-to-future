@@ -34,7 +34,7 @@ button{font:14px system-ui}
 @media(max-width:600px){#pop{width:230px}}
 </style></head><body>
 <h1>Arzu · İki Yol</h1>
-<p class="s">Yol adlarını aşağıdaki iki kutudan değiştirebilirsin. Arzu’yu sürükle. İpin ucunu Arzu’ya, ya da Arzu’nun + halkasını rakama çek. İpe dokun: kesilir. Ucunu diğer parçaya çek: düğümle bağlanır. ✕: ipi atar. Yaprağa dokun: tarih ve not ekle.</p>
+<p class="s">Yol adlarını aşağıdaki iki kutudan değiştirebilirsin. Arzu’yu sağa, sola, yukarı, aşağı sürükle. Yalnız üst yola bağlıysa yukarı, yalnız alt yola bağlıysa aşağı iner; ikisine bağlıysa hangi tarafta daha çok ip varsa o tarafa yaklaşır. İpin ucunu Arzu’ya, ya da Arzu’nun + halkasını rakama çek. İpe dokun: kesilir. Kesik parçadaki düğüme dokun: düğüm çözülür. Ucunu diğer parçaya çek: bağlanır (uçtaki dolu nokta düğümle, 🧲 nokta düğümsüz bağlar). ✕: ipi atar. Yaprağa dokun: tarih ve not ekle.</p>
 <div id="bar"><button class="tb" id="kayit">Kaydet</button><button class="tb" id="jbtn">JSON yedek</button><button class="tb" id="go">Arzu'ya git</button><span id="st"></span></div>
 <div id="yol" style="display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px"><label>Üst yol <input id="ns" maxlength="40" style="border-color:var(--sp)"></label><label>Alt yol <input id="nm" maxlength="40" style="border-color:var(--mt)"></label></div>
 <div id="wrap"><div id="inner"><svg id="sv"></svg>
@@ -89,6 +89,7 @@ function mk(){const g=el("g",{class:"fig"});
  return g}
 for(let x=X0+U/2;x<W;x+=U*6)KEYS.forEach(k=>el("text",{x,y:k=="s"?YT+70:YB-62,"text-anchor":"middle","font-size":14,"font-weight":700,fill:COL[k],"pointer-events":"none","data-yol":k}).textContent=NM[k]+" →");
 const figA=mk();
+const UP=270,DN=560;let ay=RA;
 const DEF={...NM},YI={s:document.getElementById("ns"),m:document.getElementById("nm")};
 /* yol adlarını yazıya, kutuya ve açık pencereye uygular; boş ad varsayılana döner */
 function setNames(n,keep){KEYS.forEach(k=>{const v=String((n&&n[k])||"").slice(0,40);NM[k]=v.trim()?v:DEF[k];if(!keep)YI[k].value=NM[k];
@@ -97,9 +98,9 @@ const CH=-38,hg=el("g",{}),ag=el("g",{});sv.insertBefore(hg,figA);sv.insertBefor
 function range(){let lo=1,hi=N;
  anchors.filter(a=>a.cut==null).forEach(({p})=>{lo=Math.max(lo,p-MAXT);hi=Math.min(hi,p+MAXT)});
  return[lo,hi]}
-function wire(g){g.addEventListener("pointerdown",e=>{vel=0;g.setPointerCapture(e.pointerId);g.dragging=true;e.preventDefault()});
+function wire(g){g.addEventListener("pointerdown",e=>{vel=0;g.setPointerCapture(e.pointerId);g.dragging=true;g.off=pt(e).y-ay;e.preventDefault()});
  g.addEventListener("pointermove",e=>{if(!g.dragging)return;const u=(pt(e).x-X0)/U,[lo,hi]=range();
-  if(lo<=hi)az=cl01(u,lo,hi);const px=(X0+az*U)*K;
+  if(lo<=hi)az=cl01(u,lo,hi);ay=cl01(pt(e).y-g.off,UP,DN);const px=(X0+az*U)*K;
   if(px<wrap.scrollLeft+80)wrap.scrollLeft=px-80;else if(px>wrap.scrollLeft+wrap.clientWidth-80)wrap.scrollLeft=px-wrap.clientWidth+80;
   draw()});
  const end=()=>{if(!g.dragging)return;g.dragging=false;const[lo,hi]=range();let r=Math.round(az);if(lo<=hi)r=cl01(r,lo,hi);az=r;draw();save()};
@@ -108,7 +109,7 @@ wire(figA);
 const fmt=s=>{if(!s)return"";const[y,m,d]=s.split("-");return`${d}.${m}.${y.slice(2)}`};
 const arzuX=()=>X0+az*U;
 function draw(){
- figA.setAttribute("transform",`translate(${arzuX()},${RA})`);
+ figA.setAttribute("transform",`translate(${arzuX()},${ay})`);
  KEYS.forEach(r=>tk[r].forEach((t,i)=>{const v=(data[r]||{})[i]||{},on=open&&r==selR&&i==selI;t.b.textContent=fmt(v.d);t.d.setAttribute("display",v.n?"":"none");
   t.l.setAttribute("stroke",on?"#e8b400":"currentColor");t.l.setAttribute("stroke-width",on?4:1);
   t.rc.style.color=on?"#e8b400":"var(--mut)";t.rc.setAttribute("stroke-width",on?3:1.5)}))}
@@ -124,7 +125,7 @@ tieb.onclick=()=>{const i=anchors.findIndex(x=>x.p==selI&&x.s==selR),a=anchors[i
  refreshAb();draw();save()};
 function upd(){data[selR][selI]={d:dt.value,n:nt.value};draw();save()}
 dt.addEventListener("input",upd);nt.addEventListener("input",upd);
-const state=()=>({az,nm:{...NM},data,sel:selI,selr:selR,anchors});
+const state=()=>({az,ay,nm:{...NM},data,sel:selI,selr:selR,anchors});
 function save(){try{localStorage.setItem("selves3",JSON.stringify(state()))}catch(e){}}
 const stt=m=>{st.textContent=m;clearTimeout(stt.t);stt.t=setTimeout(()=>st.textContent="",3000)};
 const jst=(m,bad)=>{js.textContent=m;js.style.color=bad?"var(--bad)":"var(--ok)"};
@@ -151,7 +152,7 @@ function apply(txt){
  try{const s=JSON.parse(txt),a=oldPos(s);if(!Number.isFinite(a)||!s.data||typeof s.data!="object")throw 0;
   const src=normData(s.data),nd={s:{},m:{}};
   KEYS.forEach(r=>{for(const k in src[r]){const v=src[r][k]||{};if(/^\d+$/.test(k)&&+k<=N)nd[r][k]={d:/^\d{4}-\d{2}-\d{2}$/.test(v.d)?v.d:"",n:String(v.n||"")}}});
-  anchors=normA(s.anchors);data=nd;az=a;setNames(s.nm);fixOn();
+  anchors=normA(s.anchors);data=nd;az=a;ay=cl01(+s.ay||RA,UP,DN);setNames(s.nm);fixOn();
   selI=cl01(Math.round(Number(s.sel))||0,0,N);selR=s.selr=="m"?"m":"s";open=false;
   fill();place();draw();save();toArzu();jst("Yüklendi ✓");return true}
  catch(e){jst("Geçersiz JSON.",true);return false}}
@@ -164,9 +165,9 @@ const sims=new Map(),falling=[];let vel=0,dirty=false;
 function tie(s,p){const old=anchors.find(a=>a.p==p&&a.s==s);if(old){if(old.cut!=null)retie(old);return true}if(Math.abs(az-p)>MAXT)return false;anchors.push({p,s,cut:null,knots:[]});return true}
 /* kesince düğümler bulundukları parçada kalır; kesilen yerdeki düğüm yok olur */
 const split=(o,c)=>{const L=c.a+c.b,t=c.a/L;c.ka=o.knots.filter(k=>(t-k)*L>13).map(k=>k*L);c.kb=o.knots.filter(k=>(k-t)*L>13).map(k=>(1-k)*L);o.knots=[];o.cut=c};
-const knot=o=>{const c=o.cut,L=c.a+c.b;o.knots=[...(c.ka||[]).map(d=>d/L),...(c.kb||[]).map(d=>1-d/L),cl01(c.a/L,.05,.95)].slice(-6);o.cut=null};
+const knot=(o,magnet)=>{const c=o.cut,L=c.a+c.b;o.knots=[...(c.ka||[]).map(d=>d/L),...(c.kb||[]).map(d=>1-d/L),...(magnet?[]:[cl01(c.a/L,.05,.95)])].slice(-6);o.cut=null};
 const done=m=>{stt(m);refreshAb();draw();save()};
-function retie(a){knot(a);done("Düğüm atıldı, ip bağlandı")}
+function retie(a,magnet){knot(a,magnet===true);done(magnet===true?"Mıknatıs gibi düğümsüz bağlandı":"Düğüm atıldı, ip bağlandı")}
 const cutAt=(e,[x1,y1],[x2,y2])=>{const q=pt(e),dx=x2-x1,dy=y2-y1,L=Math.max(40,Math.hypot(dx,dy)),t=cl01(((q.x-x1)*dx+(q.y-y1)*dy)/(dx*dx+dy*dy||1),.08,.92);return{a:L*t,b:L*(1-t)}};
 const node=(x,y)=>({x,y,px:x,py:y});
 const path=n=>"M"+n.map(v=>v.x.toFixed(1)+" "+v.y.toFixed(1)).join("L");
@@ -181,11 +182,20 @@ function mkStub(join,trash){const g=el("g",{},sv),o={g,N:[[],[]],S:[0,0],P:[],Q:
  [0,1].forEach(i=>{o.P[i]=el("path",{fill:"none","stroke-width":5,"stroke-linecap":"round","stroke-linejoin":"round"},g);
   o.Q[i]=el("path",{fill:"none",stroke:"transparent","stroke-width":22,"pointer-events":"stroke",style:"cursor:crosshair"},g);
   /* parçayı yeniden kes: uç kısmı düşer */
-  o.Q[i].addEventListener("click",e=>{const n=o.N[i],q=pt(e);let k=0,bd=1e9;n.forEach((v,j)=>{const d=Math.hypot(v.x-q.x,v.y-q.y);if(d<bd){bd=d;k=j}});
+  o.Q[i].addEventListener("click",e=>{const n=o.N[i],q=pt(e);
+   /* düğüme dokunulduysa ipi kesme, düğümü çöz */
+   const kk=i?"kb":"ka",L=o.c[kk]||[],S=o.S[i],h=L.findIndex(d=>{const j=Math.max(0,Math.min(n.length-2,Math.floor(d/S))),f=cl01(d/S-j,0,1),a=n[j],b=n[j+1];return Math.hypot(a.x+(b.x-a.x)*f-q.x,a.y+(b.y-a.y)*f-q.y)<22});
+   if(h>=0){o.c[kk]=L.filter((_,x)=>x!=h);done("Düğüm çözüldü");return}
+   let k=0,bd=1e9;n.forEach((v,j)=>{const d=Math.hypot(v.x-q.x,v.y-q.y);if(d<bd){bd=d;k=j}});
    k=Math.max(1,Math.min(k,n.length-2));if(n.length<3)return;drop(n.slice(k).map(v=>({...v})),o.col);n.length=k+1;o.c[i?"b":"a"]=k*o.S[i];const key=i?"kb":"ka";o.c[key]=(o.c[key]||[]).filter(d=>d<k*o.S[i]-10);done("Parça kesilip atıldı")})});
- [0,1].forEach(i=>{const d=el("g",{},g),c=el("circle",{r:7},d),z=el("circle",{r:16,fill:"transparent"},d);o.D[i]=[c,z];
-  const tip=()=>{const v=o.N[i][o.N[i].length-1];return[v.x,v.y]};
-  puller(d,tip,q=>{if(o.N[1-i].some(v=>near(q,v.x,v.y))||near(q,...o.B[1-i]))join();else stt("Ucu diğer parçaya bırak")},join,q=>{o.pull=q?{i,q}:null})});
+ /* her uçta iki nokta: soldaki düğümle, sağdaki mıknatısla bağlar */
+ [0,1].forEach(i=>{o.D[i]=[false,true].map(mag=>{const d=el("g",{},g);
+  el("circle",{r:mag?10:8,fill:mag?"var(--card)":"currentColor",stroke:mag?"var(--bad)":"none","stroke-width":2},d);
+  if(mag)el("text",{y:4,"text-anchor":"middle","font-size":11},d).textContent="🧲";
+  el("circle",{r:14,fill:"transparent"},d);
+  const tip=()=>{const v=o.N[i][o.N[i].length-1];return[v.x+(mag?15:-15),v.y]},go=()=>join(mag);
+  puller(d,tip,q=>{if(o.N[1-i].some(v=>near(q,v.x,v.y))||near(q,...o.B[1-i]))go();else stt("Ucu diğer parçaya bırak")},go,q=>{o.pull=q?{i,q}:null});
+  return d})});
  o.K=[0,1].map(()=>el("g",{"pointer-events":"none"},g));
  o.x=el("g",{style:"cursor:pointer"},g);el("circle",{r:11,fill:"var(--card)",stroke:"var(--bad)","stroke-width":2},o.x);
  el("path",{d:"M-4 -4L4 4M4 -4L-4 4",stroke:"var(--bad)","stroke-width":2},o.x);
@@ -197,7 +207,7 @@ function setStub(o,A,B,cut,col){o.B=[A,B];o.col=col;
  [0,1].forEach(i=>{const n=o.N[i],h=o.pull&&o.pull.i==i?o.pull.q:null;let wd=6;
   if(h){const[x,y]=o.B[i],m=n.length-1;n.forEach((v,j)=>{v.x=v.px=x+(h.x-x)*j/m;v.y=v.py=y+(h.y-y)*j/m});wd=6}else hang(n,o.S[i],o.B[i]);
   o.P[i].setAttribute("stroke-width",wd);const s=path(n),v=n[n.length-1];o.P[i].setAttribute("d",s);o.Q[i].setAttribute("d",s);o.P[i].setAttribute("stroke",col);
-  o.D[i].forEach((c,j)=>{c.setAttribute("cx",v.x);c.setAttribute("cy",v.y);if(!j)c.setAttribute("fill",col)})});
+  o.D[i].forEach((d,m)=>{d.setAttribute("transform",`translate(${v.x+(m?15:-15)},${v.y})`);d.style.color=col})});
  [0,1].forEach(i=>{const n=o.N[i],S=o.S[i];putKnots(o.K[i],((i?cut.kb:cut.ka)||[]).map(d=>{const j=Math.max(0,Math.min(n.length-2,Math.floor(d/S))),f=cl01(d/S-j,0,1),p=n[j],q=n[j+1];
   return{x:p.x+(q.x-p.x)*f,y:p.y+(q.y-p.y)*f,ang:Math.atan2(q.y-p.y,q.x-p.x)*180/Math.PI}}),col)});
  o.x.setAttribute("transform",`translate(${A[0]-30},${A[1]+(A[1]<B[1]?24:-24)})`)}
@@ -211,7 +221,7 @@ function putKnots(g,list,col,W=6){while(g.childNodes.length>list.length)g.lastCh
 function knots(g,list,[x1,y1],[x2,y2],sag,col,W){putKnots(g,list.map(u=>{const x=x1+(x2-x1)*u,y=y1+(y2-y1)*u+2*u*(1-u)*sag,ang=Math.atan2(y2-y1+2*(1-2*u)*sag,x2-x1)*180/Math.PI;return{x,y,ang}}),col,W)}
 const pt=e=>{const q=sv.createSVGPoint();q.x=e.clientX;q.y=e.clientY;return q.matrixTransform(sv.getScreenCTM().inverse())};
 /* kesilen ip iki parça olarak düşüp kaybolur */
-const chest=()=>[arzuX(),RA+CH],end=a=>[X0+a.p*U,a.s=="s"?YT+8:YB-8];
+const chest=()=>[arzuX(),ay+CH],end=a=>[X0+a.p*U,a.s=="s"?YT+8:YB-8];
 function addAnchor(s,p){if(tie(s,p)){stt(p+" → Arzu bağlandı ("+NM[s]+")");refreshAb();draw();save()}else stt("Çok uzak: en fazla "+MAXT+" basamak")}
 /* sürükleyerek ip uzatma */
 function puller(g,from,drop,tap,live){g.style.touchAction="none";g.style.cursor="grab";let d=null;
@@ -230,16 +240,19 @@ KEYS.forEach(s=>{for(let p=0;p<=N;p++){const g=el("g",{},hg),x=X0+p*U,y=s=="s"?Y
 const handles={};
 KEYS.forEach(k=>{const g=el("g",{});el("circle",{r:11,fill:"var(--card)",stroke:COL[k],"stroke-width":3},g);
  el("path",{d:"M-5 0H5M0 -5V5",stroke:COL[k],"stroke-width":2},g);el("circle",{r:20,fill:"transparent"},g);handles[k]=g;
- puller(g,chest,q=>{const p=Math.round((q.x-X0)/U),top=k=="s";if(p>=0&&p<=N&&(top?q.y<RA-90:q.y>RA+40))addAnchor(k,p);else stt("Halkayı "+NM[k]+" rakamlarından birine bırak")})});
+ puller(g,chest,q=>{const p=Math.round((q.x-X0)/U),top=k=="s";if(p>=0&&p<=N&&(top?q.y<ay-60:q.y>ay+30))addAnchor(k,p);else stt("Halkayı "+NM[k]+" rakamlarından birine bırak")})});
 function build(a){const g=el("g",{style:"cursor:crosshair"},ag),o={g};
  o.v=el("path",{fill:"none","stroke-linecap":"round"},g);o.h=el("path",{fill:"none",stroke:"transparent","stroke-width":22,"pointer-events":"stroke"},g);
  el("circle",{cx:end(a)[0],cy:end(a)[1],r:6,fill:COL[a.s]},g);
- o.k=el("g",{"pointer-events":"none"},g);o.stub=mkStub(()=>retie(a),()=>{const i=anchors.indexOf(a);if(i>=0)anchors.splice(i,1)});
+ o.k=el("g",{"pointer-events":"none"},g);o.stub=mkStub(m=>retie(a,m),()=>{const i=anchors.indexOf(a);if(i>=0)anchors.splice(i,1)});
  o.h.addEventListener("click",e=>{const c=cutAt(e,end(a),chest());split(a,c);done("Lastik kesildi")});return o}
 function frame(){
  let moving=false;
  if(figA.dragging)vel=0;else{const f=-anchors.reduce((t,a)=>a.cut==null?t+Math.sign(az-a.p)*Math.max(0,Math.abs(az-a.p)-SL):t,0);
   vel=(vel+f*.03)*.8;if(Math.abs(f)<.02&&Math.abs(vel)<.005)vel=0;else{az=cl01(az+vel,1,N);moving=true}}
+ /* yükseklik: bağlı her ip kendi yoluna eşit çeker; ip yoksa bırakıldığı yerde */
+ const n=k=>anchors.filter(a=>a.s==k&&a.cut==null).length,u=n("s"),d=n("m"),hy=u+d?(UP*u+DN*d)/(u+d):null;
+ if(!figA.dragging&&hy!=null&&Math.abs(hy-ay)>.3){ay+=(hy-ay)*.1;moving=true}
  if(moving){draw();dirty=true}else if(dirty){dirty=false;save()}
  strands.forEach(r=>{r.g.style.display=anchors.some(a=>a.p==r.p&&a.s==r.s)?"none":""});
  KEYS.forEach(k=>{const[x,y]=chest();handles[k].setAttribute("transform",`translate(${x+44},${y+(k=="s"?-22:22)})`)});
@@ -253,6 +266,7 @@ function frame(){
  requestAnimationFrame(frame)}
 requestAnimationFrame(frame);
 setNames(savedNm);
+try{ay=cl01(+JSON.parse(localStorage.getItem("selves3")).ay||RA,UP,DN)}catch(e){}
 KEYS.forEach(k=>{YI[k].addEventListener("input",()=>{setNames({...NM,[k]:YI[k].value},true);if(open){edh.textContent=NM[selR]+" · Nokta "+selI;refreshAb()}save()});
  YI[k].addEventListener("change",()=>{YI[k].value=NM[k]})});
 inner.style.width=(W*K)+"px";fill();place();draw();toArzu();
