@@ -124,7 +124,7 @@ function place(){pop.hidden=!open;inner.style.paddingBottom=open&&selR=="m"?"340
 function select(r,i){if(open&&selR==r&&selI==i)open=false;else{selR=r;selI=i;open=true;fill()}place();draw();save()}
 cl.onclick=()=>{open=false;place();draw()};
 tieb.onclick=()=>{const i=anchors.findIndex(x=>x.p==selI&&x.s==selR),a=anchors[i];msg.textContent="";
- if(a&&a.cut!=null)retie(a);
+ if(a&&a.cut!=null){if(!retie(a)){msg.textContent="En fazla "+MAXT+" basamak; önce yaklaştır.";return}}
  else if(a)anchors.splice(i,1);
  else if(!tie(selR,selI)){msg.textContent="En fazla "+MAXT+" basamak; önce yaklaştır.";return}
  refreshAb();draw();save()};
@@ -173,7 +173,7 @@ const TW=8,REST=140,KS=1.6,CR=28;
 const hue=(s,p)=>`hsl(${(p*47+(s=="m"?180:0))%360} 70% 50%)`;
 const lenOf=P=>P.reduce((t,q,i)=>i?t+Math.hypot(q[0]-P[i-1][0],q[1]-P[i-1][1]):0,0);
 const thick=(rest,len)=>TW*cl01(Math.sqrt(rest/(len||1)),.4,1);let vel=0,dirty=false;
-function tie(s,p){const old=anchors.find(a=>a.p==p&&a.s==s);if(old){if(old.cut!=null)retie(old);return true}if(Math.abs(az-p)>MAXT)return false;anchors.push({p,s,cut:null,knots:[]});return true}
+function tie(s,p){const old=anchors.find(a=>a.p==p&&a.s==s);if(old){return old.cut==null||retie(old)}if(Math.abs(az-p)>MAXT)return false;anchors.push({p,s,cut:null,knots:[]});return true}
 /* kesince düğümler bulundukları parçada kalır; kesilen yerdeki düğüm yok olur */
 /* gerili lastik kesilince iki uç gevşek boyuna (yarısı) büzülür; düğümler kendi parçasında aynı oranda kalır */
 const RELAX=.5;
@@ -182,17 +182,24 @@ const split=(o,c0,list)=>{const L=c0.a+c0.b,t=c0.a/L,ks=list||o.knots,ka=ks.filt
  o.cut={a,b,t,ka:ka.map(k=>k/t*a),kb:kb.map(k=>(1-k)/(1-t)*b),from:[c0.a,c0.b]};o.knots=[]};
 const knot=o=>{const c=o.cut,t=c.t;o.knots=[...(c.ka||[]).map(d=>cl01(d/c.a,0,1)*t),...(c.kb||[]).map(d=>1-cl01(d/c.b,0,1)*(1-t)),cl01(t,.05,.95)].slice(-40);o.cut=null};
 const done=m=>{stt(m);refreshAb();draw();save()};
-function retie(a){knot(a);done("Düğüm atıldı, ip bağlandı")}
+function retie(a){if(Math.abs(az-a.p)>MAXT){stt("Çok uzak: en fazla "+MAXT+" basamak");return false}knot(a);done("Düğüm atıldı, ip bağlandı");return true}
 const cutAt=(q,[x1,y1],[x2,y2])=>{const dx=x2-x1,dy=y2-y1,L=Math.max(40,Math.hypot(dx,dy)),t=cl01(((q.x-x1)*dx+(q.y-y1)*dy)/(dx*dx+dy*dy||1),.08,.92);return{a:L*t,b:L*(1-t)}};
 const node=(x,y)=>({x,y,px:x,py:y});
 const path=n=>"M"+n.map(v=>v.x.toFixed(1)+" "+v.y.toFixed(1)).join("L");
 const step=(v,damp)=>{const x=v.x,y=v.y;v.x+=(v.x-v.px)*damp;v.y+=(v.y-v.py)*damp+.6;v.px=x;v.py=y};
 /* yerçekimli ip parçası: n[0] sabit, uzunluk korunur */
 /* kesik parça: salınım yapmadan yumuşakça aşağı iner; tutulunca tutulan noktadan geçer */
-function hang(o,i,n,seg,[bx,by],pin){const a=o.ang[i]+=(Math.PI/2-o.ang[i])*.12,c=Math.cos(a),si=Math.sin(a),k=pin&&n[pin.k]?pin.k:0;
+function lay(n,dir){const F=H-16,R=32;let s=null,x0=0,px,py;
+ n.forEach(v=>{const x=v.x,y=v.y;if(s==null&&y>F-R&&px!=null){const f=cl01((F-R-py)/(y-py||1),0,1);x0=px+(x-px)*f;s=(1-f)*Math.hypot(x-px,y-py)}else if(s!=null)s+=Math.hypot(x-px,y-py);px=x;py=y;
+  if(s==null)return;const q=R*Math.PI/2;if(s<q){v.x=x0+dir*R*(1-Math.cos(s/R));v.y=F-R+R*Math.sin(s/R)}else{const u=s-q;v.x=x0+dir*(R+u);v.y=F-2.5*Math.sin(u/34)**2}v.px=v.x;v.py=v.y})}
+/* düğüm, üstünde durduğu ipin kıvrımına göre bükülür; böylece köşede kopuk görünmez */
+function bendKnots(g,xy,at){const L=arcs(xy),pos=l=>{let j=1;while(j<xy.length-1&&L[j]<l)j++;const a=xy[j-1],b=xy[j],d=L[j]-L[j-1]||1,f=(l-L[j-1])/d;return[a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f,(b[0]-a[0])/d,(b[1]-a[1])/d]};
+ at.forEach((c,i)=>{const k=g.childNodes[i];k.setAttribute("transform",`scale(${KS})`);const q=k._k??.25;k._k=null;
+  [...k.childNodes].forEach((p,j)=>p.setAttribute("d",cinch(KNOT[j][0],q).replace(/(-?[\d.]+) (-?[\d.]+)/g,(_,x,y)=>{const[X,Y,tx,ty]=pos(c+x*KS);return((X-ty*y*KS)/KS).toFixed(2)+" "+((Y+tx*y*KS)/KS).toFixed(2)})))})}
+function hang(o,i,n,seg,[bx,by],pin){const a=o.ang[i]+=(Math.PI/2-o.ang[i])*.16,c=Math.cos(a),si=Math.sin(a),k=pin&&n[pin.k]?pin.k:0;
  n.forEach((v,j)=>{let x,y;if(k&&j<=k){x=bx+(pin.q.x-bx)*j/k;y=by+(pin.q.y-by)*j/k}
   else if(k){x=pin.q.x;y=pin.q.y+seg*(j-k)}else{x=bx+c*seg*j;y=by+si*seg*j}
-  if(y>H-6){x+=y-(H-6);y=H-6}v.x=v.px=x;v.y=v.py=y})}
+  v.x=v.px=x;v.y=v.py=y});lay(n,i?1:-1)}
 function drop(n,col){if(n.length<2)return;const p=el("path",{fill:"none",stroke:col,"stroke-width":TW,"stroke-linecap":"round","pointer-events":"none"});p.setAttribute("d",path(n));falling.push({n,p,t:0})}
 function mkStub(join,trash){const g=el("g",{},sv),o={g,N:[[],[]],S:[0,0],wd:[TW,TW],P:[],Q:[],D:[],K:[],c:null,hide:[null,null]};
  [0,1].forEach(i=>{o.P[i]=el("path",{fill:"none","stroke-width":5,"stroke-linecap":"round","stroke-linejoin":"round"},g);
@@ -227,35 +234,42 @@ function gapPath(P,at,end){const L=arcs(P),total=end==null?L[L.length-1]:end,hal
  const pos=l=>{let j=1;while(j<P.length-1&&L[j]<l)j++;const f=cl01((l-L[j-1])/(L[j]-L[j-1]||1),0,1);return[P[j-1][0]+(P[j][0]-P[j-1][0])*f,P[j-1][1]+(P[j][1]-P[j-1][1])*f]};
  let from=0,d="";const seg=to=>{if(to-from<1)return;const pts=[pos(from),...P.filter((_,i)=>L[i]>from&&L[i]<to),pos(to)];d+="M"+pts.map(v=>v[0].toFixed(1)+" "+v[1].toFixed(1)).join("L")};
  [...at].sort((a,b)=>a-b).forEach(c=>{seg(Math.min(total,c-half));from=Math.max(from,c+half)});seg(total);return d}
-const stretch=(o,i)=>{const r=o.snap&&o.snap[i];if(!r)return 1;const f=1+(r.k-1)*Math.exp(-r.t++/7);if(r.t>50)o.snap[i]=null;return f};
+const stretch=(o,i)=>{const r=o.snap&&o.snap[i];if(!r)return 1;const f=1+(r.k-1)*Math.exp(-r.t++/5.5);if(r.t>50)o.snap[i]=null;return f};
+/* gevşek lastik: yerçekimi, atalet, hafif bükülme direnci ve yer sürtünmesi. Tutulan düğüm noktası sabitlenir,
+   gerisi kendi ağırlığıyla sarkıp sallanır; boyundan öteye çekilen kısım lastik gibi uzar, bırakınca toparlar */
+function sim(o,i,n,seg,[bx,by],pin){const F=H-16,m=n.length-1,rs=o.rs||(o.rs=[]),k=pin?Math.max(1,Math.min(pin.k,m)):0;
+ const want=k?Math.max(seg,Math.hypot(pin.q.x-bx,pin.q.y-by)/k):seg,was=rs[i]||seg;rs[i]=was+(want-was)*(k?.6:.14);
+ const taut=k?cl01((Math.hypot(pin.q.x-bx,pin.q.y-by)/(k*seg)-.9)/.25,0,1):0;
+ for(let j=1;j<=m;j++){const v=n[j],x=v.x,y=v.y;v.x+=(v.x-v.px)*.975;v.y+=(v.y-v.py)*.975+.9*(j<k?1-taut:1);v.px=x;v.py=y}
+ const fix=()=>{n[0].x=n[0].px=bx;n[0].y=n[0].py=by;if(k){n[k].x=pin.q.x;n[k].y=pin.q.y}};
+ const link=(a,b,len,w,push)=>{const p=n[a],q=n[b],dx=q.x-p.x,dy=q.y-p.y,d=Math.hypot(dx,dy)||.01;if(push&&d>=len)return;
+  const fp=a==0||a==k&&k?0:1,fq=b==k&&k?0:1;if(!(fp+fq))return;const c=(d-len)/d*w/(fp+fq);p.x+=dx*c*fp;p.y+=dy*c*fp;q.x-=dx*c*fq;q.y-=dy*c*fq};
+ for(let t=0;t<30;t++){fix();for(let j=0;j<m;j++){const jj=t%2?m-1-j:j;link(jj,jj+1,jj<k?rs[i]:seg,1)}
+  for(let j=0;j<m-1;j++)link(j,j+2,1.7*seg,.15,true)}
+ if(taut)for(let j=1;j<k;j++){const v=n[j],f=taut*taut*.5;v.x+=(bx+(pin.q.x-bx)*j/k-v.x)*f;v.y+=(by+(pin.q.y-by)*j/k-v.y)*f}
+ fix();for(let j=1;j<=m;j++){const v=n[j];if(v.y>F){v.y=F;v.px+=(v.x-v.px)*.5;v.py=F}}}
 function setStub(o,A,B,cut,col){o.B=[A,B];o.col=col;
  if(o.c!==cut)[["a","ka"],["b","kb"]].forEach(([l,k])=>{if((cut[k]||[]).length)cut[k]=spread(cut[k],24,Math.max(24,cut[l]-42),80)});
  if(o.c!==cut){o.c=cut;[0,1].forEach(i=>{const p=o.B[i],q=o.B[1-i],len=i?cut.b:cut.a,m=Math.max(2,Math.ceil(len/12)),d=Math.hypot(q[0]-p[0],q[1]-p[1])||1;o.S[i]=len/m;const s0=cut.from?cut.from[i]/m:o.S[i];(o.ang||(o.ang=[]))[i]=cut.from?Math.atan2(q[1]-p[1],q[0]-p[0]):Math.PI/2;(o.snap||(o.snap=[]))[i]={k:s0/o.S[i],t:0};
-  o.N[i]=Array.from({length:m+1},(_,j)=>node(p[0]+(q[0]-p[0])/d*s0*j,p[1]+(q[1]-p[1])/d*s0*j))});delete cut.from}
+  o.rs&&(o.rs[i]=0);o.N[i]=Array.from({length:m+1},(_,j)=>node(p[0]+(q[0]-p[0])/d*s0*j,p[1]+(q[1]-p[1])/d*s0*j))});delete cut.from}
  [0,1].forEach(i=>{const n=o.N[i],h=o.pull&&o.pull.i==i?limit(o.pull.q,...o.B[i]):null;
-  const held=!!(h||o.grab&&o.grab.i==i);
-  const bk=o.back||(o.back=[]);
-  if(o.held&&o.held[i]&&!held)bk[i]={t:0,from:n.map(v=>[v.x,v.y])};
-  (o.held||(o.held=[]))[i]=held;
-  if(bk[i]&&(held||bk[i].from.length!=n.length||o.frz&&o.frz[i]))bk[i]=null;
-  if(bk[i]){/* bırakınca yaklaşık 1 saniyede yumuşakça eski boyuna döner */
-   bk[i].t=Math.min(1,bk[i].t+1/38);const e=ease(bk[i].t),[bx,by]=o.B[i];
-   n.forEach((v,j)=>{const[fx,fy]=bk[i].from[j],tx=bx+(i?1.5:-1.5)*Math.min(j,1),ty=Math.min(H-6,by+o.S[i]*j);v.x=v.px=fx+(tx-fx)*e;v.y=v.py=fy+(ty-fy)*e});
-   if(bk[i].t==1){bk[i]=null;o.ang[i]=Math.PI/2}}
-  else if(o.frz&&o.frz[i]){}else if(h){const[x,y]=o.B[i],m=n.length-1;n.forEach((v,j)=>{v.x=v.px=x+(h.x-x)*j/m;v.y=v.py=y+(h.y-y)*j/m})}else hang(o,i,n,o.S[i]*stretch(o,i),o.B[i],o.grab&&o.grab.i==i?{k:o.grab.k,q:limit(o.grab.q,...o.B[i])}:null);
+  (o.held||(o.held=[]))[i]=!!(h||o.grab&&o.grab.i==i);
+  if(!(o.frz&&o.frz[i]))sim(o,i,n,o.S[i],o.B[i],h?{k:n.length-1,q:h}:o.grab&&o.grab.i==i?{k:o.grab.k,q:limit(o.grab.q,...o.B[i])}:null);
   const wd=o.wd[i]=Math.max(5,thick((n.length-1)*o.S[i],lenOf(n.map(v=>[v.x,v.y]))));o.P[i].setAttribute("stroke-width",wd);const hd=o.hide[i],s=path(hd==null?n:n.slice(0,hd+1)),v=n[n.length-1];o.D[i].forEach(d=>d.style.display=hd==null?"":"none");const xy=n.map(v=>[v.x,v.y]),A2=arcs(xy),kn=((i?cut.kb:cut.ka)||[]).map(d=>{const j=Math.max(0,Math.min(n.length-2,Math.floor(d/o.S[i])));return A2[j]+(A2[j+1]-A2[j])*cl01(d/o.S[i]-j,0,1)});
   o.P[i].setAttribute("d",gapPath(xy,kn,hd==null?null:A2[hd]));o.Q[i].setAttribute("d",s);o.P[i].setAttribute("stroke",col);
   o.D[i].forEach((d,m)=>{d.setAttribute("transform",`translate(${v.x},${v.y})`);d.style.color=col})});
  [0,1].forEach(i=>{const n=o.N[i],S=o.S[i];putKnots(o.K[i],((i?cut.kb:cut.ka)||[]).map(d=>{const j=Math.max(0,Math.min(n.length-2,Math.floor(d/S))),f=cl01(d/S-j,0,1),p=n[j],q=n[j+1];
-  return{x:p.x+(q.x-p.x)*f,y:p.y+(q.y-p.y)*f,ang:Math.atan2(q.y-p.y,q.x-p.x)*180/Math.PI}}),col,o.wd[i])});
+  return{x:p.x+(q.x-p.x)*f,y:p.y+(q.y-p.y)*f,ang:Math.atan2(q.y-p.y,q.x-p.x)*180/Math.PI}}),col,o.wd[i],.25+.4*cl01((lenOf(n.map(v=>[v.x,v.y]))/((n.length-1)*S||1)-1)/1.2,0,1));
+  const xy=n.map(v=>[v.x,v.y]),A=arcs(xy);bendKnots(o.K[i],xy,((i?cut.kb:cut.ka)||[]).map(d=>{const j=Math.max(0,Math.min(n.length-2,Math.floor(d/S)));return A[j]+(A[j+1]-A[j])*cl01(d/S-j,0,1)}))});
 }
 /* gerçek düğüm: kendi üstünden geçen ilmek */
 /* dolgun halat düğümü: kalın sarımlar, koyu kenar ve burgu çizgileri (arkadan öne) */
 const KNOT=[...["M-24 0C-17 0.72 -7.92 0 -4.32 -1.44", "M-5.04 -1.08C-1.44 -2.16 0.72 -6.48 5.04 -6.48C7.92 -6.48 8.64 -4.32 8.64 -2.16", "M8.64 -2.16C9.36 2.16 5.04 5.76 0 5.76C-5.04 5.76 -9.36 2.16 -9.36 -2.88C-9.36 -6.48 -7.2 -8.64 -4.32 -8.64C-0.72 -8.64 0.72 -4.32 3.6 -1.44", "M-2.52 -2.38C-0.22 -4.03 1.8 -6.48 5.04 -6.48C7.92 -6.48 8.64 -4.32 8.64 -2.16", "M2.88 -1.8C6.48 1.44 15 0.72 24 0"].flatMap((d,i)=>i==0?[[d,6,"currentColor","butt"]]:i==4?[["M2.88 -1.8C5.04 0.14 8.97 0.66 13.72 0.61",8,"var(--card)","butt"],[d,6,"currentColor","butt"]]:[[d,8,"var(--card)","butt"],[d,6,"currentColor","round"]])];
-function putKnots(g,list,col,W=6){while(g.childNodes.length>list.length)g.lastChild.remove();
- while(g.childNodes.length<list.length){const k=el("g",{},g);KNOT.forEach(([d,w,c,cap])=>el("path",{d,fill:"none","stroke-width":w,stroke:c,"stroke-linecap":cap,"stroke-linejoin":"round"},k))}
+const cinch=(d,k)=>d.replace(/(-?[\d.]+) (-?[\d.]+)/g,(_,x,y)=>(x*(1-k*(1-Math.min(1,(x/24)**4)))).toFixed(2)+" "+(y*(1-k)).toFixed(2));
+function putKnots(g,list,col,W=6,k=.25){while(g.childNodes.length>list.length)g.lastChild.remove();
+ while(g.childNodes.length<list.length){const k=el("g",{},g);KNOT.forEach(([d,w,c,cap])=>el("path",{d:cinch(d,.25),fill:"none","stroke-width":w,stroke:c,"stroke-linecap":cap,"stroke-linejoin":"round"},k))}
  list.forEach((p,i)=>{const c=g.childNodes[i];
-  c.style.color=col;[...c.childNodes].forEach(n=>n.setAttribute("stroke-width",n.getAttribute("stroke")=="currentColor"?W/KS:W/KS+1.4));c.setAttribute("transform",`translate(${p.x},${p.y}) rotate(${p.ang}) scale(${KS})`)})}
+  c.style.color=col;const q=Math.round(k*100)/100;if((c._k??.25)!==q){c._k=q;[...c.childNodes].forEach((n,j)=>n.setAttribute("d",cinch(KNOT[j][0],q)))}[...c.childNodes].forEach(n=>n.setAttribute("stroke-width",n.getAttribute("stroke")=="currentColor"?W/KS:W/KS+1.4));c.setAttribute("transform",`translate(${p.x},${p.y}) rotate(${p.ang}) scale(${KS})`)})}
 function knots(g,list,[x1,y1],[x2,y2],sag,col,W){putKnots(g,list.map(u=>{const x=x1+(x2-x1)*u,y=y1+(y2-y1)*u+2*u*(1-u)*sag,ang=Math.atan2(y2-y1+2*(1-2*u)*sag,x2-x1)*180/Math.PI;return{x,y,ang}}),col,W)}
 /* çözülme: düğüm gevşer, uç ilmekten geri çıkar, ip düzleşir. İp bu sırada sabit durur, sallanmaz */
 const untying=[],UNTIE_MS=2200;
@@ -287,7 +301,7 @@ function untieStep(){for(let k=untying.length-1;k>=0;k--){const u=untying[k],o=u
  if(t>=1||o.c!==u.c||n.length<2||!o.g.isConnected||o.g.style.display=="none"||Math.hypot(o.B[i][0]-u.B[0],o.B[i][1]-u.B[1])>2){o.frz[i]=false;o.hide[i]=null;u.g.remove();untying.splice(k,1);continue}
  o.hide[i]=0;o.P[i].setAttribute("d","");o.Q[i].setAttribute("d","");
  const j=seg(u.d),c=at(u.d),ang=Math.atan2(n[j+1].y-n[j].y,n[j+1].x-n[j].x),co=Math.cos(ang),si=Math.sin(ang),loose=span(t,0,.25);
- const knot=SHAPE.map(([x,y,z])=>{const X=x*(1+.3*loose*(1-x*x/576))*KS,Y=y*(1+.8*loose)*KS;return[c[0]+X*co-Y*si,c[1]+X*si+Y*co,z]});
+ const knot=SHAPE.map(([x,y,z])=>{const c8=.25*(1-loose),X=x*(1+.3*loose*(1-x*x/576))*(1-c8*(1-Math.min(1,(x/24)**4)))*KS,Y=y*(1+.8*loose)*(1-c8)*KS;return[c[0]+X*co-Y*si,c[1]+X*si+Y*co,z]});
  const head=[at(0)],tail=[];n.forEach((v,m)=>{const l=m*S;if(m&&l<u.d-24*KS)head.push([v.x,v.y,0]);if(l>u.d+24*KS)tail.push([v.x,v.y,5])});
  const all=head.concat(knot,tail),full=plen(all),stop=plen(head.concat(knot.slice(0,12)));
  let P;
@@ -300,7 +314,7 @@ function untieStep(){for(let k=untying.length-1;k>=0;k--){const u=untying[k],o=u
   el("path",{d,fill:"none",stroke:"currentColor","stroke-width":TW,"stroke-linecap":"round","stroke-linejoin":"round"},u.g)});}}
 /* boştaki lastik ucu: kısa ve yatık; çekilince uzayıp incelir */
 const TL=36;
-function rubber(r){const q=r.q&&limit(r.q,r.x,r.y),gx=q?q.x:r.rx,gy=q?q.y:r.yl,k=r.q?1:.14;
+function rubber(r){const q=r.q&&limit(r.q,r.x,r.y),gx=q?q.x:r.rx,gy=q?q.y:r.yl,k=r.q?1:.17;
  if(!r.q&&Math.abs(r.tx-gx)+Math.abs(r.ty-gy)<.3&&r.still)return;
  r.tx+=(gx-r.tx)*k;r.ty+=(gy-r.ty)*k;r.still=!r.q&&Math.abs(r.tx-gx)+Math.abs(r.ty-gy)<.3;
  spin(r.s,r.p,Math.max(0,Math.hypot(r.tx-r.x,r.ty-r.y)-Math.hypot(r.rx-r.x,r.yl-r.y)));
@@ -335,14 +349,14 @@ KEYS.forEach(s=>{for(let p=0;p<=N;p++){const g=el("g",{transform:`translate(${X0
  el("circle",{r:CR,fill:"var(--card)",stroke:c,"stroke-width":2},g);
  const a=el("path",{fill:"none",stroke:c,"stroke-width":3.2,"stroke-linecap":"round","stroke-linejoin":"round"},g),
   m=el("path",{fill:"none",stroke:"#000","stroke-width":3.2,opacity:.4,"stroke-dasharray":"4 9"},g),w=el("g",{},g);
- el("circle",{r:9,fill:"#c99a62",stroke:"#8a6237","stroke-width":1.5},w);
- [0,120,240].forEach(d=>el("path",{d:"M0 0H8",stroke:"#4a3320","stroke-width":2.8,transform:`rotate(${d})`},w));
- el("circle",{cx:0,cy:-5.5,r:2.6,fill:"#fff"},w);
+ /* kaynak: lastik merkezdeki bu aynı renkli gözeden çıkar; küçük nokta dönüşü gösterir */
+ el("circle",{r:9,fill:c},w);
+ el("circle",{cx:0,cy:-4.5,r:2.2,fill:"#fff",opacity:.8},w);
  rolls[s].push({a,m,w,v:0,t:0});drawRoll(s,p,0)}});
 /* çekilen ip kadar kat açılır, göbek döner; bırakınca geri sarar */
 function spin(s,p,out){const o=rolls[s][p];out=Math.round(out);if(o.v!==out){o.v=out;drawRoll(s,p,out)}}
-function drawRoll(s,p,out){const o=rolls[s][p],T=1+750/(250+out),ex=s=="s"?Math.PI/2:-Math.PI/2,r1=10+4.2*T,n=Math.ceil(T*24);let d="";
- for(let k=0;k<=n;k++){const f=k/n,an=ex-(1-f)*T*2*Math.PI,r=10+(r1-10)*f;d+=(k?"L":"M")+(r*Math.cos(an)).toFixed(1)+" "+(r*Math.sin(an)).toFixed(1)}
+function drawRoll(s,p,out){const o=rolls[s][p],T=1+750/(250+out),ex=s=="s"?Math.PI/2:-Math.PI/2,r1=10+4.2*T,n=Math.ceil(T*24);let d="M0 0";
+ for(let k=0;k<=n;k++){const f=k/n,an=ex-(1-f)*T*2*Math.PI,r=10+(r1-10)*f;d+="L"+(r*Math.cos(an)).toFixed(1)+" "+(r*Math.sin(an)).toFixed(1)}
  d+=`L0 ${s=="s"?CR-4:4-CR}`;o.a.setAttribute("d",d);o.m.setAttribute("d",d);o.m.setAttribute("stroke-dashoffset",-out);
  o.w.setAttribute("transform",`rotate(${(out*2.5)%360})`)}
 sv.insertBefore(rt,figA);
@@ -384,7 +398,7 @@ function frame(){
  strands.forEach(r=>{const tied=anchors.some(a=>a.p==r.p&&a.s==r.s);r.g.style.display=tied?"none":"";if(tied)r.still=false;else rubber(r)});
  sims.forEach((o,a)=>{if(!anchors.includes(a)){o.g.remove();o.stub.g.remove();sims.delete(a)}});
  anchors.forEach(a=>{let o=sims.get(a);if(!o){o=build(a);sims.set(a,o)}
-  const[x1,y1]=end(a),[x2,y2]=chest(),sag=Math.max(0,150-Math.hypot(x2-x1,y2-y1))*.6,q=Math.min(1,Math.max(0,Math.abs(az-a.p)-SL)/MAXD);
+  const[x1,y1]=end(a),[x2,y2]=chest(),d0=Math.hypot(x2-x1,y2-y1),sag=240*(1-cl01((d0-110)/290,0,1))**2*Math.abs(x2-x1)/(d0||1),q=Math.min(1,Math.max(0,Math.abs(az-a.p)-SL)/MAXD);
   const cut=a.cut!=null,w=o.w,base=u=>[x1+(x2-x1)*u,y1+(y2-y1)*u+2*u*(1-u)*sag];
   if(w.on){const p=base(w.t);w.x=w.on.x-p[0];w.y=w.on.y-p[1];w.vx=w.vy=0}
   else{w.vx=(w.vx-w.x*.2)*.82;w.vy=(w.vy-w.y*.2)*.82;w.x+=w.vx;w.y+=w.vy}
@@ -395,8 +409,8 @@ function frame(){
   o.v.setAttribute("d",cut?"":gapPath(o.pts,ku.map(u=>{const A2=arcs(o.pts),j=Math.max(1,o.pts.findIndex(p=>p[2]>=u));return A2[j-1]+(A2[j]-A2[j-1])*cl01((u-o.pts[j-1][2])/(o.pts[j][2]-o.pts[j-1][2]||1),0,1)})));o.h.setAttribute("d",cut?"":d);o.stub.g.style.display=cut?"":"none";o.k.style.display=cut?"none":"";
   if(cut)setStub(o.stub,[x1,y1],[x2,y2],a.cut,col);
   const wd=thick(REST,lenOf(o.pts));
-  if(!cut)putKnots(o.k,ku.map(u=>{const p=at(u),r=at(u+.01);return{x:p[0],y:p[1],ang:Math.atan2(r[1]-p[1],r[0]-p[0])*180/Math.PI}}),col,wd);
-  const c0=cut&&o.stub.N[0];spin(a.s,a.p,Math.max(0,cut?(o.stub.held&&(o.stub.held[0]||o.stub.back[0])?lenOf(c0.map(v=>[v.x,v.y]))-(c0.length-1)*o.stub.S[0]:0):(w.on?lenOf(o.pts):Math.hypot(x2-x1,y2-y1))-60));
+  if(!cut)putKnots(o.k,ku.map(u=>{const p=at(u),r=at(u+.01);return{x:p[0],y:p[1],ang:Math.atan2(r[1]-p[1],r[0]-p[0])*180/Math.PI}}),col,wd,.08+.58*cl01((lenOf(o.pts)-180)/320,0,1));
+  const c0=cut&&o.stub.N[0];spin(a.s,a.p,Math.max(0,cut?(c0?lenOf(c0.map(v=>[v.x,v.y]))-(c0.length-1)*o.stub.S[0]-12:0):(w.on?lenOf(o.pts):Math.hypot(x2-x1,y2-y1))-60));
   o.v.setAttribute("stroke",col);o.v.setAttribute("stroke-width",wd)});
  if(trail.length){const now=performance.now();while(trail.length&&now-trail[0].t>140)trail.shift();blade.setAttribute("d",trail.length>1?"M"+trail.map(p=>p.x+" "+p.y).join("L"):"")}
  for(let i=falling.length-1;i>=0;i--){const f=falling[i];f.t++;f.n.forEach(v=>step(v,.98));f.p.setAttribute("d",path(f.n));f.p.setAttribute("opacity",1-f.t/(f.life||45));if(f.t>(f.life||45)){f.p.remove();falling.splice(i,1)}}
