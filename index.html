@@ -507,7 +507,7 @@ const gecis=(id,renk,a,r0)=>{const g=el("radialGradient",{id,gradientUnits:"user
 const gFar=gecis("gFar","#000",1,.55),gCev=gecis("gCev","#000",1,.6),gSari=gecis("gSari","#ffe27a",.3,0);
 const maske=el("mask",{id:"isikM",maskUnits:"userSpaceOnUse",x:0,y:0,height:H},tanim),
  mZemin=el("rect",{x:0,y:0,height:H,fill:"#fff"},maske),mFar=el("path",{fill:"url(#gFar)"},maske),mCev=el("ellipse",{fill:"url(#gCev)"},maske);
-const gece=el("rect",{x:0,y:YT+2,height:YB-YT-4,fill:"#070b22",opacity:.86,mask:"url(#isikM)"},karanlik),huzme=el("path",{fill:"url(#gSari)"},karanlik);
+const gece=el("rect",{x:0,y:YT+2,height:YB-YT-4,fill:"#03050f",opacity:.95,mask:"url(#isikM)"},karanlik),huzme=el("path",{fill:"url(#gSari)"},karanlik);
 function isik(){if(sv.lastChild!==karanlik)sv.appendChild(karanlik);
  const c=Math.cos(aci),s=Math.sin(aci),x=arzuX()+c*UF,y=ay+s*UF*.36-4,yon=Math.atan2(s,c),L=460,
   n=a=>(x+L*Math.cos(yon+a)).toFixed(1)+" "+(y+L*Math.sin(yon+a)).toFixed(1),d=`M${x} ${y}L${n(-.42)}Q${x+L*1.15*c} ${y+L*1.15*s} ${n(.42)}Z`,
@@ -517,8 +517,16 @@ function isik(){if(sv.lastChild!==karanlik)sv.appendChild(karanlik);
  [gFar,gSari].forEach(g=>{g.setAttribute("cx",x);g.setAttribute("cy",y);g.setAttribute("r",L)});
  mCev.setAttribute("cx",cx);mCev.setAttribute("cy",cy);mCev.setAttribute("rx",rx);mCev.setAttribute("ry",140);
  gCev.setAttribute("cx",cx);gCev.setAttribute("cy",cy);gCev.setAttribute("r",rx);gCev.setAttribute("gradientTransform",`translate(${cx} ${cy}) scale(1 ${140/rx}) translate(${-cx} ${-cy})`)}
+/* güvence: konum bozulursa son sağlam yere döner; araba ekran dışındaysa kenarda onu gösteren düğme çıkar */
+let saglam=[az,ay];
+const bul=document.body.appendChild(document.createElement("button"));bul.className="tb";bul.style.cssText="position:fixed;z-index:20;display:none;font-weight:700;background:#ffd83b;color:#111;border-color:#111";
+bul.onclick=()=>toArzu();
+function guvence(){if(Number.isFinite(az)&&Number.isFinite(ay))saglam=[az,ay];else{[az,ay]=saglam;vel=vy=0;draw()}
+ if(!Number.isFinite(aci)||!Number.isFinite(hedef)){aci=hedef=0;ciz=""}if(!Number.isFinite(donus)){donus=0;lx=null}
+ const px=arzuX()*K-wrap.scrollLeft,sol=px<0,sag=px>wrap.clientWidth;bul.style.display=sol||sag?"block":"none";
+ if(sol||sag){const r=wrap.getBoundingClientRect();bul.textContent=sol?"‹ Araba":"Araba ›";bul.style.top=cl01(r.top+ay*K-22,8,innerHeight-52)+"px";bul.style.left=sol?Math.max(8,r.left+8)+"px":"auto";bul.style.right=sag?Math.max(8,innerWidth-r.right+8)+"px":"auto"}}
 function frame(){
- cevir();isik();
+ guvence();cevir();isik();
  let moving=false;
  const pulled=[...sims.values()].some(o=>o.w.on);
  /* arabaya bağlı kopuk parça elden tutulmuş mu */
