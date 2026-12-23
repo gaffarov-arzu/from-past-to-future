@@ -653,10 +653,15 @@ function yolcuRuh(){const simdi=performance.now(),bagli=new Map();anchors.forEac
   if(h&&(!h.m||h.m.don)){h.m={t:simdi,bas:h.q||end(a)};biniyor.add(k);draw()}
   if(h){const u=Math.min(1,(simdi-h.m.t)/500);koy(h,...ara_(h.m.bas,chest(a),u));if(u==1)sil_(k)}});
  /* kesilen: ruh kendi tarafındaki ipin ucunda geri döner */
- izli.forEach(k=>{if(!bagli.has(k)){const a=anchors.find(x=>x.s+x.p==k),h=hayalet(k,a?hue(a.s,a.p):"#5fc8f0");h.m={don:true,t:simdi,bas:koltukSon.get(k)||h.q||h.ev};koy(h,...h.m.bas);biniyor.delete(k)}});
+ izli.forEach(k=>{if(!bagli.has(k)){const a=anchors.find(x=>x.s+x.p==k),h=hayalet(k,a?hue(a.s,a.p):"#5fc8f0");h.m={don:true,t:simdi,bas:koltukSon.get(k)||h.q||h.ev,ip:a&&a.cut!=null?a:null,f:0};koy(h,...h.m.bas);biniyor.delete(k)}});
  bagli.forEach((a,k)=>beden(k).style.opacity=.3);
  izli.clear();bagli.forEach((a,k)=>izli.add(k));ilkRuh=false;
- ruhlar.forEach((h,k)=>{if(!h.m||!h.m.don||bagli.has(k))return;const u=Math.min(1,(simdi-h.m.t)/1100),e=1-(1-u)*(1-u),a=h.m.bas,b=h.ev;
+ ruhlar.forEach((h,k)=>{if(!h.m||!h.m.don||bagli.has(k))return;
+  /* ip kesildiyse ruh lastiğin ucunda onunla birlikte geri çekilir, sonra ip boyunca bedenine iner */
+  const ip=h.m.ip,o=ip&&ip.cut!=null&&sims.get(ip),st=o&&o.stub,n=st&&st.c===ip.cut&&st.N[0];
+  if(n){const f=++h.m.f,w=Math.min(1,f/5),in_=cl01((f-20)/24,0,1),j=(n.length-1)*(1-in_*in_*(3-2*in_)),i=Math.floor(j),p=n[i],q=n[Math.min(i+1,n.length-1)];
+   koy(h,...ara_(h.m.bas,[p.x+(q.x-p.x)*(j-i),p.y+(q.y-p.y)*(j-i)],w));if(in_==1)sil_(k);return}
+  const u=Math.min(1,(simdi-h.m.t)/1100),e=1-(1-u)*(1-u),a=h.m.bas,b=h.ev;
   koy(h,a[0]+(b[0]-a[0])*e,a[1]+(b[1]-a[1])*e);if(u==1)sil_(k)});
  bagli.forEach((a,k)=>koltukSon.set(k,chest(a)));
  /* elde çekilen ip: ruh ucunda gelir, bırakılırsa uçla birlikte yerine döner */
@@ -664,7 +669,7 @@ function yolcuRuh(){const simdi=performance.now(),bagli=new Map();anchors.forEac
  anchors.forEach(a=>{if(a.cut==null)return;const k=a.s+a.p,o=sims.get(a),st=o&&o.stub,n=st&&st.N[0];
   const v=n&&n.length?(st.pull&&st.pull.i==0?n[n.length-1]:st.grab&&st.grab.i==0?n[Math.min(st.grab.k,n.length-1)]:null):null;
   if(v){const h=hayalet(k);h.m=null;h.elde=true;koy(h,v.x,v.y)}
-  else{const h=ruhlar.get(k);if(h&&h.elde){h.elde=false;h.m={don:true,t:simdi,bas:h.q}}}});
+  else{const h=ruhlar.get(k);if(h&&h.elde){h.elde=false;h.m={don:true,t:simdi,bas:h.q,ip:a,f:0}}}});
  strands.forEach(r=>{const k=r.s+r.p;if(anchors.some(a=>a.s+a.p==k))return;
   if(r.q||r.bas){const h=hayalet(k,hue(r.s,r.p));h.m=null;koy(h,r.tx,r.ty)}
   else{const h=ruhlar.get(k);if(h&&!h.m){if(r.still||r.g.style.display=="none")sil_(k);else koy(h,r.tx,r.ty)}}})}
