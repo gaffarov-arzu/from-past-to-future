@@ -10,7 +10,7 @@
 body{margin:0 auto;background:var(--bg);color:var(--fg);font-family:system-ui,sans-serif;padding:12px;max-width:none}
 h1{font-size:24px;margin:4px 0}p.s{color:var(--mut);margin:0 0 10px;font-size:15px}
 #wrap{overflow-x:auto;background:var(--card);border-radius:12px;-webkit-overflow-scrolling:touch}
-svg{display:block;touch-action:pan-x;-webkit-user-select:none;user-select:none}
+svg{display:block;touch-action:pan-x pan-y;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .fig{cursor:grab;touch-action:none}.tk{cursor:pointer}
 #inner{position:relative}
 #pop{position:absolute;width:250px;box-sizing:border-box;background:var(--card);border:1px solid var(--mut);border-radius:12px;padding:10px;box-shadow:0 4px 16px #0003;z-index:5}
@@ -31,9 +31,23 @@ button{font:14px system-ui}
 #jt{font:12px ui-monospace,monospace;min-height:180px}
 #jb{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 #js{font-size:13px;margin-top:8px;min-height:16px}
-@media(max-width:600px){#pop{width:230px}}
+#nav{display:none}
+#wrap{overscroll-behavior-x:contain}
+/* telefon: dar ya da basık ekran */
+@media(max-width:700px),(max-height:500px){
+body{padding:6px}
+#bar{margin-bottom:6px;gap:5px}
+.tb{min-height:44px;padding:8px 10px}
+#nav{display:flex;gap:5px;margin-left:auto}
+#nav .tb{min-width:44px}
+#st{width:100%}#st:empty{display:none}
+#pop{position:fixed;width:auto;left:8px!important;right:8px;top:auto!important;bottom:calc(env(safe-area-inset-bottom,0px) + 8px);max-height:55vh;overflow:auto;z-index:15}
+textarea{min-height:64px}
+.ab{min-height:44px}
+#cl{min-width:44px;min-height:44px}
+#jt{min-height:120px}}
 </style></head><body>
-<div id="bar"><button class="tb" id="kayit">Kaydet</button><button class="tb" id="jbtn">JSON yedek</button><span id="st"></span></div>
+<div id="bar"><button class="tb" id="kayit">Kaydet</button><button class="tb" id="jbtn">JSON yedek</button><div id="nav"><button class="tb" id="sola" aria-label="Sola kaydır">‹</button><button class="tb" id="arzuya">Figüre git</button><button class="tb" id="saga" aria-label="Sağa kaydır">›</button></div><span id="st"></span></div>
 <div id="wrap"><div id="inner"><svg id="sv"></svg>
 <div id="pop" hidden><button id="cl">×</button><b id="edh"></b><input type="date" id="dt"><textarea id="nt" placeholder="Bu noktaya not yaz..."></textarea>
 <button class="ab" id="tieb"></button><button class="ab" id="tx" hidden>İpi at</button><span id="msg"></span></div></div></div>
@@ -44,9 +58,13 @@ button{font:14px system-ui}
 <input type="file" id="up" accept=".json,application/json,text/plain" hidden><div id="js"></div></div></div>
 <script>
 const NS="http://www.w3.org/2000/svg",sv=document.getElementById("sv");
-const N=60,X0=70,U=100,YT=112,RS=250,RA=410,RM=580,YB=660,H=900,W=X0*2+N*U,MAXD=4,MAXT=10,SL=1,K=1;
+const N=60,X0=70,U=100,YT=112,RS=250,RA=410,RM=580,YB=660,H=900,W=X0*2+N*U,MAXD=4,MAXT=10,SL=1;
 const cl01=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
-sv.setAttribute("viewBox",`0 0 ${W} ${H}`);sv.setAttribute("width",W*K);sv.setAttribute("height",H*K);
+/* ölçek: çizimin tamamı ekran yüksekliğine sığsın */
+let K=1;
+const fit=()=>cl01((document.documentElement.clientHeight-wrap.getBoundingClientRect().top-10)/H,.45,1);
+function size(){K=fit();sv.setAttribute("width",W*K);sv.setAttribute("height",H*K);inner.style.width=(W*K)+"px"}
+sv.setAttribute("viewBox",`0 0 ${W} ${H}`);size();
 const KEYS=["s","m"],pp={s:1,m:1},ROW={s:RS,m:RM},COL={s:"var(--sp)",m:"var(--mt)"},
 NM={s:"Rational mind",m:"Emotional mind",w:"Wise mind"};
 let az=1,data={s:{},m:{}},selI=1,selR="s",anchors=[],open=false;
@@ -75,7 +93,7 @@ for(let i=0;i<=N;i++){const x=X0+i*U;
   el("circle",{cx:x-16,cy:ty,r:3.5,fill:"currentColor",style:"color:var(--line)"},g);
   el("circle",{cx:x+16,cy:ty,r:3.5,fill:"currentColor",style:"color:var(--line)"},g);
   el("text",{x,y:ny,"text-anchor":"middle","font-size":24,"font-weight":700,fill:"currentColor",style:"color:var(--fg)"},g).textContent=i;
-  const b=el("text",{x,y:ny+13,"text-anchor":"middle","font-size":11,fill:"currentColor",style:"color:var(--mut)"},g);
+  const b=el("text",{x,y:ny+13,"text-anchor":"middle","font-size":14,fill:"currentColor",style:"color:var(--mut)"},g);
   const d=el("circle",{cx:x+30,cy:ny-9,r:3.5,fill:"var(--sel)",display:"none"},g);
   g.addEventListener("click",()=>select(r,i));tk[r].push({l,rc,b,d})})}
 function mk(){const g=el("g",{class:"fig"});
@@ -95,7 +113,7 @@ function editName(e,k){e.stopPropagation();const r=e.target.getBoundingClientRec
  let off=false;const done=ok=>{if(off)return;off=true;if(ok){setNames({...NM,[k]:i.value});save();if(open)edh.textContent=NM[selR]+" · Nokta "+selI}i.remove()};
  i.addEventListener("keydown",v=>{if(v.key=="Enter")done(true);if(v.key=="Escape")done(false)});i.addEventListener("blur",()=>done(true));
  inner.appendChild(i);i.focus();i.select()}
-function label(k,x,y,fill,p){const t=el("text",{x,y,"text-anchor":"middle","font-size":15,"font-weight":700,fill,"data-yol":k,"data-hot":1,style:"cursor:text"},p);t.textContent=NM[k];
+function label(k,x,y,fill,p){const t=el("text",{x,y,"text-anchor":"middle","font-size":18,"font-weight":700,fill,"data-yol":k,"data-hot":1,style:"cursor:text"},p);t.textContent=NM[k];
  t.addEventListener("pointerdown",e=>e.stopPropagation());t.addEventListener("click",e=>editName(e,k))}
 for(let x=X0+U/2;x<W;x+=U*6){label("s",x,YT+70,COL.s,sv);label("m",x,YB-62,COL.m,sv)}
 label("w",0,-100,"var(--fg)",figA);
@@ -103,12 +121,27 @@ const CH=-38,hg=el("g",{}),ag=el("g",{});sv.insertBefore(hg,figA);sv.insertBefor
 function range(){let lo=1,hi=N;
  anchors.filter(a=>a.cut==null).forEach(({p})=>{lo=Math.max(lo,p-MAXT);hi=Math.min(hi,p+MAXT)});
  return[lo,hi]}
-function wire(g){g.addEventListener("pointerdown",e=>{vel=vy=0;g.setPointerCapture(e.pointerId);g.dragging=true;g.off=pt(e).y-ay;e.preventDefault()});
- g.addEventListener("pointermove",e=>{if(!g.dragging)return;const u=(pt(e).x-X0)/U,[lo,hi]=range();
-  if(lo<=hi)az=cl01(u,lo,hi);ay=cl01(pt(e).y-g.off,UP,DN);const px=(X0+az*U)*K;
-  if(px<wrap.scrollLeft+80)wrap.scrollLeft=px-80;else if(px>wrap.scrollLeft+wrap.clientWidth-80)wrap.scrollLeft=px-wrap.clientWidth+80;
-  draw()});
- const end=()=>{if(!g.dragging)return;g.dragging=false;const[lo,hi]=range();let r=Math.round(az);if(lo<=hi)r=cl01(r,lo,hi);az=r;draw();save()};
+function wire(g){let cx=0,cy=0,raf=0,last=0;
+ /* adamı işaretçinin olduğu yere koyar */
+ const move=()=>{const q=pt({clientX:cx,clientY:cy}),[lo,hi]=range();
+  if(lo<=hi)az=cl01((q.x-X0)/U,lo,hi);ay=cl01(q.y-g.off,UP,DN);draw()};
+ /* kenara yaklaşınca, fare kıpırdamasa da ekran o tarafa kayar */
+ const follow=t=>{if(!g.dragging)return;const dt=Math.min(3,(t-last)/16.7||1);last=t;
+  const r=wrap.getBoundingClientRect(),L=Math.max(r.left,0),R=Math.min(r.right,document.documentElement.clientWidth),Z=Math.min(140,(R-L)/4);
+  const v=cx<L+Z?-Math.min(1,(L+Z-cx)/Z):cx>R-Z?Math.min(1,(cx-R+Z)/Z):0;
+  if(v){const old=wrap.scrollLeft;wrap.scrollLeft=old+v*28*dt;move();
+   /* adam ip yüzünden daha ileri gidemiyorsa ekran onu geride bırakmaz */
+   const px=arzuX()*K;
+   if(v>0)wrap.scrollLeft=Math.min(wrap.scrollLeft,Math.max(old,px-60));
+   else wrap.scrollLeft=Math.max(wrap.scrollLeft,Math.min(old,px-wrap.clientWidth+60));
+   move()}
+  raf=requestAnimationFrame(follow)};
+ g.addEventListener("pointerdown",e=>{vel=vy=0;g.setPointerCapture(e.pointerId);g.dragging=true;busy=true;g.off=pt(e).y-ay;cx=e.clientX;cy=e.clientY;e.preventDefault();
+  cancelAnimationFrame(raf);last=performance.now();raf=requestAnimationFrame(follow)});
+ g.addEventListener("pointermove",e=>{if(!g.dragging)return;cx=e.clientX;cy=e.clientY;move()});
+ const end=()=>{if(!g.dragging)return;g.dragging=false;busy=false;cancelAnimationFrame(raf);const[lo,hi]=range();let r=Math.round(az);if(lo<=hi)r=cl01(r,lo,hi);az=r;draw();save();
+  /* bırakınca adam kenarda yarım kalmasın */
+  const px=arzuX()*K,sl=wrap.scrollLeft,to=Math.max(px-wrap.clientWidth+80,Math.min(sl,px-80));if(to!=sl)wrap.scrollTo({left:to,behavior:"smooth"})};
  g.addEventListener("pointerup",end);g.addEventListener("pointercancel",end)}
 wire(figA);
 const fmt=s=>{if(!s)return"";const[y,m,d]=s.split("-");return`${d}.${m}.${y.slice(2)}`};
@@ -391,6 +424,9 @@ window.addEventListener("pointermove",e=>{if(!sl||e.pointerId!=sl.id)return;cons
 const stopSl=()=>{if(sl){sl=null;busy=false}};window.addEventListener("pointerup",stopSl);window.addEventListener("pointercancel",stopSl);
 /* dokunmatik: ip üzerinde ya da orta alanda hareket sayfayı kaydırmaz; rakam satırlarından kaydırılır */
 sv.addEventListener("touchmove",e=>{if(busy)e.preventDefault()},{passive:false});
+/* figür ip ile geri çekilirken ekran onu takip eder */
+function izle(){const px=arzuX()*K,sl=wrap.scrollLeft,cw=wrap.clientWidth,m=Math.min(160,cw/4),to=Math.max(px-cw+m,Math.min(sl,px-m));
+ if(Math.abs(to-sl)>1)wrap.scrollLeft=sl+(to-sl)*.3}
 function frame(){
  let moving=false;
  const pulled=[...sims.values()].some(o=>o.w.on);
@@ -411,7 +447,7 @@ function frame(){
   if(vel){let[lo,hi]=range();if(lo>hi){lo=1;hi=N}const next=az+vel/U;az=cl01(next,Math.min(lo,az),Math.max(hi,az));if(az!==next)vel=0;moving=true}
   if(vy){const next=ay+vy;ay=cl01(next,UP,DN);if(ay!==next)vy=0;moving=true}
  }
- if(moving){draw();dirty=true}else if(dirty){dirty=false;save()}
+ if(moving){draw();dirty=true;if(!busy)izle()}else if(dirty){dirty=false;save()}
  strands.forEach(r=>{const tied=anchors.some(a=>a.p==r.p&&a.s==r.s);r.g.style.display=tied?"none":"";if(tied)r.still=false;else rubber(r)});
  sims.forEach((o,a)=>{if(!anchors.includes(a)){o.g.remove();o.stub.g.remove();sims.delete(a)}});
  anchors.forEach(a=>{let o=sims.get(a);if(!o){o=build(a);sims.set(a,o)}
@@ -438,5 +474,11 @@ function frame(){
 requestAnimationFrame(frame);
 setNames(savedNm);
 try{ay=cl01(+JSON.parse(localStorage.getItem("selves3")).ay||RA,UP,DN)}catch(e){}
-inner.style.width=(W*K)+"px";fill();place();draw();toArzu();
+fill();place();draw();toArzu();
+const kay=d=>wrap.scrollBy({left:d*wrap.clientWidth*.7,behavior:"smooth"});
+sola.onclick=()=>kay(-1);saga.onclick=()=>kay(1);
+arzuya.onclick=()=>wrap.scrollTo({left:arzuX()*K-wrap.clientWidth/2,behavior:"smooth"});
+/* yalnız genişlik değişince (telefonu çevirince) yeniden ölçekle; klavye açılınca değil */
+let eni=innerWidth;
+addEventListener("resize",()=>{if(innerWidth==eni)return;eni=innerWidth;const orta=(wrap.scrollLeft+wrap.clientWidth/2)/K;size();place();wrap.scrollLeft=orta*K-wrap.clientWidth/2});
 </script></body></html>
