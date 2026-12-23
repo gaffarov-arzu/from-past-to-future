@@ -44,7 +44,7 @@ button{font:14px system-ui}
 <input type="file" id="up" accept=".json,application/json,text/plain" hidden><div id="js"></div></div></div>
 <script>
 const NS="http://www.w3.org/2000/svg",sv=document.getElementById("sv");
-const N=60,X0=70,U=100,YT=112,RS=250,RA=410,RM=580,YB=660,H=900,W=X0*2+N*U,MAXD=4,MAXT=5,SL=1,K=1;
+const N=60,X0=70,U=100,YT=112,RS=250,RA=410,RM=580,YB=660,H=900,W=X0*2+N*U,MAXD=4,MAXT=10,SL=1,K=1;
 const cl01=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
 sv.setAttribute("viewBox",`0 0 ${W} ${H}`);sv.setAttribute("width",W*K);sv.setAttribute("height",H*K);
 const KEYS=["s","m"],pp={s:1,m:1},ROW={s:RS,m:RM},COL={s:"var(--sp)",m:"var(--mt)"},
@@ -103,7 +103,7 @@ const CH=-38,hg=el("g",{}),ag=el("g",{});sv.insertBefore(hg,figA);sv.insertBefor
 function range(){let lo=1,hi=N;
  anchors.filter(a=>a.cut==null).forEach(({p})=>{lo=Math.max(lo,p-MAXT);hi=Math.min(hi,p+MAXT)});
  return[lo,hi]}
-function wire(g){g.addEventListener("pointerdown",e=>{vel=0;g.setPointerCapture(e.pointerId);g.dragging=true;g.off=pt(e).y-ay;e.preventDefault()});
+function wire(g){g.addEventListener("pointerdown",e=>{vel=vy=0;g.setPointerCapture(e.pointerId);g.dragging=true;g.off=pt(e).y-ay;e.preventDefault()});
  g.addEventListener("pointermove",e=>{if(!g.dragging)return;const u=(pt(e).x-X0)/U,[lo,hi]=range();
   if(lo<=hi)az=cl01(u,lo,hi);ay=cl01(pt(e).y-g.off,UP,DN);const px=(X0+az*U)*K;
   if(px<wrap.scrollLeft+80)wrap.scrollLeft=px-80;else if(px>wrap.scrollLeft+wrap.clientWidth-80)wrap.scrollLeft=px-wrap.clientWidth+80;
@@ -167,12 +167,14 @@ up.onchange=async()=>{const f=up.files[0];if(!f)return;const t=await f.text();jt
 
 /* lastik ip fiziği */
 const sims=new Map(),falling=[];
-/* germe sınırı: yana en fazla MAXT basamak, toplam uzunluk en fazla 6 basamak */
-const limit=(q,x,y)=>{const dx=cl01(q.x-x,-MAXT*U,MAXT*U),dy=q.y-y,k=Math.min(1,6*U/(Math.hypot(dx,dy)||1));return{x:x+dx*k,y:y+dy*k}};
+/* germe sınırı: yana en fazla MAXT basamak, toplam uzunluk en fazla MAXT+1 basamak */
+const limit=(q,x,y)=>{const dx=cl01(q.x-x,-MAXT*U,MAXT*U),dy=q.y-y,k=Math.min(1,(MAXT+1)*U/(Math.hypot(dx,dy)||1));return{x:x+dx*k,y:y+dy*k}};
 const TW=8,REST=140,KS=1.6,CR=28;
 const hue=(s,p)=>`hsl(${(p*47+(s=="m"?180:0))%360} 70% 50%)`;
 const lenOf=P=>P.reduce((t,q,i)=>i?t+Math.hypot(q[0]-P[i-1][0],q[1]-P[i-1][1]):0,0);
-const thick=(rest,len)=>TW*cl01(Math.sqrt(rest/(len||1)),.4,1);let vel=0,dirty=false;
+const thick=(rest,len)=>TW*cl01(Math.sqrt(rest/(len||1)),.4,1);let vel=0,vy=0,dirty=false;
+/* fizik ayarları: ip sertliği, gevşeklik payı (px), sönüm, azami hız */
+const HOOK_TIED=.03,HOOK_HAND=.02,SLACK=8,DAMP=.8,VMAX=18;
 function tie(s,p){const old=anchors.find(a=>a.p==p&&a.s==s);if(old){return old.cut==null||retie(old)}if(Math.abs(az-p)>MAXT)return false;anchors.push({p,s,cut:null,knots:[]});return true}
 /* kesince düğümler bulundukları parçada kalır; kesilen yerdeki düğüm yok olur */
 /* gerili lastik kesilince iki uç gevşek boyuna (yarısı) büzülür; düğümler kendi parçasında aynı oranda kalır */
@@ -355,7 +357,10 @@ KEYS.forEach(s=>{for(let p=0;p<=N;p++){const g=el("g",{transform:`translate(${X0
  rolls[s].push({a,m,w,v:0,t:0});drawRoll(s,p,0)}});
 /* çekilen ip kadar kat açılır, göbek döner; bırakınca geri sarar */
 function spin(s,p,out){const o=rolls[s][p];out=Math.round(out);if(o.v!==out){o.v=out;drawRoll(s,p,out)}}
-function drawRoll(s,p,out){const o=rolls[s][p],T=1+750/(250+out),ex=s=="s"?Math.PI/2:-Math.PI/2,r1=10+4.2*T,n=Math.ceil(T*24);let d="M0 0";
+/* Arximed spiralı: ip uzunluğu L(T)=2π(R0·T+HL·T²/2). Açılan qədər ip rulondan çıxılır, T tərs düsturla tapılır */
+function turns(out){const T_FULL=4,T_MIN=.6;const len=T=>2*Math.PI*(10*T+4.2*T*T/2),L=len(T_FULL)-(len(T_FULL)-len(T_MIN))*cl01(out/(MAXT*U),0,1);
+ return(Math.sqrt(100+4.2*L/Math.PI)-10)/4.2}
+function drawRoll(s,p,out){const o=rolls[s][p],T=turns(out),ex=s=="s"?Math.PI/2:-Math.PI/2,r1=10+4.2*T,n=Math.ceil(T*24);let d="M0 0";
  for(let k=0;k<=n;k++){const f=k/n,an=ex-(1-f)*T*2*Math.PI,r=10+(r1-10)*f;d+="L"+(r*Math.cos(an)).toFixed(1)+" "+(r*Math.sin(an)).toFixed(1)}
  d+=`L0 ${s=="s"?CR-4:4-CR}`;o.a.setAttribute("d",d);o.m.setAttribute("d",d);o.m.setAttribute("stroke-dashoffset",-out);
  o.w.setAttribute("transform",`rotate(${(out*2.5)%360})`)}
@@ -389,11 +394,23 @@ sv.addEventListener("touchmove",e=>{if(busy)e.preventDefault()},{passive:false})
 function frame(){
  let moving=false;
  const pulled=[...sims.values()].some(o=>o.w.on);
- if(figA.dragging||pulled)vel=0;else{const f=-anchors.reduce((t,a)=>a.cut==null?t+Math.sign(az-a.p)*Math.max(0,Math.abs(az-a.p)-SL):t,0);
-  vel=(vel+f*.03)*.8;if(Math.abs(f)<.02&&Math.abs(vel)<.005)vel=0;else{az=cl01(az+vel,1,N);moving=true}}
- /* yükseklik: bağlı her ip kendi yoluna eşit çeker; ip yoksa bırakıldığı yerde */
- const n=k=>anchors.filter(a=>a.s==k&&a.cut==null).length,u=n("s"),d=n("m"),hy=u+d?(UP*u+DN*d)/(u+d):null;
- if(!figA.dragging&&!pulled&&hy!=null&&Math.abs(hy-ay)>.3){ay+=(hy-ay)*.1;moving=true}
+ if(figA.dragging||pulled){vel=0;vy=0}else{
+  /* adamın dinamikası: kuvvet -> hız -> konum (kütle = 1) */
+  let fx=0,fy=0;const x=arzuX();
+  /* bağlı ipler: yatayda serbest boyu aşan gerilme, dikeyde denge yüksekliğine yay kuvveti */
+  anchors.forEach(a=>{if(a.cut!=null)return;const dx=X0+a.p*U-x;fx+=Math.sign(dx)*Math.max(0,Math.abs(dx)-SL*U)*HOOK_TIED});
+  const n=k=>anchors.filter(a=>a.s==k&&a.cut==null).length,u=n("s"),d=n("m");
+  if(u+d)fy+=((UP*u+DN*d)/(u+d)-ay)*.03;
+  /* adamdan sarkan parça elle çekilirse: F = k·(uzama). Gergin değilse kuvvet yok */
+  sims.forEach((o,a)=>{const t=o.stub,h=a.cut!=null&&(t.pull&&t.pull.i==1?{q:t.pull.q,k:t.N[1].length-1}:t.grab&&t.grab.i==1?t.grab:null);
+   if(!h||!t.B)return;const[cx,cy]=chest(),q=limit(h.q,cx,cy),dx=q.x-cx,dy=q.y-cy,L=Math.hypot(dx,dy)||1,
+    ext=Math.max(0,L-h.k*t.S[1]-SLACK),F=ext*HOOK_HAND;fx+=F*dx/L;fy+=F*dy/L});
+  vel=cl01((vel+fx)*DAMP,-VMAX,VMAX);vy=cl01((vy+fy)*DAMP,-VMAX,VMAX);
+  if(Math.abs(fx)<.02&&Math.abs(vel)<.1)vel=0;
+  if(Math.abs(fy)<.02&&Math.abs(vy)<.1)vy=0;
+  if(vel){let[lo,hi]=range();if(lo>hi){lo=1;hi=N}const next=az+vel/U;az=cl01(next,Math.min(lo,az),Math.max(hi,az));if(az!==next)vel=0;moving=true}
+  if(vy){const next=ay+vy;ay=cl01(next,UP,DN);if(ay!==next)vy=0;moving=true}
+ }
  if(moving){draw();dirty=true}else if(dirty){dirty=false;save()}
  strands.forEach(r=>{const tied=anchors.some(a=>a.p==r.p&&a.s==r.s);r.g.style.display=tied?"none":"";if(tied)r.still=false;else rubber(r)});
  sims.forEach((o,a)=>{if(!anchors.includes(a)){o.g.remove();o.stub.g.remove();sims.delete(a)}});
@@ -410,6 +427,8 @@ function frame(){
   if(cut)setStub(o.stub,[x1,y1],[x2,y2],a.cut,col);
   const wd=thick(REST,lenOf(o.pts));
   if(!cut)putKnots(o.k,ku.map(u=>{const p=at(u),r=at(u+.01);return{x:p[0],y:p[1],ang:Math.atan2(r[1]-p[1],r[0]-p[0])*180/Math.PI}}),col,wd,.08+.58*cl01((lenOf(o.pts)-180)/320,0,1));
+  /* düğüm ipin eğrisini takip etsin, kenarında kırık görünmesin */
+  if(!cut){const A3=arcs(o.pts);bendKnots(o.k,o.pts,ku.map(u=>{const j=Math.max(1,o.pts.findIndex(p=>p[2]>=u));return A3[j-1]+(A3[j]-A3[j-1])*cl01((u-o.pts[j-1][2])/(o.pts[j][2]-o.pts[j-1][2]||1),0,1)}))}
   const c0=cut&&o.stub.N[0];spin(a.s,a.p,Math.max(0,cut?(c0?lenOf(c0.map(v=>[v.x,v.y]))-(c0.length-1)*o.stub.S[0]-12:0):(w.on?lenOf(o.pts):Math.hypot(x2-x1,y2-y1))-60));
   o.v.setAttribute("stroke",col);o.v.setAttribute("stroke-width",wd)});
  if(trail.length){const now=performance.now();while(trail.length&&now-trail[0].t>140)trail.shift();blade.setAttribute("d",trail.length>1?"M"+trail.map(p=>p.x+" "+p.y).join("L"):"")}
