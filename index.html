@@ -120,7 +120,7 @@ function cevir(){const x=arzuX();if(lx!=null){const dx=x-lx,dy=ay-ly,m=Math.hypo
  aci+=Math.atan2(Math.sin(hedef-aci),Math.cos(hedef-aci))*.25;
  /* S: büyütme. Her bağlı ipin sahibi bir koltuğa oturur, araba o kadar uzar */
  const S=1.15,yolcu=anchors.filter(a=>a.cut==null).map(a=>({sm:0,renk:hue(a.s,a.p),id:a.s+a.p,k:Math.round(a.k??-52)}));
- const anahtar=aci.toFixed(2)+" "+donus.toFixed(2)+JSON.stringify([yolcu,surucu,su,yer,!!olum]);if(anahtar==ciz)return;ciz=anahtar;
+ const anahtar=aci.toFixed(2)+" "+donus.toFixed(2)+JSON.stringify([yolcu,surucu,su,yer,!!olum,[...biniyor]]);if(anahtar==ciz)return;ciz=anahtar;
  const c=Math.cos(aci),s=Math.sin(aci),parca=[],F=62,sira=Math.ceil(yolcu.length/3),pasSon=-88-46*Math.max(0,sira-1),Rr=pasSon-62,B=24,ust=14;
  UF=F*S;UR=-Rr*S;
  /* model: u ileri, v yana, z yukarı */
@@ -166,7 +166,7 @@ function cevir(){const x=arzuX();if(lx!=null){const dx=x-lx,dy=ay-ly,m=Math.hypo
  insan(14,0,{sm:0,olu:!!olum},olum?"#6d7278":"#2775d1");
  /* arkada üçerli sıralar; yandan üçü de görünsün diye hafif kademeli */
  yolcu.forEach((p,i)=>{const u=-46-46*Math.floor(i/3)-13*(i%3),v=(i%3-1)*15,on=p.k>0?1:-1;
-  insan(u,v,p,p.renk);
+  if(!biniyor.has(p.id))insan(u,v,p,p.renk);
   /* ip doğrudan sahibine gider: önden geliyorsa göğsüne, arkadan geliyorsa sırtına */
   const T=nk([u+on*7,v,ust+8]);koltuk.set(p.id,[T[0],T[1]])});
  /* yük: yolcuların arkasında, bölmeyle ayrılmış kendi yerinde bağlı sandık */
@@ -433,7 +433,8 @@ KEYS.forEach(s=>{for(let p=0;p<=MAXN;p++){const g=el("g",{},rt),x=X0+p*U,cy=roll
  el("circle",{cx:x,cy,r:CR+3,fill:"transparent"},g);const c2=el("circle",{r:16,fill:"transparent"},g);
  const r={s,p,g,ln,c2,x,y,yl,rx,tx:rx,ty:yl,q:null,still:false};
  const pull=q=>{r.q=q;r.still=false};
- puller(g,()=>[x,y],q=>{if(arabada(q))addAnchor(s,p);else stt("İpin ucunu denizaltının üzerine bırak")},()=>addAnchor(s,p),pull);
+ puller(g,()=>[x,y],q=>{if(arabada(q))addAnchor(s,p);else stt("İpin ucunu denizaltının üzerine bırak")},()=>ipiCek(r),pull);
+ g.addEventListener("pointerdown",()=>{r.bas=true;const birak=()=>{r.bas=false;removeEventListener("pointerup",birak,true);removeEventListener("pointercancel",birak,true)};addEventListener("pointerup",birak,true);addEventListener("pointercancel",birak,true)});
  strands.push(r)}});
 /* rulo: tamamı görünen yuvarlak sarım, her biri ayrı renkte */
 const rg=el("g",{"pointer-events":"none"});sv.insertBefore(rg,figA);
@@ -632,6 +633,42 @@ function yasa(){const simdi=performance.now(),t=simdi/1000;
  else{const k=Math.min(1,(simdi-t0)/1100);p=ara(son_,bas_,k);d=egri(ev,p,sal);if(k==1){evre="canli";olum=null;koru=simdi+8000;ruhKaydet();save();stt("Arzu dirildi")}}
  bag.setAttribute("d",d);bagTut.setAttribute("d",evre=="ruh"?d:"");ruhG.style.display=p?"":"none";
  if(p)ruhG.setAttribute("transform",`translate(${p.x} ${p.y})`)}
+/* yolcuların ruhu ipin ucuyla birlikte gider: uçla gemiye biner, kesilince uçla geri döner */
+const biniyor=new Set(),ruhlar=new Map();let ilkRuh=true;
+/* ruh, o kişinin kendi şeklidir: bedeninden çıkar, beden soluk kalır */
+const beden=k=>tk[k[0]][+k.slice(1)].g;
+function hayalet(k){let h=ruhlar.get(k);if(!h){const g=el("g",{"pointer-events":"none"},ruhK);g.innerHTML=ruhG.innerHTML;
+  ruhlar.set(k,h={g,q:null,m:null,ev:end({s:k[0],p:+k.slice(1)})});beden(k).style.opacity=.3}return h}
+const koy=(h,x,y)=>{h.q=[x,y];h.g.setAttribute("transform",`translate(${x} ${y})`)};
+const sil_=k=>{const h=ruhlar.get(k);if(h){h.g.remove();ruhlar.delete(k);if(!anchors.some(a=>a.cut==null&&a.s+a.p==k))beden(k).style.opacity=1}if(biniyor.delete(k))draw()};
+const ara_=(a,b,u)=>{const e=u*u*(3-2*u);return[a[0]+(b[0]-a[0])*e,a[1]+(b[1]-a[1])*e]};
+function ipiCek(r){if(r.kos)return;if(dolu()||Math.abs(az-r.p)>MAXT){addAnchor(r.s,r.p);return}
+ const t=performance.now(),a=[r.rx,r.yl];r.kos=true;
+ const adim=()=>{const u=Math.min(1,(performance.now()-t)/900),q=ara_(a,[arzuX()-30,ay],u);r.q={x:q[0],y:q[1]};r.still=false;
+  if(u<1)requestAnimationFrame(adim);else{r.q=null;r.kos=false;addAnchor(r.s,r.p)}};adim()}
+function yolcuRuh(){const simdi=performance.now(),bagli=new Map();anchors.forEach(a=>{if(a.cut==null)bagli.set(a.s+a.p,a)});
+ /* bağlanan: ruh ipin bırakıldığı uçtan koltuğa biner */
+ bagli.forEach((a,k)=>{let h=ruhlar.get(k);
+  if(!h&&!(ilkRuh||izli.has(k))){h=hayalet(k,hue(a.s,a.p));koy(h,...end(a))}
+  if(h&&(!h.m||h.m.don)){h.m={t:simdi,bas:h.q||end(a)};biniyor.add(k);draw()}
+  if(h){const u=Math.min(1,(simdi-h.m.t)/500);koy(h,...ara_(h.m.bas,chest(a),u));if(u==1)sil_(k)}});
+ /* kesilen: ruh kendi tarafındaki ipin ucunda geri döner */
+ izli.forEach(k=>{if(!bagli.has(k)){const a=anchors.find(x=>x.s+x.p==k),h=hayalet(k,a?hue(a.s,a.p):"#5fc8f0");h.m={don:true,t:simdi,bas:koltukSon.get(k)||h.q||h.ev};koy(h,...h.m.bas);biniyor.delete(k)}});
+ bagli.forEach((a,k)=>beden(k).style.opacity=.3);
+ izli.clear();bagli.forEach((a,k)=>izli.add(k));ilkRuh=false;
+ ruhlar.forEach((h,k)=>{if(!h.m||!h.m.don||bagli.has(k))return;const u=Math.min(1,(simdi-h.m.t)/1100),e=1-(1-u)*(1-u),a=h.m.bas,b=h.ev;
+  koy(h,a[0]+(b[0]-a[0])*e,a[1]+(b[1]-a[1])*e);if(u==1)sil_(k)});
+ bagli.forEach((a,k)=>koltukSon.set(k,chest(a)));
+ /* elde çekilen ip: ruh ucunda gelir, bırakılırsa uçla birlikte yerine döner */
+ /* kesik ipin kişi tarafındaki parçası çekilince de ruh ucunda gelir, bırakılınca döner */
+ anchors.forEach(a=>{if(a.cut==null)return;const k=a.s+a.p,o=sims.get(a),st=o&&o.stub,n=st&&st.N[0];
+  const v=n&&n.length?(st.pull&&st.pull.i==0?n[n.length-1]:st.grab&&st.grab.i==0?n[Math.min(st.grab.k,n.length-1)]:null):null;
+  if(v){const h=hayalet(k);h.m=null;h.elde=true;koy(h,v.x,v.y)}
+  else{const h=ruhlar.get(k);if(h&&h.elde){h.elde=false;h.m={don:true,t:simdi,bas:h.q}}}});
+ strands.forEach(r=>{const k=r.s+r.p;if(anchors.some(a=>a.s+a.p==k))return;
+  if(r.q||r.bas){const h=hayalet(k,hue(r.s,r.p));h.m=null;koy(h,r.tx,r.ty)}
+  else{const h=ruhlar.get(k);if(h&&!h.m){if(r.still||r.g.style.display=="none")sil_(k);else koy(h,r.tx,r.ty)}}})}
+const izli=new Set(),koltukSon=new Map();
 function frame(){
  guvence();cevir();isik();kancaCiz();
  let moving=false;
@@ -682,7 +719,7 @@ function frame(){
   o.v.setAttribute("stroke",col);o.v.setAttribute("stroke-width",wd)});
  if(trail.length){const now=performance.now();while(trail.length&&now-trail[0].t>140)trail.shift();blade.setAttribute("d",trail.length>1?"M"+trail.map(p=>p.x+" "+p.y).join("L"):"")}
  for(let i=falling.length-1;i>=0;i--){const f=falling[i];f.t++;f.n.forEach(v=>step(v,.98));ciz_(f);f.g.setAttribute("opacity",Math.min(1,2*(1-f.t/f.life)));if(f.t>f.life){f.g.remove();falling.splice(i,1)}}
- yasa();
+ yasa();yolcuRuh();
  requestAnimationFrame(frame)}
 requestAnimationFrame(frame);
 setNames(savedNm);
