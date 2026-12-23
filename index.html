@@ -278,6 +278,7 @@ function upd(){data[selR][selI]={...data[selR][selI],n:nt.value,ad:ad.value.trim
 const surucu="e";
 try{const o=JSON.parse(localStorage.getItem("selves3")).su;if(o){if(SR.includes(o.sr))su.sr=o.sr;if(o.sm>=0&&o.sm<4)su.sm=o.sm;if(GZ.includes(o.gz))su.gz=o.gz}}catch(e){}
 nt.addEventListener("input",upd);
+ad.addEventListener("input",upd);
 const state=()=>({yon:hedef,yer:yer=="arabada"?yer:"bas",n:N,az,ay,surucu,su,nm2:{...NM},data,sel:selI,selr:selR,anchors});
 function save(){try{localStorage.setItem("selves3",JSON.stringify(state()))}catch(e){}}
 const stt=m=>{st.textContent=m;clearTimeout(stt.t);stt.t=setTimeout(()=>st.textContent="",3000)};
