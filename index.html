@@ -40,13 +40,13 @@ textarea{min-height:64px}
 #cl{min-width:44px;min-height:44px}
 }
 </style></head><body>
-<div id="bar"><div id="nav"><button class="tb" id="sola" aria-label="Sola kaydır">‹</button><button class="tb" id="arzuya">Figüre git</button><button class="tb" id="saga" aria-label="Sağa kaydır">›</button></div><span id="st"></span></div>
+<div id="bar"><div id="nav"><button class="tb" id="sola" aria-label="Sola kaydır">‹</button><button class="tb" id="arzuya">Figüre git</button><button class="tb" id="saga" aria-label="Sağa kaydır">›</button></div><button class="tb" id="sur"></button><span id="st"></span></div>
 <div id="wrap"><div id="inner"><svg id="sv"></svg>
-<div id="pop" hidden><button id="cl">×</button><b id="edh"></b><input type="date" id="dt"><textarea id="nt" placeholder="Bu noktaya not yaz..."></textarea>
-<button class="ab" id="tieb"></button><button class="ab" id="ekle">+ Sağına rakam ekle</button><button class="ab" id="sil">Bu rakamı sil</button><button class="ab" id="tx" hidden>İpi at</button><span id="msg"></span></div></div></div>
+<div id="pop" hidden><button id="cl">×</button><b id="edh"></b><input id="ad" maxlength="12" placeholder="İsim" style="width:100%"><button class="ab" id="ck">Kadın</button><button class="ab" id="ce">Erkek</button><br><input type="date" id="dt"><textarea id="nt" placeholder="Bu noktaya not yaz..."></textarea>
+<button class="ab" id="tieb"></button><button class="ab" id="ekle">+ Sağına kişi ekle</button><button class="ab" id="sil">Bu kişiyi sil</button><button class="ab" id="tx" hidden>İpi at</button><span id="msg"></span></div></div></div>
 <script>
 const NS="http://www.w3.org/2000/svg",sv=document.getElementById("sv");
-const MAXN=200,X0=70,U=100,YT=112,RS=250,RA=410,RM=580,YB=660,H=900,MAXD=4,MAXT=10,SL=1;
+const MAXN=200,X0=70,U=100,YT=200,RS=350,RA=510,RM=680,YB=760,H=975,MAXD=4,MAXT=10,SL=1;
 const cl01=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
 /* N: son rakam (eklenip silinebilir); W: çizim genişliği */
 const okN=v=>cl01(Math.round(+v)||60,1,MAXN);
@@ -58,7 +58,7 @@ const fit=()=>cl01((document.documentElement.clientHeight-wrap.getBoundingClient
 function size(){K=fit();sv.setAttribute("width",W*K);sv.setAttribute("height",H*K);inner.style.width=(W*K)+"px"}
 sv.setAttribute("viewBox",`0 0 ${W} ${H}`);size();
 const KEYS=["s","m"],pp={s:1,m:1},ROW={s:RS,m:RM},COL={s:"var(--sp)",m:"var(--mt)"},
-NM={s:"Rational mind",m:"Emotional mind",w:"Wise mind"};
+NM={s:"",m:"",w:"İsim yaz"};
 let az=1,data={s:{},m:{}},selI=1,selR="s",anchors=[],open=false;
 const okT=v=>typeof v=="number"&&v>0&&v<1?v:null,okK=a=>(Array.isArray(a)?a:[]).filter(okT).slice(-40);
 const okD=a=>(Array.isArray(a)?a:[]).filter(d=>typeof d=="number"&&d>0&&d<2400).slice(-40);
@@ -78,16 +78,22 @@ el("line",{x1:20,x2:W-20,y1:YB,y2:YB,stroke:"currentColor","stroke-width":2,styl
 const tk={s:[],m:[]},cizgi=[],adlar=[];
 for(let i=0;i<=MAXN;i++){const x=X0+i*U;
  cizgi[i]=el("line",{x1:x,x2:x,y1:YT,y2:YB,stroke:"currentColor","stroke-width":1,opacity:.08,style:"color:var(--fg)"});
- KEYS.forEach(r=>{const g=el("g",{class:"tk"}),AY=r=="s"?YT:YB,ty=r=="s"?4:YB+8,ny=r=="s"?30:YB+88;
-  el("rect",{x:x-45,y:r=="s"?0:YB-12,width:90,height:r=="s"?YT+12:128,fill:"transparent"},g);
-  const l=el("line",{x1:x,x2:x,y1:AY-8,y2:AY+8,stroke:"currentColor",style:"color:var(--line)"},g);
-  const rc=el("rect",{x:x-38,y:ty,width:84,height:r=="s"?100:108,rx:10,fill:"var(--card)",stroke:"currentColor","stroke-width":1.5,style:"color:var(--mut)"},g);
-  el("circle",{cx:x-16,cy:ty,r:3.5,fill:"currentColor",style:"color:var(--line)"},g);
-  el("circle",{cx:x+16,cy:ty,r:3.5,fill:"currentColor",style:"color:var(--line)"},g);
-  el("text",{x,y:ny,"text-anchor":"middle","font-size":24,"font-weight":700,fill:"currentColor",style:"color:var(--fg)"},g).textContent=i;
-  const b=el("text",{x,y:ny+13,"text-anchor":"middle","font-size":14,fill:"currentColor",style:"color:var(--mut)"},g);
-  const d=el("circle",{cx:x+30,cy:ny-9,r:3.5,fill:"var(--sel)",display:"none"},g);
-  g.addEventListener("click",()=>select(r,i));tk[r].push({g,l,rc,b,d})})}
+ KEYS.forEach(r=>{const g=el("g",{class:"tk"}),ust=r=="s",o=ust?0:YB,AY=ust?YT:YB,gv=ust?74:YB+54,bas=ust?56:YB+32;
+  el("rect",{x:x-47,y:ust?0:YB-12,width:94,height:ust?YT+12:227,fill:"transparent"},g);
+  const l=el("line",{x1:x,x2:x,y1:AY-8,y2:AY+8,stroke:"currentColor",style:"color:var(--line)"},g),
+   ink={fill:"var(--card)",stroke:"currentColor","stroke-width":2,"stroke-linejoin":"round",style:"color:var(--mut)"};
+  const bacak=el("path",{...ink,fill:"none","stroke-width":6,"stroke-linecap":"round",d:ust?`M${x-13} 160V197M${x+13} 160V197`:`M${x-13} ${YB+138}v27M${x+13} ${YB+138}v27`},g);
+  const sac=el("path",{fill:"var(--line)"},g),rc=el("path",ink,g);
+  el("circle",{...ink,cx:x,cy:bas,r:19},g);
+  const kep=el("path",{fill:"var(--line)",d:`M${x-19} ${bas-3}Q${x-17} ${bas-23} ${x} ${bas-21}Q${x+17} ${bas-23} ${x+19} ${bas-3}Q${x} ${bas-14} ${x-19} ${bas-3}Z`},g);
+  el("path",{stroke:"var(--fg)","stroke-width":4,"stroke-linecap":"round",d:`M${x-7} ${bas+1}h.1M${x+7} ${bas+1}h.1`},g);
+  const ad=el("text",{x,y:ust?17:YB+188,"text-anchor":"middle","font-size":17,"font-weight":700,fill:"currentColor"},g);
+  const b=el("text",{x,y:ust?33:YB+207,"text-anchor":"middle","font-size":13,fill:"currentColor",style:"color:var(--mut)"},g);
+  const d=el("circle",{cx:x+28,cy:bas,r:5,fill:"var(--sel)",display:"none"},g);
+  const ciz=c=>{const k=c=="k";
+   rc.setAttribute("d",k?`M${x-24} ${gv}H${x+24}L${x+44} ${gv+86}H${x-44}Z`:`M${x-38} ${gv+86}V${gv+18}Q${x-38} ${gv} ${x-18} ${gv}H${x+18}Q${x+38} ${gv} ${x+38} ${gv+18}V${gv+86}Z`);
+   sac.setAttribute("d",k?`M${x-27} ${bas+28}Q${x-28} ${bas-25} ${x} ${bas-24}Q${x+28} ${bas-25} ${x+27} ${bas+28}Z`:"")};
+  g.addEventListener("click",()=>select(r,i));tk[r].push({g,l,rc,b,d,ad,ciz})})}
 /* üstü açık araba: 3 boyutlu model, gidilen açıya göre 360° döner */
 let iz,govde,sonX=null,sonY=0,izT=0,aci=0,hedef=0,yol=0,ciz="",ucX=52;
 function mk(){const g=el("g",{class:"fig"});
@@ -98,18 +104,12 @@ function mk(){const g=el("g",{class:"fig"});
 /* hareket yönünü ve gidilen yolu ölçer */
 function yuru(x,y){if(sonX==null){sonX=x;sonY=y;return}const dx=x-sonX,dy=y-sonY,m=Math.hypot(dx,dy);if(m<4)return;
  const yon=Math.atan2(dy,dx);yol+=m;sonX=x;sonY=y;
- /* bağlı ip yoksa gidilen yöne bakar */
- if(!anchors.some(a=>a.cut==null))hedef=yon;
+ /* kullanıcı çekerken araba çekilen yöne döner */
+ if(figA.dragging||[...sims.values()].some(o=>o.w.on))hedef=yon;
  const c=Math.cos(yon),s=Math.sin(yon);iz.setAttribute("d",[-12,0,12].map((k,i)=>`M${-c*62+s*k} ${-s*48-c*k*.5}l${-c*(i==1?28:18)} ${-s*(i==1?28:18)}`).join(""));
  iz.setAttribute("opacity",.8);clearTimeout(izT);izT=setTimeout(()=>iz.setAttribute("opacity",0),140)}
-/* bütün gerilen iplerin ortalaması: her ip, uzunluğu kadar güçle kendi ucuna doğru çeker; elle çekilen kopuk ip de katılır */
-let elGuc=null;
-function guc(){let x=0,y=0,n=0;const bagli=anchors.filter(a=>a.cut==null);
- bagli.forEach(a=>{const[ux,uy]=end(a);x+=ux-arzuX();y+=uy-ay;n++});
- if(elGuc){x+=elGuc[0];y+=elGuc[1];n++}
- /* kuvvetler birbirini neredeyse sıfırlıyorsa araba olduğu yönde kalır */
- if(n&&Math.hypot(x/n,y/n)>12)hedef=Math.atan2(y,x)}
-function cevir(){guc();aci+=Math.atan2(Math.sin(hedef-aci),Math.cos(hedef-aci))*.25;
+let elGuc=null,cekA=null;
+function cevir(){aci+=Math.atan2(Math.sin(hedef-aci),Math.cos(hedef-aci))*.25;
  const anahtar=aci.toFixed(2)+" "+(yol|0);if(anahtar==ciz)return;ciz=anahtar;
  const c=Math.cos(aci),s=Math.sin(aci),bg="var(--card)",parca=[];
  /* model: u ileri, v yana, z yukarı. Ekran: x yatay, derinlik bize doğru */
@@ -141,7 +141,7 @@ function cevir(){guc();aci+=Math.atan2(Math.sin(hedef-aci),Math.cos(hedef-aci))*
  ekle([[18,-16,ust],[11,-14,28],[11,14,28],[18,16,ust]],{fill:"#8ac8ff33",sw:3},5);
  /* adam: gövde, baş; yüz yalnız bize dönük tarafta görünür */
  const G=nk([-6,0,ust]),H=nk([-6,0,42]),d=G[2]+9;
- parca.push([d,`<path d="M${G[0]-12} ${G[1]}L${G[0]-10} ${G[1]-18}Q${G[0]} ${G[1]-27} ${G[0]+10} ${G[1]-18}L${G[0]+12} ${G[1]}Z" fill="${bg}"/><circle cx="${H[0]}" cy="${H[1]}" r="10" fill="${bg}"/>`]);
+ parca.push([d,surucu=="k"?`<path d="M${G[0]-15} ${G[1]}L${G[0]-6} ${G[1]-23}H${G[0]+6}L${G[0]+15} ${G[1]}Z" fill="${bg}"/><circle cx="${H[0]}" cy="${H[1]}" r="10" fill="${bg}"/>`:`<path d="M${G[0]-12} ${G[1]}L${G[0]-10} ${G[1]-18}Q${G[0]} ${G[1]-27} ${G[0]+10} ${G[1]-18}L${G[0]+12} ${G[1]}Z" fill="${bg}"/><circle cx="${H[0]}" cy="${H[1]}" r="10" fill="${bg}"/>`]);
  const bas=(a,z,r,dolu)=>{const derin=Math.sin(aci+a);if(derin>.12)parca.push([d+.5,`<circle cx="${(H[0]+9*Math.cos(aci+a)*.85).toFixed(1)}" cy="${(H[1]+z).toFixed(1)}" r="${r}" fill="var(--fg)" stroke="none"/>`])};
  /* maske: başın ön yarısını tamamen kapatır, yüz hiçbir açıdan görünmez */
  const yx=c<0?-1:1,R=10.5;
@@ -149,24 +149,24 @@ function cevir(){guc();aci+=Math.atan2(Math.sin(hedef-aci),Math.cos(hedef-aci))*
  [-.45,.45].forEach(a=>{const derin=Math.sin(aci+a);if(derin>.2){const x=H[0]+7.5*Math.cos(aci+a),y=H[1]-2;parca.push([d+.6,`<path d="M${(x-2.4*derin).toFixed(1)} ${y}h${(4.8*derin).toFixed(1)}" stroke="#fff" stroke-width="2"/>`])}});
  /* saç: başın arka yarısı */
  [-1,-.5,0,.5,1].forEach(a=>bas(Math.PI+a,-4,4.5));
+ if(surucu=="k")[-1.6,-1,-.4,.4,1,1.6].forEach(a=>{bas(Math.PI+a,3,4.5);bas(Math.PI+a,9,4)});
  /* ip halkaları */
- ucX=Math.abs(c)*A+Math.abs(s)*B+4;
- [-ucX,ucX].forEach(x=>parca.push([1e3,`<circle cx="${x}" cy="0" r="4" fill="${bg}"/>`]));
+ [-52,52].forEach(k=>parca.push([1e3,`<circle cx="${c*k}" cy="${s*k*.36}" r="4" fill="${bg}"/>`]));
  govde.innerHTML=parca.sort((a,b)=>a[0]-b[0]).map(p=>p[1]).join("")}
 const figA=mk();
-const UP=270,DN=560;let ay=RA;
+const UP=360,DN=660;let ay=RA;
 const DEF={...NM};
-function setNames(n){["s","m","w"].forEach(k=>{const v=String((n&&n[k])||"").slice(0,30).trim();NM[k]=v||DEF[k];
+function setNames(n){["s","m","w"].forEach(k=>{const v=String((n&&n[k])||"").slice(0,30).trim();NM[k]=v&&v!="Wise mind"?v:DEF[k];
  sv.querySelectorAll('[data-yol="'+k+'"]').forEach(e=>e.textContent=NM[k])})}
 /* ada dokununca yerinde değiştirilir */
 function editName(e,k){e.stopPropagation();const r=e.target.getBoundingClientRect(),b=inner.getBoundingClientRect(),i=document.createElement("input");
  i.value=NM[k];i.maxLength=30;i.style.cssText=`position:absolute;z-index:6;width:170px;background:var(--card);text-align:center;left:${Math.max(0,r.left-b.left+r.width/2-85)}px;top:${r.top-b.top-10}px`;
- let off=false;const done=ok=>{if(off)return;off=true;if(ok){setNames({...NM,[k]:i.value});save();if(open)edh.textContent=NM[selR]+" · Nokta "+selI}i.remove()};
+ let off=false;const done=ok=>{if(off)return;off=true;if(ok){setNames({...NM,[k]:i.value});save();}i.remove()};
  i.addEventListener("keydown",v=>{if(v.key=="Enter")done(true);if(v.key=="Escape")done(false)});i.addEventListener("blur",()=>done(true));
  inner.appendChild(i);i.focus();i.select()}
 function label(k,x,y,fill,p){const t=el("text",{x,y,"text-anchor":"middle","font-size":18,"font-weight":700,fill,"data-yol":k,"data-hot":1,style:"cursor:text"},p);t.textContent=NM[k];
  t.addEventListener("pointerdown",e=>e.stopPropagation());t.addEventListener("click",e=>editName(e,k));return t}
-for(let x=X0+U/2;x<X0+MAXN*U;x+=U*6)adlar.push([x,label("s",x,YT+70,COL.s,sv)],[x,label("m",x,YB-62,COL.m,sv)]);
+for(let x=X0+U/2;x<X0+MAXN*U;x+=U*6)adlar.length=0;
 label("w",0,-72,"var(--fg)",figA);
 const hg=el("g",{}),ag=el("g",{});sv.insertBefore(hg,figA);sv.insertBefore(ag,figA);
 /* fazla sütunları gizler, çizimi N rakama göre genişletir */
@@ -205,12 +205,12 @@ const fmt=s=>{if(!s)return"";const[y,m,d]=s.split("-");return`${d}.${m}.${y.slic
 const arzuX=()=>X0+az*U;
 function draw(){
  figA.setAttribute("transform",`translate(${arzuX()},${ay})`);yuru(arzuX(),ay);
- KEYS.forEach(r=>tk[r].forEach((t,i)=>{const v=(data[r]||{})[i]||{},on=open&&r==selR&&i==selI;t.b.textContent=fmt(v.d);t.d.setAttribute("display",v.n?"":"none");
+ KEYS.forEach(r=>tk[r].forEach((t,i)=>{const v=(data[r]||{})[i]||{},on=open&&r==selR&&i==selI;t.b.textContent=fmt(v.d);t.d.setAttribute("display",v.n?"":"none");t.ad.textContent=v.ad||"İsim yaz";t.ad.setAttribute("opacity",v.ad?1:.4);t.ciz(v.c);
   t.l.setAttribute("stroke",on?"#e8b400":"currentColor");t.l.setAttribute("stroke-width",on?4:1);
   t.rc.style.color=on?"#e8b400":"var(--mut)";t.rc.setAttribute("stroke-width",on?3:1.5)}))}
-function fill(){const v=data[selR][selI]||{};edh.textContent=NM[selR]+" · Nokta "+selI;dt.value=v.d||"";nt.value=v.n||"";msg.textContent="";refreshAb()}
-function refreshAb(){silSor=false;sil.textContent="Bu rakamı sil";const on=anchors.some(x=>x.p==selI&&x.s==selR);const a=anchors.find(x=>x.p==selI&&x.s==selR),c=a&&a.cut!=null;tieb.classList.toggle("on",on&&!c);tieb.textContent=c?"Yeniden bağla":on?"İpi çöz":"İp bağla";tx.hidden=!c}
-function place(){pop.hidden=!open;inner.style.paddingBottom=open&&selR=="m"?"340px":"0";if(open){pop.style.left=Math.max(4,Math.min(W*K-254,(X0+selI*U)*K-125))+"px";pop.style.top=((selR=="s"?YT+20:YB+122)*K)+"px"}}
+function fill(){const v=data[selR][selI]||{};edh.textContent=v.ad||"İsimsiz";ad.value=v.ad||"";cinsUI(v.c);dt.value=v.d||"";nt.value=v.n||"";msg.textContent="";refreshAb()}
+function refreshAb(){silSor=false;sil.textContent="Bu kişiyi sil";const on=anchors.some(x=>x.p==selI&&x.s==selR);const a=anchors.find(x=>x.p==selI&&x.s==selR),c=a&&a.cut!=null;tieb.classList.toggle("on",on&&!c);tieb.textContent=c?"Yeniden bağla":on?"İpi çöz":"İp bağla";tx.hidden=!c}
+function place(){pop.hidden=!open;inner.style.paddingBottom=open&&selR=="m"?"340px":"0";if(open){pop.style.left=Math.max(4,Math.min(W*K-254,(X0+selI*U)*K-125))+"px";pop.style.top=((selR=="s"?YT+20:YB+120)*K)+"px"}}
 function select(r,i){if(open&&selR==r&&selI==i)open=false;else{selR=r;selI=i;open=true;fill()}place();draw();save()}
 cl.onclick=()=>{open=false;place();draw()};
 tieb.onclick=()=>{const i=anchors.findIndex(x=>x.p==selI&&x.s==selR),a=anchors[i];msg.textContent="";
@@ -225,18 +225,24 @@ const kaydir=(o,k,d)=>{const y={};for(const i in o){const n=+i;if(d<0&&n==k)cont
 function yenile(){KEYS.forEach(r=>{for(let p=0;p<=MAXN;p++)spin(r,p,0)});strands.forEach(r=>r.still=false);
  sutunlar();fill();place();draw();save()}
 ekle.onclick=()=>{const k=selI,yeni=az>k?az+1:az;
- if(N>=MAXN){msg.textContent="En fazla "+MAXN+" rakam olabilir.";return}
+ if(N>=MAXN){msg.textContent="En fazla "+MAXN+" kişi olabilir.";return}
  if(anchors.some(a=>a.cut==null&&Math.abs((a.p>k?a.p+1:a.p)-yeni)>MAXT)){msg.textContent="Bağlı ip "+MAXT+" basamağı aşar; önce figürü yaklaştır.";return}
  KEYS.forEach(r=>data[r]=kaydir(data[r],k,1));anchors.forEach(a=>{if(a.p>k)a.p++});az=yeni;N++;selI=k+1;yenile()};
-sil.onclick=()=>{const k=selI;if(N<=1){msg.textContent="Son rakam silinemez.";return}
- const dolu=KEYS.some(r=>{const v=data[r][k];return v&&(v.d||v.n)})||anchors.some(a=>a.p==k);
+sil.onclick=()=>{const k=selI;if(N<=1){msg.textContent="Son kişi silinemez.";return}
+ const dolu=KEYS.some(r=>{const v=data[r][k];return v&&(v.d||v.n||v.ad)})||anchors.some(a=>a.p==k);
  if(dolu&&!silSor){silSor=true;sil.textContent="Not ve ip de silinecek: tekrar bas";return}
  KEYS.forEach(r=>data[r]=kaydir(data[r],k,-1));
  for(let i=anchors.length-1;i>=0;i--){if(anchors[i].p==k)anchors.splice(i,1);else if(anchors[i].p>k)anchors[i].p--}
  if(az>k)az--;N--;az=cl01(az,1,N);selI=Math.min(k,N);yenile()};
-function upd(){data[selR][selI]={d:dt.value,n:nt.value};draw();save()}
+function upd(){data[selR][selI]={...data[selR][selI],d:dt.value,n:nt.value,ad:ad.value.trim()};edh.textContent=ad.value.trim()||"İsimsiz";draw();save()}
+const cinsUI=c=>{ck.classList.toggle("on",c=="k");ce.classList.toggle("on",c!="k")};
+const cinsSec=c=>{data[selR][selI]={...data[selR][selI],c};cinsUI(c);draw();save()};
+ck.onclick=()=>cinsSec("k");ce.onclick=()=>cinsSec("e");ad.addEventListener("input",upd);
+let surucu="e";try{surucu=JSON.parse(localStorage.getItem("selves3")).surucu=="k"?"k":"e"}catch(e){}
+const surucuYaz=()=>sur.textContent="Arabadaki: "+(surucu=="k"?"Kadın":"Erkek");
+sur.onclick=()=>{surucu=surucu=="k"?"e":"k";ciz="";surucuYaz();save()};surucuYaz();
 dt.addEventListener("input",upd);nt.addEventListener("input",upd);
-const state=()=>({n:N,az,ay,nm2:{...NM},data,sel:selI,selr:selR,anchors});
+const state=()=>({n:N,az,ay,surucu,nm2:{...NM},data,sel:selI,selr:selR,anchors});
 function save(){try{localStorage.setItem("selves3",JSON.stringify(state()))}catch(e){}}
 const stt=m=>{st.textContent=m;clearTimeout(stt.t);stt.t=setTimeout(()=>st.textContent="",3000)};
 function toArzu(){wrap.scrollLeft=Math.max(0,arzuX()*K-wrap.clientWidth/2)}
@@ -277,7 +283,10 @@ function hang(o,i,n,seg,[bx,by],pin){const a=o.ang[i]+=(Math.PI/2-o.ang[i])*.16,
  n.forEach((v,j)=>{let x,y;if(k&&j<=k){x=bx+(pin.q.x-bx)*j/k;y=by+(pin.q.y-by)*j/k}
   else if(k){x=pin.q.x;y=pin.q.y+seg*(j-k)}else{x=bx+c*seg*j;y=by+si*seg*j}
   v.x=v.px=x;v.y=v.py=y});lay(n,i?1:-1)}
-function drop(n,col){if(n.length<2)return;const p=el("path",{fill:"none",stroke:col,"stroke-width":TW,"stroke-linecap":"round","pointer-events":"none"});p.setAttribute("d",path(n));falling.push({n,p,t:0})}
+/* ks: düğümlerin düşen parçadaki yeri (nokta sırası) */
+function drop(n,col,ks=[]){if(n.length<2)return;const g=el("g",{"pointer-events":"none"}),p=el("path",{fill:"none",stroke:col,"stroke-width":TW,"stroke-linecap":"round"},g),k=el("g",{},g),f={n,g,p,k,col,t:0,life:80,ks:ks.map(v=>cl01(v,Math.min(1,(n.length-1)/2),Math.max(n.length-2,(n.length-1)/2)))};ciz_(f);falling.push(f)}
+function ciz_(f){const xy=f.n.map(v=>[v.x,v.y]),A=arcs(xy),at=f.ks.map(v=>{const j=Math.max(0,Math.min(xy.length-2,Math.floor(v)));return A[j]+(A[j+1]-A[j])*cl01(v-j,0,1)});
+ f.p.setAttribute("d",gapPath(xy,at));putKnots(f.k,at.map(()=>({x:0,y:0,ang:0})),f.col,TW);[...f.k.childNodes].forEach(c=>{c.style.color=f.col;c._k=null});bendKnots(f.k,xy,at)}
 function mkStub(join,trash){const g=el("g",{},sv),o={g,N:[[],[]],S:[0,0],wd:[TW,TW],P:[],Q:[],D:[],K:[],c:null,hide:[null,null]};
  [0,1].forEach(i=>{o.P[i]=el("path",{fill:"none","stroke-width":5,"stroke-linecap":"round","stroke-linejoin":"round"},g);
   o.Q[i]=el("path",{fill:"none",stroke:"transparent","stroke-width":22,"pointer-events":"stroke",style:"cursor:grab"},g);
@@ -293,7 +302,7 @@ function mkStub(join,trash){const g=el("g",{},sv),o={g,N:[[],[]],S:[0,0],wd:[TW,
   puller(d,tip,q=>{if(o.N[1-i].some(v=>near(q,v.x,v.y))||near(q,...o.B[1-i]))go();else stt("Ucu diğer parçaya bırak")},go,q=>{o.pull=q?{i,q}:null});
   return d})});
  o.K=[0,1].map(()=>el("g",{"pointer-events":"none"},g));
- o.trash=()=>{o.N.forEach(n=>drop(n.map(v=>({...v})),o.col));trash();done("İp atıldı")};
+ o.trash=()=>{o.N.forEach((n,i)=>drop(n.map(v=>({...v})),o.col,((o.c&&o.c[i?"kb":"ka"])||[]).map(d=>d/o.S[i])));trash();done("İp atıldı")};
  return o}
 /* düğümleri sırasını bozmadan en az gap aralıkla dizer */
 function spread(a,lo,hi,gap){const o=a.map((v,i)=>({v:cl01(v,lo,hi),i})).sort((x,y)=>x.v-y.v),g=Math.min(gap,(hi-lo)/Math.max(1,o.length-1));
@@ -352,8 +361,8 @@ function rubber(r){const q=r.q&&limit(r.q,r.x,r.y),gx=q?q.x:r.rx,gy=q?q.y:r.yl,k
  r.c2.setAttribute("cx",r.tx);r.c2.setAttribute("cy",r.ty)}
 const pt=e=>{const q=sv.createSVGPoint();q.x=e.clientX;q.y=e.clientY;return q.matrixTransform(sv.getScreenCTM().inverse())};
 /* kesilen ip iki parça olarak düşüp kaybolur */
-const chest=p=>[arzuX()+(p<az?-ucX:ucX),ay],end=a=>[X0+a.p*U,rollY(a.s)+(a.s=="s"?CR-5:5-CR)];
-function addAnchor(s,p){if(tie(s,p)){stt(p+" bağlandı");refreshAb();draw();save()}else stt("Çok uzak: en fazla "+MAXT+" basamak")}
+const UC=52,chest=a=>{const k=a===cekA?UC:-UC;return[arzuX()+Math.cos(aci)*k,ay+Math.sin(aci)*k*.36]},end=a=>[X0+a.p*U,rollY(a.s)+(a.s=="s"?CR-5:5-CR)];
+function addAnchor(s,p){if(tie(s,p)){stt("İp bağlandı");refreshAb();draw();save()}else stt("Çok uzak: en fazla "+MAXT+" basamak")}
 /* sürükleyerek ip uzatma */
 function puller(g,from,drop,tap,live){g.style.touchAction="none";g.style.cursor="grab";g.setAttribute("data-hot","1");let d=null;
  g.addEventListener("pointerdown",e=>{e.preventDefault();g.setPointerCapture(e.pointerId);busy=true;d={c:pt(e),moved:false,l:el("path",{stroke:live?"none":"var(--sel)","stroke-width":5,"stroke-linecap":"round",fill:"none","pointer-events":"none"})}});
@@ -363,7 +372,7 @@ function puller(g,from,drop,tap,live){g.style.touchAction="none";g.style.cursor=
 const near=(q,x,y)=>Math.hypot(q.x-x,q.y-y)<65;
 const strands=[];
 const rt=el("g",{});
-KEYS.forEach(s=>{for(let p=0;p<=MAXN;p++){const g=el("g",{},rt),x=X0+p*U,cy=s=="s"?72:YB+40,y=cy+(s=="s"?CR-5:5-CR),yl=s=="s"?y+44:YB-6,rx=s=="s"?x+6:x+TL;
+KEYS.forEach(s=>{for(let p=0;p<=MAXN;p++){const g=el("g",{},rt),x=X0+p*U,cy=rollY(s),y=cy+(s=="s"?CR-5:5-CR),yl=s=="s"?YT+28:YB-24,rx=s=="s"?x+6:x+TL;
  const ln=el("path",{stroke:hue(s,p),"stroke-width":TW,"stroke-linecap":"round",fill:"none"},g);
  el("circle",{cx:x,cy,r:CR+3,fill:"transparent"},g);const c2=el("circle",{r:16,fill:"transparent"},g);
  const r={s,p,g,ln,c2,x,y,yl,rx,tx:rx,ty:yl,q:null,still:false};
@@ -372,7 +381,7 @@ KEYS.forEach(s=>{for(let p=0;p<=MAXN;p++){const g=el("g",{},rt),x=X0+p*U,cy=s=="
  strands.push(r)}});
 /* rulo: tamamı görünen yuvarlak sarım, her biri ayrı renkte */
 const rg=el("g",{"pointer-events":"none"});sv.insertBefore(rg,figA);
-const rollY=s=>s=="s"?72:YB+40;
+function rollY(s){return s=="s"?112:YB+95}
 /* her kat ayrı görünen sarmal; ipin dış ucu rulodan çıktığı noktaya bağlıdır */
 const rolls={s:[],m:[]};
 KEYS.forEach(s=>{for(let p=0;p<=MAXN;p++){const g=el("g",{transform:`translate(${X0+p*U},${rollY(s)})`},rg),c=hue(s,p);
@@ -412,7 +421,7 @@ function slice(A,B){anchors.forEach(a=>{const o=sims.get(a);if(!o||sl.done.has(a
   if(a.cut==null){const P=(o.pts||[]).map(p=>({x:p[0],y:p[1]}));const h=hitAt(A,B,P);if(!h)return;
    sl.done.add(a);const len=lenOf(o.pts),u=cl01((o.pts[h-1][2]+o.pts[h][2])/2,.06,.94);split(a,{a:len*u,b:len*(1-u)},o.ku);o.w.on=null;o.w.x=o.w.y=o.w.vx=o.w.vy=0;done("İp kesildi");return}
   const st=o.stub;[0,1].forEach(i=>{const n=st.N[i];if(sl.done.has(a)||st.frz&&st.frz[i]||n.length<3)return;let k=hitAt(A,B,n);if(!k)return;
-   sl.done.add(a);k=Math.max(1,Math.min(k,n.length-2));drop(n.slice(k).map(v=>({...v})),st.col);n.length=k+1;st.c[i?"b":"a"]=k*st.S[i];const key=i?"kb":"ka";st.c[key]=(st.c[key]||[]).filter(d=>d<k*st.S[i]-10);done("Parça kesilip atıldı")})})}
+   sl.done.add(a);k=Math.max(1,Math.min(k,n.length-2));drop(n.slice(k).map(v=>({...v})),st.col,(st.c[i?"kb":"ka"]||[]).filter(d=>d>=k*st.S[i]-10).map(d=>d/st.S[i]-k));n.length=k+1;st.c[i?"b":"a"]=k*st.S[i];const key=i?"kb":"ka";st.c[key]=(st.c[key]||[]).filter(d=>d<k*st.S[i]-10);done("Parça kesilip atıldı")})})}
 sv.addEventListener("pointerdown",e=>{if(e.target.closest("[data-hot],.fig,.tk"))return;const q=pt(e);if(q.y<YT+12||q.y>YB-12)return;
  sl={id:e.pointerId,p:q,done:new Set()};busy=true;e.preventDefault()});
 window.addEventListener("pointermove",e=>{if(!sl||e.pointerId!=sl.id)return;const q=pt(e);slice(sl.p,q);const t=performance.now();trail.push({x:sl.p.x,y:sl.p.y,t},{x:q.x,y:q.y,t});sl.p=q});
@@ -428,13 +437,15 @@ function frame(){
  let moving=false;
  const pulled=[...sims.values()].some(o=>o.w.on);
  /* arabaya bağlı kopuk parça elden tutulmuş mu */
- elGuc=null;let cek=null;sims.forEach((o,a)=>{const t=o.stub,h=a.cut!=null&&(t.pull&&t.pull.i==1?{q:t.pull.q,k:t.N[1].length-1}:t.grab&&t.grab.i==1?t.grab:null);if(h&&t.B)cek={h,boy:h.k*t.S[1],p:a.p}});
+ elGuc=null;let cek=null;sims.forEach((o,a)=>{const t=o.stub,h=a.cut!=null&&(t.pull&&t.pull.i==1?{q:t.pull.q,k:t.N[1].length-1}:t.grab&&t.grab.i==1?t.grab:null);if(h&&t.B)cek={h,boy:h.k*t.S[1],a}});
+ cekA=cek?cek.a:null;
+ if(cek){const[dx,dy]=[cek.h.q.x-arzuX(),cek.h.q.y-ay];if(Math.hypot(dx,dy)>30)hedef=Math.atan2(dy,dx)}
  if(figA.dragging||pulled){vel=0;vy=0}else if(cek){
   /* ip gerilince araba elin peşinden gelir (bağlı ipler engel olmaz) */
   vel=vy=0;const q=cek.h.q,r=wrap.getBoundingClientRect(),sag=Math.min(r.right,document.documentElement.clientWidth),Z=Math.min(120,r.width/4),
    v=elX>sag-Z?Math.min(1,(elX-sag+Z)/Z):elX<r.left+Z?-Math.min(1,(r.left+Z-elX)/Z):0;
   if(v){const eski=wrap.scrollLeft;wrap.scrollLeft=eski+v*16;q.x+=(wrap.scrollLeft-eski)/K}
-  const[cx,cy]=chest(cek.p),dx=q.x-cx,dy=q.y-cy,L=Math.hypot(dx,dy)||1,ext=L-cek.boy-SLACK;
+  const[cx,cy]=chest(cek.a),dx=q.x-cx,dy=q.y-cy,L=Math.hypot(dx,dy)||1,ext=L-cek.boy-SLACK;
   if(ext>0){elGuc=[dx,dy];const adim=Math.min(VMAX,ext*.3),[lo,hi]=range();if(lo<=hi)az=cl01(az+adim*dx/L/U,lo,hi);ay=cl01(ay+adim*dy/L,UP,DN);moving=true}
  }else{
   /* adamın dinamikası: kuvvet -> hız -> konum (kütle = 1) */
@@ -453,7 +464,7 @@ function frame(){
  strands.forEach(r=>{const tied=anchors.some(a=>a.p==r.p&&a.s==r.s);const yok=tied||r.p>N;r.g.style.display=yok?"none":"";if(yok)r.still=false;else rubber(r)});
  sims.forEach((o,a)=>{if(!anchors.includes(a)){o.g.remove();o.stub.g.remove();sims.delete(a)}});
  anchors.forEach(a=>{let o=sims.get(a);if(!o){o=build(a);sims.set(a,o)}
-  const[x1,y1]=end(a),[x2,y2]=chest(a.p),d0=Math.hypot(x2-x1,y2-y1),sag=240*(1-cl01((d0-110)/290,0,1))**2*Math.abs(x2-x1)/(d0||1),q=Math.min(1,Math.max(0,Math.abs(az-a.p)-SL)/MAXD);
+  const[x1,y1]=end(a),[x2,y2]=chest(a),d0=Math.hypot(x2-x1,y2-y1),sag=240*(1-cl01((d0-110)/290,0,1))**2*Math.abs(x2-x1)/(d0||1),q=Math.min(1,Math.max(0,Math.abs(az-a.p)-SL)/MAXD);
   const cut=a.cut!=null,w=o.w,base=u=>[x1+(x2-x1)*u,y1+(y2-y1)*u+2*u*(1-u)*sag];
   if(w.on){const p=base(w.t);w.x=w.on.x-p[0];w.y=w.on.y-p[1];w.vx=w.vy=0}
   else{w.vx=(w.vx-w.x*.2)*.82;w.vy=(w.vy-w.y*.2)*.82;w.x+=w.vx;w.y+=w.vy}
@@ -470,7 +481,7 @@ function frame(){
   const c0=cut&&o.stub.N[0];spin(a.s,a.p,Math.max(0,cut?(c0?lenOf(c0.map(v=>[v.x,v.y]))-(c0.length-1)*o.stub.S[0]-12:0):(w.on?lenOf(o.pts):Math.hypot(x2-x1,y2-y1))-60));
   o.v.setAttribute("stroke",col);o.v.setAttribute("stroke-width",wd)});
  if(trail.length){const now=performance.now();while(trail.length&&now-trail[0].t>140)trail.shift();blade.setAttribute("d",trail.length>1?"M"+trail.map(p=>p.x+" "+p.y).join("L"):"")}
- for(let i=falling.length-1;i>=0;i--){const f=falling[i];f.t++;f.n.forEach(v=>step(v,.98));f.p.setAttribute("d",path(f.n));f.p.setAttribute("opacity",1-f.t/(f.life||45));if(f.t>(f.life||45)){f.p.remove();falling.splice(i,1)}}
+ for(let i=falling.length-1;i>=0;i--){const f=falling[i];f.t++;f.n.forEach(v=>step(v,.98));ciz_(f);f.g.setAttribute("opacity",Math.min(1,2*(1-f.t/f.life)));if(f.t>f.life){f.g.remove();falling.splice(i,1)}}
  requestAnimationFrame(frame)}
 requestAnimationFrame(frame);
 setNames(savedNm);
