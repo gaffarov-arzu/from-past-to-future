@@ -40,9 +40,9 @@ textarea{min-height:64px}
 #cl{min-width:44px;min-height:44px}
 }
 </style></head><body>
-<div id="bar"><div id="nav"><button class="tb" id="sola" aria-label="Sola kaydır">‹</button><button class="tb" id="arzuya">Arabaya git</button><button class="tb" id="saga" aria-label="Sağa kaydır">›</button></div><button class="tb" id="sur"></button><span id="sacA"></span><span id="st"></span></div>
+<div id="bar"><div id="nav"><button class="tb" id="sola" aria-label="Sola kaydır">‹</button><button class="tb" id="saga" aria-label="Sağa kaydır">›</button></div><input id="benAd" maxlength="30" placeholder="İsim yaz" aria-label="İsim"><input id="yukAdi" maxlength="30" placeholder="My Mission" aria-label="Yükün adı"><span id="st"></span></div>
 <div id="wrap"><div id="inner"><svg id="sv"></svg>
-<div id="pop" hidden><button id="cl">×</button><b id="edh"></b><input id="ad" maxlength="12" placeholder="İsim" style="width:100%"><button class="ab" id="ck">Kadın</button><button class="ab" id="ce">Erkek</button><div id="sacP"></div><input type="date" id="dt"><textarea id="nt" placeholder="Bu noktaya not yaz..."></textarea>
+<div id="pop" hidden><button id="cl">×</button><b id="edh"></b><input id="ad" maxlength="12" placeholder="İsim" style="width:100%"><input type="date" id="dt"><textarea id="nt" placeholder="Bu noktaya not yaz..."></textarea>
 <button class="ab" id="tieb"></button><button class="ab" id="ekle">+ Sağına kişi ekle</button><button class="ab" id="sil">Bu kişiyi sil</button><button class="ab" id="tx" hidden>İpi at</button><span id="msg"></span></div></div></div>
 <script>
 const NS="http://www.w3.org/2000/svg",sv=document.getElementById("sv");
@@ -58,7 +58,7 @@ const fit=()=>cl01((document.documentElement.clientHeight-wrap.getBoundingClient
 function size(){K=fit();sv.setAttribute("width",W*K);sv.setAttribute("height",H*K);inner.style.width=(W*K)+"px"}
 sv.setAttribute("viewBox",`0 0 ${W} ${H}`);size();
 const KEYS=["s","m"],pp={s:1,m:1},ROW={s:RS,m:RM},COL={s:"var(--sp)",m:"var(--mt)"},
-NM={s:"",m:"",w:"İsim yaz"};
+NM={s:"",m:"",w:"İsim yaz",y:"My Mission"};
 let az=1,data={s:{},m:{}},selI=1,selR="s",anchors=[],open=false;
 const okT=v=>typeof v=="number"&&v>0&&v<1?v:null,okK=a=>(Array.isArray(a)?a:[]).filter(okT).slice(-40);
 const okD=a=>(Array.isArray(a)?a:[]).filter(d=>typeof d=="number"&&d>0&&d<2400).slice(-40);
@@ -112,18 +112,13 @@ function yuru(x,y){if(sonX==null){sonX=x;sonY=y;return}const dx=x-sonX,dy=y-sonY
  iz.setAttribute("opacity",.8);clearTimeout(izT);izT=setTimeout(()=>iz.setAttribute("opacity",0),140)}
 let elGuc=null,cekA=null;
 const SR=["#222222","#7a421c","#c8702a","#e8c24a","#c0392b","#9a9a9a","#e8408f"],MODEL=["Kısa","Uzun","Topuz","Kabarık"],su={sr:SR[1],sm:null,gz:null},GZ=["#4a2a12","#111111","#1f6fd1","#2e8b45","#7b8794","#b07d1a"];
-function sacUI(box,sr=SR[0],sm,set,gz=GZ[0]){box.textContent="";const b=(t,css,f)=>{const e=document.createElement("button");e.className="ab";e.textContent=t;e.style.cssText=css;e.onclick=f;box.appendChild(e);return e};
- SR.forEach((h,i)=>b("",`background:${h};width:30px;min-width:30px;height:30px;min-height:30px;padding:0;border-radius:50%;margin-right:4px;border:${h==sr?"3px solid var(--sel)":"1px solid var(--mut)"}`,()=>set({sr:h})).setAttribute("aria-label","Saç rengi "+(i+1)));
- b("Saç: "+MODEL[sm],"",()=>set({sm:(sm+1)%4}));
- const y=document.createElement("span");y.textContent=" Göz: ";box.appendChild(y);
- GZ.forEach((h,i)=>b("",`background:${h};width:26px;min-width:26px;height:26px;min-height:26px;padding:0;border-radius:50%;margin-right:4px;border:${h==gz?"3px solid var(--sel)":"1px solid var(--mut)"}`,()=>set({gz:h})).setAttribute("aria-label","Göz rengi "+(i+1)))}
 let donus=0,lx=null,ly=0;const koltuk=new Map();
 function cevir(){const x=arzuX();if(lx!=null){const dx=x-lx,dy=ay-ly,m=Math.hypot(dx,dy);if(m>.05)donus+=(dx*Math.cos(aci)+dy*Math.sin(aci)<-.2*m?-m:m)/16}lx=x;ly=ay;
  aci+=Math.atan2(Math.sin(hedef-aci),Math.cos(hedef-aci))*.25;
  /* S: büyütme. Her bağlı ipin sahibi bir koltuğa oturur, araba o kadar uzar */
- const S=1.15,yolcu=anchors.filter(a=>a.cut==null).map(a=>({...(data[a.s]||{})[a.p],renk:hue(a.s,a.p),id:a.s+a.p,k:Math.round(a.k??-52)}));
+ const S=1.15,yolcu=anchors.filter(a=>a.cut==null).map(a=>({sm:0,renk:hue(a.s,a.p),id:a.s+a.p,k:Math.round(a.k??-52)}));
  const anahtar=aci.toFixed(2)+" "+donus.toFixed(2)+JSON.stringify([yolcu,surucu,su]);if(anahtar==ciz)return;ciz=anahtar;
- const c=Math.cos(aci),s=Math.sin(aci),parca=[],F=62,sira=Math.ceil(yolcu.length/3),Rr=-88-46*Math.max(0,sira-1),B=24,ust=14;
+ const c=Math.cos(aci),s=Math.sin(aci),parca=[],F=62,sira=Math.ceil(yolcu.length/3),pasSon=-88-46*Math.max(0,sira-1),Rr=pasSon-62,B=24,ust=14;
  UF=F*S;UR=-Rr*S;
  /* model: u ileri, v yana, z yukarı */
  const nk=([u,v,z])=>{const X=(u*c-v*s)*S,D=(u*s+v*c)*S;return[X,D*.36-z*S*.93,D*.93+z*S*.36]};
@@ -167,12 +162,24 @@ function cevir(){const x=arzuX();if(lx!=null){const dx=x-lx,dy=ay-ly,m=Math.hypo
   if(s>=-.5){[-.45,.45].forEach(a=>{if(Math.sin(aci+a)>.15)h+=`<circle cx="${(hx+7*Math.cos(aci+a)).toFixed(1)}" cy="${hy}" r="1.9" fill="${gz}" stroke="none"/>`});
    h+=`<path d="M${hx+c*5-2.5} ${hy+5}q2.5 2 5 0" fill="none" stroke-width="1" opacity=".6"/>`}
   parca.push([600+G[2],`<g transform="translate(${gx} ${gy}) scale(.76) translate(${-gx} ${-gy})">${h}</g>`])};
- insan(14,0,{c:surucu,sr:su.sr,sm:su.sm,gz:su.gz},surucu=="k"?"#e8408f":"#2775d1");
+ insan(14,0,{sm:0},"#2775d1");
  /* arkada üçerli sıralar; yandan üçü de görünsün diye hafif kademeli */
  yolcu.forEach((p,i)=>{const u=-46-46*Math.floor(i/3)-13*(i%3),v=(i%3-1)*15,on=p.k>0?1:-1;
   insan(u,v,p,p.renk);
   /* ip doğrudan sahibine gider: önden geliyorsa göğsüne, arkadan geliyorsa sırtına */
   const T=nk([u+on*7,v,ust+8]);koltuk.set(p.id,[T[0],T[1]])});
+ /* yük: yolcuların arkasında, bölmeyle ayrılmış kendi yerinde bağlı sandık */
+ {ekle([[pasSon-6,-B,ust],[pasSon-6,B,ust],[pasSon-6,B,ust+14],[pasSon-6,-B,ust+14]],"#2a639f",600);
+  const a=pasSon-56,b=pasSon-16,w=17,z=ust+24,yuz=[
+   [[a,-w,z],[b,-w,z],[b,w,z],[a,w,z]],
+   ...[-w,w].map(v=>[[a,v,ust],[b,v,ust],[b,v,z],[a,v,z]]),
+   ...[a,b].map(u=>[[u,-w,ust],[u,w,ust],[u,w,z],[u,-w,z]])];
+  const h=yuz.map((n,i)=>{const P=n.map(nk),m=(j,k,t)=>[0,1].map(d=>P[j][d]+(P[k][d]-P[j][d])*t).join(" ");
+   const d=(j,k,L)=>[(P[j][0]-P[k][0])/L,(P[j][1]-P[k][1])/L],boy=i>2?34:40,en=i?24:34;
+   let e=d(1,0,boy);const f=i?d(0,3,en):d(3,0,en);if(e[0]*f[1]-e[1]*f[0]<0)e=[-e[0],-e[1]];
+   const o=[0,1].map(k=>(P[0][k]+P[2][k])/2),yazi=`<text transform="matrix(${[...e,...f,...o].map(x=>x.toFixed(3)).join(" ")})" y="7" text-anchor="middle" font-size="21" font-weight="900" fill="#ffd83b" stroke="#111" stroke-width="3" paint-order="stroke">?</text>`;
+   return[P.reduce((t,q)=>t+q[2],0)/4,`<path d="${yaz(P)}Z" fill="${i?i<3?"#b98148":"#a06c3a":"#d29a5c"}"/><path d="M${m(0,1,.14)}L${m(3,2,.14)}M${m(0,1,.86)}L${m(3,2,.86)}" fill="none" stroke="#5a3a1c" stroke-width="3"/>${yazi}`]}).sort((x,y)=>x[0]-y[0]).map(x=>x[1]).join("");
+  parca.push([600+nk([(a+b)/2,0,ust])[2],h]);}
  /* direksiyon ve ön cam */
  {const P=Array.from({length:16},(_,i)=>{const a=i*Math.PI/8;return[25,7*Math.cos(a),ust+9+7*Math.sin(a)]});ekle(P,"none",s<0?150:640,'stroke="#111" stroke-width="3"')}
  ekle([[F-24,-B+2,ust],[F-32,-B+4,ust+22],[F-32,B-4,ust+22],[F-24,B-2,ust]],"#9fd4ff40",s>0?1050:130,'stroke="#c9ced4" stroke-width="3"');
@@ -191,18 +198,9 @@ function cevir(){const x=arzuX();if(lx!=null){const dx=x-lx,dy=ay-ly,m=Math.hypo
 const figA=mk();
 const UP=360,DN=760;let ay=RA;
 const DEF={...NM};
-function setNames(n){["s","m","w"].forEach(k=>{const v=String((n&&n[k])||"").slice(0,30).trim();NM[k]=v&&v!="Wise mind"?v:DEF[k];
+function setNames(n){["s","m","w","y"].forEach(k=>{const v=String((n&&n[k])||"").slice(0,30).trim();NM[k]=v&&v!="Wise mind"?v:DEF[k];
  sv.querySelectorAll('[data-yol="'+k+'"]').forEach(e=>e.textContent=NM[k])})}
-/* ada dokununca yerinde değiştirilir */
-function editName(e,k){e.stopPropagation();const r=e.target.getBoundingClientRect(),b=inner.getBoundingClientRect(),i=document.createElement("input");
- i.value=NM[k];i.maxLength=30;i.style.cssText=`position:absolute;z-index:6;width:170px;background:var(--card);text-align:center;left:${Math.max(0,r.left-b.left+r.width/2-85)}px;top:${r.top-b.top-10}px`;
- let off=false;const done=ok=>{if(off)return;off=true;if(ok){setNames({...NM,[k]:i.value});save();}i.remove()};
- i.addEventListener("keydown",v=>{if(v.key=="Enter")done(true);if(v.key=="Escape")done(false)});i.addEventListener("blur",()=>done(true));
- inner.appendChild(i);i.focus();i.select()}
-function label(k,x,y,fill,p){const t=el("text",{x,y,"text-anchor":"middle","font-size":18,"font-weight":700,fill,"data-yol":k,"data-hot":1,style:"cursor:text"},p);t.textContent=NM[k];
- t.addEventListener("pointerdown",e=>e.stopPropagation());t.addEventListener("click",e=>editName(e,k));return t}
 for(let x=X0+U/2;x<X0+MAXN*U;x+=U*6)adlar.length=0;
-label("w",0,-86,"var(--fg)",figA);
 const hg=el("g",{}),ag=el("g",{});sv.insertBefore(hg,figA);sv.insertBefore(ag,figA.nextSibling);
 /* fazla sütunları gizler, çizimi N rakama göre genişletir */
 function sutunlar(){W=X0*2+N*U+60;yatay.forEach(l=>l.setAttribute("x2",W-20));
@@ -240,10 +238,10 @@ const fmt=s=>{if(!s)return"";const[y,m,d]=s.split("-");return`${d}.${m}.${y.slic
 const arzuX=()=>X0+az*U;
 function draw(){
  figA.setAttribute("transform",`translate(${arzuX()},${ay})`);yuru(arzuX(),ay);
- KEYS.forEach(r=>tk[r].forEach((t,i)=>{const v=(data[r]||{})[i]||{},on=open&&r==selR&&i==selI;t.b.textContent=fmt(v.d);t.d.setAttribute("display",v.n?"":"none");t.ad.textContent=v.ad||"İsim yaz";t.ad.setAttribute("opacity",v.ad?1:.4);t.ciz(v.c,v.sm,v.sr,v.gz);
+ KEYS.forEach(r=>tk[r].forEach((t,i)=>{const v=(data[r]||{})[i]||{},on=open&&r==selR&&i==selI;t.b.textContent=fmt(v.d);t.d.setAttribute("display",v.n?"":"none");t.ad.textContent=v.ad||"İsim yaz";t.ad.setAttribute("opacity",v.ad?1:.4);t.ciz("e",0);
   t.l.setAttribute("stroke",on?"#e8b400":"currentColor");t.l.setAttribute("stroke-width",on?4:1);
   t.rc.style.color=on?"#e8b400":"var(--mut)";t.rc.setAttribute("stroke-width",on?3:1.5)}))}
-function fill(){const v=data[selR][selI]||{};edh.textContent=v.ad||"İsimsiz";ad.value=v.ad||"";cinsUI(v.c);dt.value=v.d||"";nt.value=v.n||"";msg.textContent="";refreshAb()}
+function fill(){const v=data[selR][selI]||{};edh.textContent=v.ad||"İsimsiz";ad.value=v.ad||"";dt.value=v.d||"";nt.value=v.n||"";msg.textContent="";refreshAb()}
 function refreshAb(){silSor=false;sil.textContent="Bu kişiyi sil";const on=anchors.some(x=>x.p==selI&&x.s==selR);const a=anchors.find(x=>x.p==selI&&x.s==selR),c=a&&a.cut!=null;tieb.classList.toggle("on",on&&!c);tieb.textContent=c?"Yeniden bağla":on?"İpi çöz":"İp bağla";tx.hidden=!c}
 function place(){pop.hidden=!open;inner.style.paddingBottom=open&&selR=="m"?"500px":"0";if(open){pop.style.left=Math.max(4,Math.min(W*K-254,(X0+selI*U)*K-125))+"px";pop.style.top=((selR=="s"?YT+20:YB+120)*K)+"px"}}
 function select(r,i){if(open&&selR==r&&selI==i)open=false;else{selR=r;selI=i;open=true;fill()}place();draw();save()}
@@ -270,15 +268,8 @@ sil.onclick=()=>{const k=selI;if(N<=1){msg.textContent="Son kişi silinemez.";re
  for(let i=anchors.length-1;i>=0;i--){if(anchors[i].p==k)anchors.splice(i,1);else if(anchors[i].p>k)anchors[i].p--}
  if(az>k)az--;N--;az=cl01(az,1,N);selI=Math.min(k,N);yenile()};
 function upd(){data[selR][selI]={...data[selR][selI],d:dt.value,n:nt.value,ad:ad.value.trim()};edh.textContent=ad.value.trim()||"İsimsiz";draw();save()}
-const cinsUI=c=>{ck.classList.toggle("on",c=="k");ce.classList.toggle("on",c!="k");
- const v=data[selR][selI]||{};sacUI(sacP,v.sr,v.sm??(c=="k"?1:0),o=>{data[selR][selI]={...data[selR][selI],...o};cinsUI(c);draw();save()},v.gz)};
-const cinsSec=c=>{data[selR][selI]={...data[selR][selI],c};cinsUI(c);draw();save()};
-ck.onclick=()=>cinsSec("k");ce.onclick=()=>cinsSec("e");ad.addEventListener("input",upd);
-let surucu="e";try{surucu=JSON.parse(localStorage.getItem("selves3")).surucu=="k"?"k":"e"}catch(e){}
+const surucu="e";
 try{const o=JSON.parse(localStorage.getItem("selves3")).su;if(o){if(SR.includes(o.sr))su.sr=o.sr;if(o.sm>=0&&o.sm<4)su.sm=o.sm;if(GZ.includes(o.gz))su.gz=o.gz}}catch(e){}
-const surucuYaz=()=>{sur.textContent="Arabadaki: "+(surucu=="k"?"Kadın":"Erkek");
- sacUI(sacA,su.sr,su.sm??(surucu=="k"?1:0),o=>{Object.assign(su,o);ciz="";surucuYaz();save()},su.gz??GZ[0])};
-sur.onclick=()=>{surucu=surucu=="k"?"e":"k";ciz="";surucuYaz();save()};surucuYaz();
 dt.addEventListener("input",upd);nt.addEventListener("input",upd);
 const state=()=>({n:N,az,ay,surucu,su,nm2:{...NM},data,sel:selI,selr:selR,anchors});
 function save(){try{localStorage.setItem("selves3",JSON.stringify(state()))}catch(e){}}
@@ -579,11 +570,12 @@ function frame(){
  requestAnimationFrame(frame)}
 requestAnimationFrame(frame);
 setNames(savedNm);
+benAd.value=NM.w==DEF.w?"":NM.w;yukAdi.value=NM.y==DEF.y?"":NM.y;
+benAd.oninput=yukAdi.oninput=()=>{setNames({...NM,w:benAd.value,y:yukAdi.value});save()};
 try{ay=cl01(+JSON.parse(localStorage.getItem("selves3")).ay||RA,UP,DN)}catch(e){}
 sutunlar();fill();place();draw();toArzu();
 const kay=d=>wrap.scrollBy({left:d*wrap.clientWidth*.7,behavior:"smooth"});
 sola.onclick=()=>kay(-1);saga.onclick=()=>kay(1);
-arzuya.onclick=()=>wrap.scrollTo({left:arzuX()*K-wrap.clientWidth/2,behavior:"smooth"});
 /* yalnız genişlik değişince (telefonu çevirince) yeniden ölçekle; klavye açılınca değil */
 let eni=innerWidth;
 addEventListener("resize",()=>{if(innerWidth==eni)return;eni=innerWidth;const orta=(wrap.scrollLeft+wrap.clientWidth/2)/K;size();place();wrap.scrollLeft=orta*K-wrap.clientWidth/2});
