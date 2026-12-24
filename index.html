@@ -501,6 +501,8 @@ function izle(){const px=arzuX()*K,sl=wrap.scrollLeft,cw=wrap.clientWidth,m=Math
  wrap.scrollLeft=sl+fark*.3;return true}
 /* araba oynadıysa, el bırakıldıktan sonra bile ekran ona yetişir */
 let takip=false;
+/* ruhun ipi: gemide kutu yokken güçsüz, kutu gemideyken diğerleriyle aynı güçte */
+const ruhGuc=()=>yer=="arabada"?1:0;
 let elX=0;addEventListener("pointermove",e=>elX=e.clientX,true);addEventListener("pointerdown",e=>elX=e.clientX,true);
 /* orta alandaki deniz: su, ışık huzmeleri, dalgalar, kum, yosun, mercan, balık, kabarcık; ışık tutunca iyice görünür */
 {const deniz=el("g",{"pointer-events":"none","aria-hidden":"true"});sv.insertBefore(deniz,sv.firstChild);
@@ -754,7 +756,9 @@ function frame(){
   let fx=0,fy=0;const x=arzuX();
   /* bağlı ipler: yatayda serbest boyu aşan gerilme, dikeyde denge yüksekliğine yay kuvveti */
   anchors.forEach(a=>{if(a.cut!=null)return;const dx=X0+a.p*U-x;fx+=Math.sign(dx)*Math.max(0,Math.abs(dx)-SL*U)*HOOK_TIED});
-  const n=k=>anchors.filter(a=>a.s==k&&a.cut==null).length,u=n("s"),d=n("m");
+  /* ruhun ipi de diğerleriyle aynı güçte çeker */
+  if(evre=="canli"&&ruhX){const dx=ruhEv()-x;fx+=Math.sign(dx)*Math.max(0,Math.abs(dx)-SL*U)*HOOK_TIED*ruhGuc()}
+  const n=k=>anchors.filter(a=>a.s==k&&a.cut==null).length,u=n("s"),d=n("m")+(evre=="canli"&&ruhX?ruhGuc():0); /* ruhun ipi aşağı da çeker */
   if(u+d)fy+=((UP*u+DN*d)/(u+d)-ay)*.03;
   vel=cl01((vel+fx)*DAMP,-VMAX,VMAX);vy=cl01((vy+fy)*DAMP,-VMAX,VMAX);
   if(Math.abs(fx)<.02&&Math.abs(vel)<.1)vel=0;
@@ -763,7 +767,8 @@ function frame(){
   if(vy){const next=ay+vy;ay=cl01(next,UP,DN);if(ay!==next)vy=0;moving=true}
  }
  if(moving){draw();dirty=true;takip=true}else if(dirty){dirty=false;save()}
- if(takip&&!busy&&!olum)takip=izle();
+ {const px=arzuX(),hareket=Math.abs(px-(izle.son??px))>.5;izle.son=px; /* ekran yalnız gemi gerçekten yürürken geri kayar */
+  if(hareket&&!busy&&!olum)izle()}
  strands.forEach(r=>{const tied=anchors.some(a=>a.p==r.p&&a.s==r.s);const yok=tied||r.p>N;r.g.style.display=yok?"none":"";if(yok)r.still=false;else rubber(r);
   if(r.q&&!yok){const b=wrap.getBoundingClientRect(),v=kenar(b);if(v){const e=wrap.scrollLeft;wrap.scrollLeft=e+v;r.q.x+=(wrap.scrollLeft-e)/K}}});
  sims.forEach((o,a)=>{if(!anchors.includes(a)){o.g.remove();o.stub.g.remove();sims.delete(a)}});
