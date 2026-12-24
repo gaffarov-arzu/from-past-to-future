@@ -104,7 +104,7 @@ for(let i=0;i<=MAXN;i++){const x=X0+i*U;
   kep.setAttribute("display","none");sac.setAttribute("display","none");
   g.addEventListener("click",()=>select(r,i));tk[r].push({g,l,rc,b,d,ad,ciz})})}
 /* denizaltı: 3 boyutlu model, gidilen açıya göre 360° döner */
-let yer="bas",yukYer=[-143,-30];try{if(JSON.parse(localStorage.getItem("selves3")).yer=="arabada")yer="arabada"}catch(e){}
+var kirikCam=false,camT=0,oturan=null;let yer="bas",yukYer=[-143,-30];try{if(JSON.parse(localStorage.getItem("selves3")).yer=="arabada")yer="arabada"}catch(e){}
 let iz,govde,sonX=null,sonY=0,izT=0,aci=0,hedef=0,yol=0,ciz="",ucX=52;
 function mk(){const g=el("g",{class:"fig"});
  el("rect",{x:-80,y:-95,width:160,height:135,fill:"transparent"},g);
@@ -123,7 +123,7 @@ function cevir(){const x=arzuX();if(lx!=null){const dx=x-lx,dy=ay-ly,m=Math.hypo
  aci+=Math.atan2(Math.sin(hedef-aci),Math.cos(hedef-aci))*.25;
  /* S: büyütme. Her bağlı ipin sahibi bir koltuğa oturur, araba o kadar uzar */
  const S=1.15,yolcu=anchors.filter(a=>a.cut==null).map(a=>({sm:0,renk:hue(a.s,a.p),id:a.s+a.p,k:Math.round(a.k??-52)}));
- const anahtar=aci.toFixed(2)+" "+donus.toFixed(2)+JSON.stringify([yolcu,surucu,su,yer,!!olum,olumNo,[...biniyor]]);if(anahtar==ciz)return;ciz=anahtar;
+ const anahtar=aci.toFixed(2)+" "+donus.toFixed(2)+JSON.stringify([yolcu,surucu,su,yer,!!olum,kirikCam,camT.toFixed(2),oturan,olumNo,[...biniyor]]);if(anahtar==ciz)return;ciz=anahtar;
  const c=Math.cos(aci),s=Math.sin(aci),parca=[],F=62,sira=Math.ceil(yolcu.length/3),pasSon=-88-46*Math.max(0,sira-1),Rr=pasSon-62,B=24,ust=14;
  UF=F*S;UR=-Rr*S;
  /* model: u ileri, v yana, z yukarı */
@@ -166,7 +166,7 @@ function cevir(){const x=arzuX();if(lx!=null){const dx=x-lx,dy=ay-ly,m=Math.hypo
   else if(s>=-.5){[-.45,.45].forEach(a=>{if(Math.sin(aci+a)>.15)h+=`<circle cx="${(hx+7*Math.cos(aci+a)).toFixed(1)}" cy="${hy}" r="1.9" fill="${gz}" stroke="none"/>`});
    h+=`<path d="M${hx+c*5-2.5} ${hy+5}q2.5 2 5 0" fill="none" stroke-width="1" opacity=".6"/>`}
   parca.push([600+G[2],`<g transform="translate(${gx} ${gy}) scale(.76) ${p.olu?"rotate(28)":""} translate(${-gx} ${-gy})">${h}</g>`])};
- if(!olum)insan(14,0,{sm:0},surRenk()); /* ölünce beden gemiden çıkar */
+ if(!olum||oturan)insan(14,0,{sm:0},oturan||surRenk()); /* ölünce beden gemiden çıkar */
  /* arkada üçerli sıralar; yandan üçü de görünsün diye hafif kademeli */
  yolcu.forEach((p,i)=>{const u=-46-46*Math.floor(i/3)-13*(i%3),v=(i%3-1)*15,on=p.k>0?1:-1;
   if(!biniyor.has(p.id))insan(u,v,p,p.renk);
@@ -194,9 +194,16 @@ function cevir(){const x=arzuX();if(lx!=null){const dx=x-lx,dy=ay-ly,m=Math.hypo
   for(let i=0;i<10;i++)ekle([a[i],b[i],b[i+1],a[i+1]],"#bfefff18",1150,'stroke="none"')}
  kub.forEach(k=>ekle(kemer(...k),"none",1151,cam,1));
  ekle(kub.map(([u,h])=>[u,0,ust+h]),"none",1152,cam,1);
+ /* kırık: camın yüzeyinde delik ve çatlaklar; tamirde küçülerek kapanır */
+ if(kirikCam&&camT<1){const r=1-camT,v=(c<0?-1:1)*B*.85,P=(a,m)=>[-24+Math.cos(a)*m*r*3.2,v,ust+Math.max(1,Math.min(46,23+Math.sin(a)*m*r*1.6))];
+  ekle(Array.from({length:14},(_,i)=>P(i*Math.PI/7,[17,11,15,10,16,11,17,11,16,10,15,11,17,10][i])),"#08243fee",500,'stroke="#fff" stroke-width="2.6" stroke-linejoin="miter"');
+  [.2,1.3,2.2,3.3,4.2,5.4].forEach((a,i)=>ekle([P(a,14),P(a+.2,17),P(a-.05,i%2?18:20)],"none",1156,'stroke="#fff" stroke-width="1"',1));
+ }
+  if(!kirikCam||camT>=1){
  /* periskop */
  ekle([[-24,0,ust+45],[-24,0,ust+66],[-10,0,ust+66]],"none",1160,'stroke="#8a9099" stroke-width="6"',1);
  daire(-9,0,ust+66,4,"#bfefff",1161);
+  }
  /* ip halkaları */
  [UF,-UR].forEach(k=>parca.push([1e3,`<circle cx="${c*k}" cy="${s*k*.36}" r="4" fill="var(--card)"/>`]));
  govde.innerHTML=parca.sort((a,b)=>a[0]-b[0]).map(p=>p[1]).join("")}
@@ -607,7 +614,7 @@ const ruhK=el("g",{},karanlik);
 const SURENK=["#2775d1","#d63b3b","#2ea35a","#9b4fd0","#e8791e","#e0479a","#12a5a5"];
 let olumNo=0;const surRenk=()=>SURENK[olumNo%SURENK.length];
 let ruhX=0,olum=null,evre="canli",t0=0,koru=performance.now()+8000,tut=null,son_=null;
-try{const k=JSON.parse(localStorage.getItem("ruh"));if(k){ruhX=k.x;olumNo=+k.no||0;if(k.olum){olum=k.olum;olum.az=cl01(+olum.az||1,1,N);az=olum.az;evre="ruh";anchors=[]}}}catch(e){}
+try{const k=JSON.parse(localStorage.getItem("ruh"));if(k){ruhX=k.x;olumNo=+k.no||0;if(k.olum){olum=k.olum;olum.az=cl01(+olum.az||1,1,N);az=olum.az;evre="ruh";anchors=[];kirikCam=true}}}catch(e){}
 const ruhKaydet=()=>{try{localStorage.setItem("ruh",JSON.stringify({x:ruhX,olum,no:olumNo}))}catch(e){}};
 const RY=YB+67,ruhEv=()=>yuvaX()+185,yuvasi=el("g",{},ruhK);
 yuvasi.innerHTML='<g fill="#f4fdff" stroke="#3aa9d8" stroke-width="2.5" stroke-linejoin="round"><path d="M-13 138v27M13 138v27" stroke-width="6" stroke-linecap="round"/><path d="M-38 140V72Q-38 54 -18 54H18Q38 54 38 72V140Z"/><circle cy="32" r="19"/></g><path d="M-7 33h.1M7 33h.1" stroke="#1d4f6e" stroke-width="6" stroke-linecap="round"/><text y="188" text-anchor="middle" font-size="17" font-weight="700" fill="currentColor">Ruh</text>';
@@ -641,25 +648,88 @@ function yolcuDus(){const t0=performance.now();
    if(u<6)requestAnimationFrame(adim);else b.remove()};adim()})}
 /* sürücünün bedeni: ölünce dibe batar, diriltirken ruhla birlikte taşınır */
 const cesed=el("g",{"pointer-events":"none"},ruhK);let dus=null;
-cesed.innerHTML=`<g transform="scale(.65)">${govdeSvg("#888",true)}</g>`;
-const cesedKoy=(x,y,don,op,renk=surRenk())=>{cesed.querySelector(".gv").setAttribute("fill",renk);cesed.querySelectorAll('path[stroke-width="7"]').forEach(p=>p.setAttribute("stroke",renk));cesed.style.display="";cesed.style.opacity=op;cesed.setAttribute("transform",`translate(${x} ${y}) rotate(${don})`)};
+/* beden 3 parça: bacaklar, gövde (kollarla), baş */
+{const h=govdeSvg("#888",true),i=h.indexOf('<path d="M-9 -14'),j=h.indexOf('<circle cy="-28"');
+ cesed.innerHTML=`<g transform="scale(.65)"><g class="pc">${h.slice(0,i)}</g><g class="pc">${h.slice(i,j)}</g><g class="pc">${h.slice(j)}</g></g>`}
+/* 0 = bütün, 1 = tamamen ayrılmış */
+function parcala(){const t=performance.now()-t0,k=evre=="av"?cl01((t-3300)/400,0,1):evre=="cikis"&&dus?1:0;
+ [[-14,30,-35],[20,0,28],[-6,-34,-50]].forEach(([x,y,d],i)=>cesed.querySelectorAll(".pc")[i].setAttribute("transform",`translate(${x*k} ${y*k}) rotate(${d*k} 0 ${[25,0,-28][i]})`))}
+const cesedKoy=(x,y,don,op,renk=surRenk())=>{cesed.querySelector(".gv").setAttribute("fill",renk);cesed.querySelectorAll('path[stroke-width="7"]').forEach(p=>p.setAttribute("stroke",renk));cesed.style.display="";cesed.style.opacity=op;parcala();cesed.setAttribute("transform",`translate(${x} ${y}) rotate(${don})`)};
 const ruhG=el("g",{"data-hot":1,"pointer-events":"all",style:"touch-action:none;cursor:grab"},ruhK);
 ruhG.innerHTML='<circle r="36" fill="#bfefff" opacity=".22"/><path d="M-17 22Q-20 -26 0 -26T17 22l-8 -7l-9 9l-9 -9Z" fill="#f4fdff" stroke="#7fd4f5" stroke-width="2"/><path d="M-6 -7v4M6 -7v4" stroke="#1d4f6e" stroke-width="3" stroke-linecap="round"/>';
 [ruhG,bagTut,yuvasi].forEach(h=>h.addEventListener("pointerdown",e=>{if(evre!="ruh")return;e.preventDefault();e.stopPropagation();tut={id:e.pointerId,q:pt(e)};busy=true}));
 addEventListener("pointermove",e=>{if(tut&&e.pointerId==tut.id)tut.q=pt(e)});
 const ruhBirak=e=>{if(!tut||e.pointerId!=tut.id)return;const q=tut.q;tut=null;busy=false;
- if(e.type=="pointerup"&&arabada(q)){evre="donus";t0=performance.now();son_=q}else stt("Ruhu denizaltının üzerine bırak")};
+ if(e.type=="pointerup"&&arabada(q)){evre="tamir";t0=performance.now();son_=q;camParca(true);vurusNo=-1;stt("Adam camı tamir ediyor…")}else stt("Ruhu denizaltının üzerine bırak")};
 addEventListener("pointerup",ruhBirak);addEventListener("pointercancel",ruhBirak);
 const ara=(a,b,k)=>({x:a.x+(b.x-a.x)*k,y:a.y+(b.y-a.y)*k});
 const egri=(a,b,s)=>`M${a.x} ${a.y}Q${(a.x+b.x)/2+s} ${(a.y+b.y)/2} ${b.x} ${b.y}`;
-function ol(simdi){yolcuDus();anchors=[];olum={az,ay};evre="cikis";t0=simdi;takip=false;dus={x:arzuX()+Math.cos(aci)*16,y:ay-30,t:simdi,renk:surRenk()};olumNo++;ruhKaydet();save();stt("Sürücü öldü: bedeni dibe batıyor");
-}
+function ol(simdi){olum={az,ay};evre="av";t0=simdi;takip=false;dus=null;
+ const x=arzuX()+Math.cos(aci)*16,y=ay-30,yon=kb.x<x?1:-1;
+ av={x,y,yon,bx:kb.x,by:kb.y,renk:surRenk(),isirdi:false};oturan=av.renk;kb.yon=yon;
+ /* çene ve dişler bedenin ÖNÜNDE çizilir, beden ağzın içinde görünür */
+ ruhK.appendChild(cesed);ruhK.appendChild(agiz);
+ ruhKaydet();save();stt("Köpek balığı saldırıyor!")}
+/* saldırı: hamle (0-1 sn), ısırıp sallama (1-3 sn), bırakma */
+let av=null;
+const agiz=el("g",{"pointer-events":"none",style:"display:none"},ruhK);
+agiz.innerHTML='<g><path d="M38 13Q62 34 90 17L84 16l-5 -8l-6 8l-6 -9l-6 9l-7 -8l-6 7Z" fill="#6f8496" stroke="#22303c" stroke-width="2.5" stroke-linejoin="round"/><path d="M84 16l-5 -8l-6 8l-6 -9l-6 9l-7 -8l-6 7Z" fill="#fff"/></g><path d="M40 10L92 4l-5 11l-6 -9l-6 11l-7 -10l-7 10l-6 -9l-6 8Z" fill="#fff" stroke="#22303c" stroke-width="1"/>';
+function kanBulutu(x,y){const c=el("circle",{cx:x,cy:y,r:4,fill:"#b3121f","pointer-events":"none"},ruhK),t=performance.now(),vx=Math.random()*60-30,vy=Math.random()*40-25,R=12+Math.random()*16;
+ const a=()=>{const u=(performance.now()-t)/1600;if(u>=1){c.remove();return}c.setAttribute("cx",x+vx*u);c.setAttribute("cy",y+vy*u);c.setAttribute("r",4+R*u);c.setAttribute("opacity",.55*(1-u));requestAnimationFrame(a)};a()}
+/* camdaki vuruş noktası */
+const vurus=()=>({x:arzuX()+Math.cos(aci)*-22*1.15,y:ay-32});
+/* küçük cam kırıntıları: kırılırken dökülür, tamirde (geri) yerine toplanır */
+function camParca(geri){for(let i=0;i<28;i++){const m=vurus(),k={x:m.x+Math.random()*90-45,y:m.y+Math.random()*40-20},dx=Math.random()*50-25,dy=geri?Math.random()*50-25:Math.random()*30+10,t=performance.now(),sure=geri?1300:1100,
+ p=el("path",{d:"M0 -4L3.5 2.5L-3 2Z",fill:"#e8f9ff",stroke:"#7fd4f5","stroke-width":.8,"pointer-events":"none"},ruhK);
+ const a=()=>{const u=Math.min(1,(performance.now()-t)/sure),e=geri?1-u*u*(3-2*u):1-(1-u)**2;
+  p.setAttribute("transform",`translate(${k.x+dx*e} ${k.y+dy*e}) rotate(${e*260})`);p.setAttribute("opacity",geri?Math.min(1,u*4):1-u*u);
+  if(u<1)requestAnimationFrame(a);else p.remove()};a()}}
+/* camdaki çatlaklar: her vuruşta büyür */
+const catlak=el("path",{fill:"none",stroke:"#fff","stroke-width":1.6,"stroke-linecap":"round","pointer-events":"none",style:"display:none"},ruhK);
+function catlakCiz(x,y,b){ruhK.appendChild(catlak);catlak.style.display="";
+ catlak.setAttribute("d",[0,.9,1.8,2.7,3.6,4.5,5.4].map((a,i)=>{const r=b*(i%2?14:24),c=Math.cos(a),n=Math.sin(a);return`M${x} ${y}L${x+c*r*.5-n*4*b} ${y+n*r*.5+c*4*b}L${x+c*r} ${y+n*r}`}).join(""))}
+/* saldırı: yaklaş (0-0.9 sn), cama iki kez vur (0.9-2.3), cam kırılır, içeri dalıp yakala (2.3-2.6), salla, bırak */
+/* camı çekiçle onaran adam */
+const usta=el("g",{"pointer-events":"none",style:"display:none"},ruhK);let vurusNo=-1;
+const ustaYeri=()=>({x:vurus().x+(Math.cos(aci)<0?-1:1)*56,y:ay-30});
+{const yol=(d,c,w)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`;
+ usta.innerHTML=yol("M-3 10L-7 27M4 10L8 27","#31465c",6)+'<path class="gv" d="M-8 11V-6Q-8 -11 -2 -11H3Q9 -11 9 -6V11Z" stroke="#fff" stroke-width="1"/><circle cy="-20" r="9" fill="#f2c9a0"/><path d="M-9 -21Q-10 -32 0 -31Q10 -32 9 -21Q0 -28 -9 -21Z" fill="#4a2a12"/><path d="M-4 -20h.1M2 -20h.1" stroke="#2a1a10" stroke-width="2.4" stroke-linecap="round"/>'
+  +'<g class="kol">'+yol("M-2 -6L-17 -3","#f2c9a0",5)+yol("M-17 -3L-22 -16","#8a5a2b",3.5)+'<rect x="-29" y="-21" width="14" height="8" rx="2" fill="#9aa3ad" stroke="#222"/></g>'}
+function ustaCalis(g){const h=ustaYeri(),yon=Math.cos(aci)<0?-1:1,faz=(g%450)/450,
+  don=faz<.7?40*(faz/.7):40-75*((faz-.7)/.3),no=Math.floor(g/450);
+ usta.style.display="";usta.querySelector(".gv").setAttribute("fill",surRenk());
+ usta.setAttribute("transform",`translate(${h.x} ${h.y+(faz>.9?1.5:0)}) scale(${yon} 1)`);
+ usta.querySelector(".kol").setAttribute("transform",`rotate(${don} -2 -6)`);
+ if(no!=vurusNo&&faz<.3){vurusNo=no;const v=vurus(),k=el("path",{d:"M-9 0H9M0 -9V9M-6 -6L6 6M6 -6L-6 6",stroke:"#ffe45c","stroke-width":2.5,"pointer-events":"none",transform:`translate(${v.x+yon*40*(1-camT)} ${v.y-4})`},ruhK);setTimeout(()=>k.remove(),160)}}
+function avla(simdi){const g=simdi-t0,y=av.yon;
+ const hx=av.x-y*75,hy=av.y-10, /* ağız sürücüye denk gelsin */
+  vx=vurus().x-y*97,vy_=vurus().y;     /* burun cama değsin */
+ let aci_=0,ac=0;
+ if(g<900){const k=g/900,e=k*k*(3-2*k);kb.x=av.bx+(vx-y*60-av.bx)*e;kb.y=av.by+(vy_-av.by)*e}
+ else if(g<2300){const k=(g-900)/700,v=k%1,ileri=Math.sin(v*Math.PI)**2; /* iki vuruş */
+  kb.x=vx-y*60*(1-ileri);kb.y=vy_;ac=.25;
+  const n=k>=1.5?2:k>=.5?1:0;if(n){catlakCiz(vurus().x,vurus().y,n==1?.7:1.2);stt("Cam çatlıyor!")}}
+ else if(g<2600){if(!kirikCam){kirikCam=true;catlak.style.display="none";draw();camParca(false);stt("Cam kırıldı!")}
+  const k=(g-2300)/300;kb.x=vx-y*60+(hx-vx+y*60)*k;kb.y=vy_+(hy-vy_)*k;ac=1}
+ else{if(!av.isirdi){av.isirdi=true;oturan=null;draw();for(let i=0;i<4;i++)kanBulutu(av.x,av.y);yolcuDus();anchors=[];stt("Köpek balığı sürücüyü yakaladı")}
+  const u=(g-2600)/2600,s=Math.sin(g/55)*(1-u*.7);
+  kb.x=hx+y*u*70+s*10;kb.y=hy+s*26+u*40;aci_=s*24;ac=Math.abs(Math.sin(g/120))*(1-u*.5);
+  if(Math.random()<.3)kanBulutu(kb.x+y*72,kb.y+10);
+  if(Math.random()<.35)drop_(kb.x+y*70,kb.y)}
+ const t=`translate(${kb.x} ${kb.y}) scale(${y} 1) rotate(${aci_})`;
+ kb.g.setAttribute("transform",t);agiz.setAttribute("transform",t);agiz.style.display="";
+ agiz.firstChild.setAttribute("transform",`rotate(${ac*28} 38 13)`);
+ const r=aci_*Math.PI/180,mx=kb.x+y*(70*Math.cos(r)-10*Math.sin(r)),my=kb.y+70*Math.sin(r)+10*Math.cos(r);
+ if(av.isirdi)cesedKoy(mx,my,y*(80+aci_*2),1,av.renk);else cesed.style.display="none";
+ wrap.scrollLeft=av.x*K-wrap.clientWidth/2;
+ if(g>=5200){evre="cikis";t0=simdi;dus={x:mx,y:my,t:simdi,renk:av.renk};agiz.style.display="none";
+  kb.hx=Math.max(X0,Math.min(W-300,av.x+y*800));kb.hy=360;kb.v=2.5;kb.son=simdi;av=null;stt("Sürücü öldü: bedeni dibe batıyor")}}
 const kenar=b=>{const sag=Math.min(b.right,document.documentElement.clientWidth),Z=Math.min(160,b.width/4);return elX>sag-Z?30*Math.min(1,(elX-sag+Z)/(Z*.6)):elX<b.left+Z?-30*Math.min(1,(b.left+Z-elX)/(Z*.6)):0};
 function yasa(){const simdi=performance.now(),t=simdi/1000;
  if(!ruhX){ruhX=Math.max(X0,arzuX()-170);ruhKaydet()}
  baliklar.forEach((f,i)=>{const u=t*f.w+i,y=f.y+14*Math.sin(u*3);f.g.setAttribute("transform",`translate(${f.x+f.a*Math.sin(u)} ${y}) scale(${Math.cos(u)<0?-.9:.9} .9)`);f.g.style.display=f.x<W-200?"":"none"});
  analar.forEach((m,i)=>{m.g.setAttribute("transform",`translate(${m.x} ${m.y+55*Math.sin(t*.5+i)}) scale(1 ${1+.1*Math.sin(t*3+i)})`);m.g.style.display=m.x<W-200?"":"none"});
- {const dt=Math.min(3,(simdi-(kb.son||simdi))/16.7);kb.son=simdi;
+ if(evre!="av"){const dt=Math.min(3,(simdi-(kb.son||simdi))/16.7);kb.son=simdi;
   let dx=kb.hx-kb.x,dy=kb.hy-kb.y,m=Math.hypot(dx,dy);
   if(m<40){kb.hx=Math.max(X0,Math.min(W-300,arzuX()+(Math.random()*2-1)*800));kb.hy=330+Math.random()*440;kb.v=1.2+Math.random()*2.2;dx=kb.hx-kb.x;dy=kb.hy-kb.y;m=Math.hypot(dx,dy)||1}
   kb.x+=dx/m*kb.v*dt;kb.y+=dy/m*kb.v*dt;if(Math.abs(dx)>30)kb.yon=dx<0?-1:1;
@@ -675,7 +745,7 @@ function yasa(){const simdi=performance.now(),t=simdi/1000;
  const k0={x:ev.x,y:RY+(5-CR)*.8},dur={x:ev.x+TL,y:YB-24},
   bos=u=>`M${k0.x} ${k0.y}Q${k0.x} ${u.y} ${k0.x+14} ${u.y}L${u.x} ${u.y}`;
  let p=null,d="",sol=1;
- if(evre=="canli"){d=egri(k0,bas_,sal);uc=null}
+ if(evre=="canli"||evre=="av"){d=egri(k0,bas_,sal);uc=null}
  else if(evre=="cikis"){const gec=simdi-t0,h={x:dus.x+Math.sin(t*3)*8,y:dus.y-70*Math.min(1,gec/900)},
   k=cl01((gec-2800)/3200,0,1),e=k<1?1-Math.exp(-5*k)*Math.cos(8*k*k):1,i=cl01((k-.7)/.3,0,1),q=ara(h,dur,e);
   /* önce bedenin batışı izlenir, sonra ruh yerine döner */
@@ -685,7 +755,11 @@ function yasa(){const simdi=performance.now(),t=simdi/1000;
   if(tut){uc={x:tut.q.x,y:tut.q.y};p=uc;d=`M${k0.x} ${k0.y}L${uc.x} ${uc.y}`;
    const r=wrap.getBoundingClientRect(),v=kenar(r);if(v){const e=wrap.scrollLeft;wrap.scrollLeft=e+v;tut.q.x+=(wrap.scrollLeft-e)/K}}
   else{uc=ara(uc,dur,.17);d=bos(uc);const m=Math.hypot(uc.x-dur.x,uc.y-dur.y);if(m>3){p=uc;sol=Math.min(1,m/80)}}}
- else{const k=Math.min(1,(simdi-t0)/1100);p=ara(son_,bas_,k);d=egri(k0,p,sal);if(k==1){evre="canli";olum=null;koru=simdi+8000;ruhKaydet();save();stt("Arzu dirildi")}}
+ else if(evre=="tamir"){const g=simdi-t0,h=ustaYeri(),ust_={x:h.x,y:h.y-62};
+   p=ara(son_,ust_,Math.min(1,g/500));d=egri(k0,p,sal);ustaCalis(g);
+   camT=Math.min(1,Math.max(0,Math.floor((g-300)/450))/8);draw();wrap.scrollLeft+=(arzuX()*K-wrap.clientWidth/2-wrap.scrollLeft)*.12;
+   if(g>=4200){kirikCam=false;camT=0;draw();son_=ust_;evre="donus";t0=simdi;stt("Cam tamir edildi")}}
+  else{const k=Math.min(1,(simdi-t0)/1100);p=ara(son_,bas_,k);d=egri(k0,p,sal);if(k==1){evre="canli";olum=null;kirikCam=false;draw();koru=simdi+8000;usta.style.display="none";ruhKaydet();save();stt("Arzu dirildi")}}
  const son=evre=="canli"?bas_:p||uc||dur;
  spin("ruh",0,Math.max(0,Math.hypot(son.x-k0.x,son.y-k0.y)-Math.hypot(dur.x-k0.x,dur.y-k0.y)));
  bag.setAttribute("d",d);bag.setAttribute("stroke-width",evre=="ruh"?6:3);bag.setAttribute("opacity",evre=="ruh"?1:.45);bagTut.setAttribute("d",evre=="ruh"?d:"");ruhG.style.display=p?"":"none";ruhG.style.opacity=sol;
@@ -694,7 +768,8 @@ function yasa(){const simdi=performance.now(),t=simdi/1000;
  if(dus){const u=(simdi-dus.t)/1000,f=Math.min(1,u/2.6),g=f*f*(3-2*f);
   cesedKoy(dus.x+Math.sin(u*3)*22*(1-f),dus.y+(YB-30-dus.y)*g,90*g,cl01(1-(u-4.5)/1.5,0,1),dus.renk);
   if(f<1&&Math.random()<.25)drop_(dus.x+Math.sin(u*3)*22,dus.y+(YB-30-dus.y)*g-30);if(u>6)dus=null}
- else if(p&&(evre=="ruh"||evre=="donus"))cesedKoy(p.x,p.y+40,0,sol)}
+ else if(p&&evre=="ruh")cesedKoy(p.x,p.y+66,0,sol);
+  if(evre=="av")avla(simdi)}
 /* batan bedenden yükselen kabarcık */
 function drop_(x,y){const c=el("circle",{cx:x+Math.random()*20-10,cy:y,r:3+Math.random()*5,fill:"none",stroke:"#cfefff","stroke-width":2},ruhK),t=performance.now();
  const yuksel=()=>{const u=(performance.now()-t)/1200;if(u>=1){c.remove();return}c.setAttribute("cy",y-120*u);c.setAttribute("opacity",1-u);requestAnimationFrame(yuksel)};yuksel()}
