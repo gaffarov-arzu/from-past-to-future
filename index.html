@@ -532,7 +532,7 @@ let takip=false,elle=false,cek_=false,takili=false;
 ['touchmove','wheel'].forEach(t=>wrap.addEventListener(t,()=>{if(!busy)elle=true},{passive:true}));
 figA.addEventListener('pointerdown',()=>elle=false);
 /* ruhun ipi: gemide kutu yokken güçsüz, kutu gemideyken diğerleriyle aynı güçte */
-const ruhGuc=()=>0,GEMI_HIZ=8; /* GEMI_HIZ: geminin çekme hızı, px/kare */
+const ruhGuc=()=>0,GEMI_HIZ=12; /* GEMI_HIZ: geminin çekme hızı, px/kare */
 let elX=0;addEventListener("pointermove",e=>elX=e.clientX,true);addEventListener("pointerdown",e=>elX=e.clientX,true);
 /* orta alandaki deniz: su, ışık huzmeleri, dalgalar, kum, yosun, mercan, balık, kabarcık; ışık tutunca iyice görünür */
 {const deniz=el("g",{"pointer-events":"none","aria-hidden":"true"});sv.insertBefore(deniz,sv.firstChild);
@@ -587,7 +587,8 @@ const yum=v=>{v=cl01(v,0,1);return v*v*(3-2*v)};
 const gemiNokta=(lx,ly)=>{const e=Math.sin(performance.now()/1100)*3*Math.PI/180;return[yuvaX()+gemiDx+lx*Math.cos(e)-ly*Math.sin(e),SY+gemiDy+lx*Math.sin(e)+ly*Math.cos(e)]};
 const kolY=x=>gemiNokta(x-yuvaX()-gemiDx,-95)[1];
 /* kran yolu: kaldır, kol boyunca götür, indir (g: ms) */
-const kranYolu=(a,b,g)=>{const u=SY-45;return g<900?[a[0],a[1]+(u-a[1])*yum(g/900)]:g<1900?[a[0]+(b[0]-a[0])*yum((g-900)/1000),u]:[b[0],u+(b[1]-u)*yum((g-1900)/1000)]};
+const MIK_HIZ=2.5; /* mıknatısların hızı: 1 = eski hız */
+const kranYolu=(a,b,g)=>{g*=MIK_HIZ;const u=SY-45;return g<900?[a[0],a[1]+(u-a[1])*yum(g/900)]:g<1900?[a[0]+(b[0]-a[0])*yum((g-900)/1000),u]:[b[0],u+(b[1]-u)*yum((g-1900)/1000)]};
 /* tur "al": solda duran kutuyu arabaya; "ver": arabadaki kutuyu teslim yerine */
 /* arabanın kancası kısa: kutuya yakın ucundan çıkar, en fazla UZAN.al kadar uzar */
 const KANCA_IP=22,UZAN={al:410,ver:430},otoUc=()=>{const k=-UR;return[arzuX()+Math.cos(aci)*k,ay+Math.sin(aci)*k*.36]};
@@ -624,7 +625,7 @@ function kancaCiz1(h,tur,ax,ay_,rx,ry){let x=rx,y=ry;const m=tur=="al"&&Math.cos
 let vardi=false,yeniGemi=false,gemiDx=0,gemiDy=0;
 function kancaCiz(){const simdi=performance.now(),yx=yuvaX();let soluk=1,dx=0;
  if(ucus){const u=ucus;u.t0=u.t0||simdi;u.a=u.a||[u.x,u.y];const g=simdi-u.t0;[u.x,u.y]=kranYolu(u.a,[yx+gemiDx,SY+24+gemiDy],g);
-  if(g>=2900){ucus=null;yer=teslim&&evre!="canli"?"teslim":"orada";zaman=simdi;stt("My Mission yerine ulaştı");save()}}
+  if(g>=2900/MIK_HIZ){ucus=null;yer=teslim&&evre!="canli"?"teslim":"orada";zaman=simdi;stt("My Mission yerine ulaştı");save()}}
  if(yer=="orada"){const t=(simdi-zaman)/1000,k=cl01((t-.5)/2.3,0,1);dx=700*k*k;
   if(t>2.8)perde.style.opacity=1;
   if(t>=3.6){gemiNo=(gemiNo+1)%GEMI.length;gemi.querySelector(".gv").setAttribute("fill",GEMI[gemiNo]);renkNo++;boya();yeniTur();yer="bas";dogus=simdi;dx=0;az=(yuvaX()-X0)/U;ay=UP;draw();toArzu();save();perde.style.opacity=0}}
@@ -1008,7 +1009,7 @@ ev.innerHTML=`<ellipse cx="${X0}" cy="${H-35}" rx="60" ry="39" fill="#8a4dff" op
 ev.innerHTML+=`<g transform="translate(${X0+90} ${YB+20})"><path d="M0 0V${H-YB-38}" stroke="#5a3a1c" stroke-width="10"/><path d="M-22 ${H-YB-38}H22" stroke="#5a3a1c" stroke-width="12" stroke-linecap="round"/><circle r="18" fill="#2a9fd6" stroke="#bfefff" stroke-width="2"/><path d="M0 0a3 3 0 0 1 6 0a7 7 0 0 1-14 0a11 11 0 0 1 22 0a14 14 0 0 1-28 0" fill="none" stroke="#dff6ff" stroke-width="2"/></g>`;
 ev.innerHTML+=`<g fill="none" stroke="#ffb000" stroke-linecap="round" stroke-linejoin="round"><path d="M${PX} ${H-18}V${ARM-40}" stroke-width="10"/><path d="M${PX+10} ${ARM}H60" stroke-width="8"/><path d="M${PX} ${ARM-40}L60 ${ARM}M${PX} ${ARM-40}L${PX+10} ${ARM}M${PX} ${ARM+50}L${PX-45} ${ARM}" stroke-width="3"/><path d="M${PX-28} ${H-18}H${PX+28}" stroke-width="12"/></g>`;
 /* kran yolu: kaldır, kol boyunca götür, indir */
-const dipYol=(a,b,g)=>{const u=ARM+45;return g<900?{x:a.x,y:a.y+(u-a.y)*yum(g/900)}:g<1900?{x:a.x+(b.x-a.x)*yum((g-900)/1000),y:u}:{x:b.x,y:u+(b.y-u)*yum((g-1900)/1000)}};
+const dipYol=(a,b,g)=>{g*=MIK_HIZ;const u=ARM+45;return g<900?{x:a.x,y:a.y+(u-a.y)*yum(g/900)}:g<1900?{x:a.x+(b.x-a.x)*yum((g-900)/1000),y:u}:{x:b.x,y:u+(b.y-u)*yum((g-1900)/1000)}};
 function kancalarCiz(kutuP,kp){
 const hl=halkaYeri();halka.setAttribute("cx",hl.x);halka.setAttribute("cy",hl.y);sap.setAttribute("d",`M${hl.x} ${hl.y-25}V${hl.y-12}`);sap.style.opacity=halka.style.opacity;let ust_="";halka.style.opacity=figA.style.opacity===""?1:figA.style.opacity;kancalar.forEach(h=>{let x=h.rx,y=h.ry+22,tak_=0;
  if(surukle&&surukle.k===h.k){x=surukle.q.x;y=surukle.q.y}
@@ -1020,7 +1021,7 @@ const hl=halkaYeri();halka.setAttribute("cx",hl.x);halka.setAttribute("cy",hl.y)
   ex=gx+gz;ey=gy+gt;d=`translate(${gx} ${gy}) rotate(${q*180/Math.PI})`;ust_+=`M${yay(f-.45)}A12 12 0 0 1 ${yay(f+.45)}`}
  if(h.k=="k2"){
   /* bırakılınca başa dönmez: olduğu yerde yavaşça yukarı kalkar ve bekler */
-  if(!(surukle&&surukle.k=="k2")&&!kutuP){const[u,v]=h.dur||[h.rx,h.ry+22];x=u;y=v>h.ry+22?Math.max(h.ry+22,v-2):v}
+  if(!(surukle&&surukle.k=="k2")&&!kutuP){const[u,v]=h.dur||[h.rx,h.ry+22];x=u;y=v>h.ry+22?Math.max(h.ry+22,v-7):v}
   x=cl01(x,60,PX-10);y=Math.max(y,ARM+22);h.dur=[x,y];h.ip.setAttribute("d",`M${x} ${ARM}L${x} ${y-16}`);h.g.setAttribute("transform",`translate(${x} ${y})`);return}
  h.ip.setAttribute("d",`M${h.x} ${h.y}Q${(h.x+ex)/2} ${(h.y+ey)/2+(tak_?4:14)} ${ex} ${ey}`);h.g.setAttribute("transform",d)});on_.setAttribute("d",ust_)}
 function yeniTur(){teslim=false;takiliK=false;kancalar.forEach(h=>h.dur=null);koptu=0;vardi=false;cek_=takili=false;tutan=al=null;faz="gemide";bindi={s:0,r:0};batti=false;ikili=false;indi=false;kirikCam=false;camT=0;hedef=aci=Math.PI;figA.style.opacity=1;tip=EL.map(p=>({...p}));vel=vy=0}
@@ -1058,9 +1059,9 @@ function tur(){const simdi=performance.now(),olu=faz=="olu";
  /* eller: tutulan el işaretçide, bağlıyken ikisi de denizaltıda */
  const kp={x:arzuX()-Math.cos(aci)*46,y:ay-34-Math.sin(aci)*17};let kutuP=null,kanca2=null;
  if(faz=="aliyor"){const g=simdi-al.t;kutuP=kanca2=dipYol(kp,BOS,g);
-  if(g>=2900){faz="tek";takiliK=true;indi=true;al=null;stt("Şimdi kranın mıknatısını mavi kutuya sürükle");save()}}
+  if(g>=2900/MIK_HIZ){faz="tek";takiliK=true;indi=true;al=null;stt("Şimdi kranın mıknatısını mavi kutuya sürükle");save()}}
  if(al2){if(faz!="tek")al2=null;else{const g=simdi-al2.t,[x,y]=kutuYeri();kanca2=dipYol({x:basX,y:BY+14},{x,y},g);kutu_.setAttribute("transform",`translate(${kanca2.x} ${kanca2.y})`);
-  if(g>=2900){al2=null;yer="arabada";hedef=0;stt(takiliK?"Kutular yerinde. Mavi kancayı halkadan çekip ayır":"Geminin kancasını tut, denizaltının halkasına çek");if(!takiliK)wrap.scrollTo({left:yuvaX()*K-wrap.clientWidth*.6,behavior:"smooth"});save()}}}
+  if(g>=2900/MIK_HIZ){al2=null;yer="arabada";hedef=0;stt(takiliK?"Kutular yerinde. Mavi kancayı halkadan çekip ayır":"Geminin kancasını tut, denizaltının halkasına çek");if(!takiliK)wrap.scrollTo({left:yuvaX()*K-wrap.clientWidth*.6,behavior:"smooth"});save()}}}
  [0,1].forEach(i=>{tip[i]=EL[i];
   const o=OMUZ[i],t=tip[i],dx=t.x-o.x,dy=t.y-o.y,L=Math.hypot(dx,dy)||1,kir=Math.max(0,90-L)*.5*(i?1:-1),mx=o.x+dx/2+kir,my=o.y+dy/2+8,
    d=`M${o.x} ${o.y}Q${mx} ${my} ${t.x} ${t.y}`;
@@ -1076,14 +1077,17 @@ function tur(){const simdi=performance.now(),olu=faz=="olu";
   p=[x+112,y];
   vYuk=null;
   if(kInis){const g=simdi-kInis.t;p=vYuk=kranYolu(kInis.a,[kp.x,kp.y],g);
-   if(g>=2900){kInis=null;vYuk=null;bindi={s:1,r:1};faz="serbest";koru=performance.now()+8000;stt("Kutu denizaltıda. Mavi kutunun yanındaki kancayı denizaltıya çek");wrap.scrollTo({left:0,behavior:"smooth"});save()}}}
+   if(g>=2900/MIK_HIZ){kInis=null;vYuk=null;bindi={s:1,r:1};faz="serbest";koru=performance.now()+8000;stt("Kutu denizaltıda. Mavi kutunun yanındaki kancayı denizaltıya çek");wrap.scrollTo({left:0,behavior:"smooth"});save()}}}
  else if(faz=="serbest"||faz=="bagli")p=[kp.x,kp.y];
  else if(kutuP)p=[kutuP.x,kutuP.y];
  else if(olu&&ikili)p=[kp.x,kp.y];
  else if(indi)p=[BOS.x,BOS.y];
  [[yolcuG,p],[surG,ps]].forEach(([g,v])=>{g.style.display=v?"":"none";if(v)g.setAttribute("transform",`translate(${v[0]} ${v[1]}) scale(.85)`)});
  /* lastik yalnız mavi ruha bağlı */
- if(karanlik.lastChild!==oto.g)karanlik.append(ev,sap,halka,kollar,...eller,...kancalar.flatMap(h=>[h.ip,h.g]),on_,son.g,surG,yolcuG,halat,oto.g);
+ /* saldırı sırasında şeytan (ve çenesi) kutuların ÖNÜNDE çizilir */
+ if(evre=="av"){if(karanlik.lastChild!==ruhK){ruhK.prepend(kb.g);karanlik.append(ruhK)}}
+ else{if(kb.g.parentNode!==tehlike)tehlike.append(kb.g);
+ if(karanlik.lastChild!==oto.g)karanlik.append(ev,sap,halka,kollar,...eller,...kancalar.flatMap(h=>[h.ip,h.g]),on_,son.g,surG,yolcuG,halat,oto.g);}
  bin.hidden=true;
  /* teslimden sonra denizaltı gemiyle birlikte gider */
  if(yer=="orada"&&faz=="tek"){az+=(gemiDx-oncekiDx)/U;vel=vy=0;draw()}oncekiDx=gemiDx;
