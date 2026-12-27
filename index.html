@@ -289,11 +289,43 @@ function cukurCiz(){const E=X0+446,L=X0-80,R=X0+N*U+80,T=YB-44,D=H-18,
    for(let x=dis+40;x<k-30;x+=46)h+=p(`M${x} ${U_}l-6 -11M${x} ${U_}v-14M${x} ${U_}l6 -10`,"none","#3f8a2e",3)
     +`<circle cx="${x+20}" cy="${YT-24+(x*7)%30}" r="${4+(x*3)%5}" fill="#8a7a68"/>`;
    for(let x=dis+70,n=0;x<k-235;x+=165,n++){const b=U_+2,y=[92,70,104][n%3];
+     if(x>k-930&&x<k-370)continue; /* evin yeri */
     h+=n%3==1
      ?p(`M${x} ${b}v-20`,"none","#5a3a1c",10)+[0,1,2].map(i=>p(`M${x-32+i*7} ${b-16-i*20}L${x} ${b-52-i*20}L${x+32-i*7} ${b-16-i*20}Z`,"#2f7d3a","#1f5a28",2)).join("")
      :p(`M${x} ${b}V${b-y+34}M${x} ${b-30}l15 -18`,"none","#6b4423",11)+[[-24,0,24],[22,4,23],[0,-18,30],[0,6,24]].map(([dx,dy,q])=>`<circle cx="${x+dx}" cy="${b-y+22+dy}" r="${q}" fill="${n%2?"#3f9b45":"#53ad4a"}"/>`).join("");
     h+=`<circle cx="${x+78}" cy="${b-4}" r="15" fill="#3f8a2e"/><circle cx="${x+96}" cy="${b-2}" r="11" fill="#53ad4a"/>`}
-   return h}
+   return h+karaEvi(k-880,U_)}
+ /* adamın karadaki konteyner evi: yatak odası ve çalışma odası (önü açık kesit) */
+ function karaEvi(x0,taban){const W_=460,Z=taban-9,T=taban-106,
+  r=(x,y,w,h,c,q=2,ek="")=>`<rect x="${x0+x}" y="${y}" width="${w}" height="${h}" rx="${q}" fill="${c}" ${ek}/>`,
+  c=(x,y,q,d,ek="")=>`<circle cx="${x0+x}" cy="${y}" r="${q}" fill="${d}" ${ek}/>`,
+  cizgi=(d,renk,w)=>`<path transform="translate(${x0} 0)" d="${d}" fill="none" stroke="${renk}" stroke-width="${w}"/>`,
+  pencere=x=>r(x,Z-76,52,36,"#fff")+r(x+4,Z-72,44,28,"#9ed3f2")+cizgi(`M${x+26} ${Z-72}v28`,"#fff",3),
+  lamba=x=>cizgi(`M${x} ${T+8}v8`,"#555",2)+`<path d="M${x0+x-11} ${T+23}l5 -8h12l5 8Z" fill="#ffd83b"/>`;
+  return`<g>`
+  /* ayaklar, konteyner gövdesi, iç duvar ve zemin */
+  +r(16,taban-6,28,8,"#56606e")+r(W_-44,taban-6,28,8,"#56606e")+r(W_/2-14,taban-6,28,8,"#56606e")
+  +r(0,T,W_,Z-T+6,"#2f6f8f",5,'stroke="#1d465c" stroke-width="3"')
+  +r(12,T+8,W_-24,Z-T-8,"#e9e2d3",0)+r(12,Z-4,W_-24,4,"#8b7d6b",0)
+  +[2,7,W_-10,W_-5].map(x=>r(x,T+4,2,Z-T-4,"#4a8cad",0)).join("")
+  +r(6,T-5,W_-12,6,"#1d465c")
+  /* yatak odası: pencere, dolap, yatak, komodin */
+  +pencere(70)+lamba(150)
+  +r(18,Z-78,40,74,"#8a5a2b",3)+cizgi(`M38 ${Z-76}v70`,"#5a3a1c",2)+c(33,Z-42,2.5,"#ffd83b")+c(43,Z-42,2.5,"#ffd83b")
+  +r(68,Z-48,9,44,"#6b4423",3)+r(178,Z-30,9,26,"#6b4423",3)+r(75,Z-20,105,10,"#8a5a2b",3)+r(77,Z-31,101,12,"#f4f4f4",5)+r(81,Z-40,28,11,"#fff",5,'stroke="#bbb"')+r(112,Z-34,68,17,"#4f7fd1",5)
+  +r(194,Z-26,24,22,"#a06a3c")+c(206,Z-16,2,"#ffd83b")+cizgi(`M206 ${Z-26}v-10`,"#555",3)+`<path d="M${x0+197} ${Z-36}l4 -10h10l4 10Z" fill="#ffd83b"/>`
+  /* ara duvar (altı açık kapı boşluğu) */
+  +r(228,T+8,10,22,"#8a95a5",0)
+  /* çalışma odası: raf, saat, masa, ekran, sandalye */
+  +lamba(330)+r(248,T+36,60,5,"#7a4e2a")+[0,1,2,3,4].map(i=>r(252+i*10,T+18+i%2*4,8,18-i%2*4,["#c0503a","#2f78b7","#3f9b5a"][i%3],1)).join("")
+  +c(366,T+28,11,"#fff",'stroke="#333" stroke-width="2"')+cizgi(`M366 ${T+28}v-7M366 ${T+28}h5`,"#333",2)
+  +r(258,Z-54,8,34,"#2f3b4a",4)+r(244,Z-25,34,7,"#2f3b4a")+r(258,Z-19,6,15,"#2f3b4a")
+  +r(276,Z-34,86,7,"#a06a3c")+r(282,Z-27,6,23,"#7a4e2a")+r(350,Z-27,6,23,"#7a4e2a")
+  +r(302,Z-68,46,28,"#222a35",3)+r(306,Z-64,38,20,"#7fd4f5")+r(322,Z-40,6,6,"#222a35")+r(292,Z-38,28,4,"#555f6e")+r(350,Z-44,8,10,"#d64545")
+  /* dış kapı ve basamak */
+  +r(394,Z-76,42,72,"#d98a3d",3,'stroke="#5a3a1c" stroke-width="3"')+r(402,Z-68,26,18,"#bfe6fb",3)+c(402,Z-36,3,"#ffd83b",'stroke="#333"')
+  +r(390,taban-9,50,9,"#8a95a5")
+  +`</g>`}
   let dip=`M${E} ${H}V${D}`;for(let x=E;x<R-130;x+=75)dip+="l20 -10l18 8l22 -6l15 8";
  zemin.innerHTML=p(dip+`L${R-55} ${D}V${H}Z`,"#2a2430","#57495a",2)+p(`M-28 ${T}H${E}V${H}H-28Z`,"#4a3f4d")+baskaDunya(E)+yaka(W-20,R,-1)+ortu(20-SOL,X0+(N+2)*U-270)+yosun(45)+mercan(R+70)+yosun(R+140)}
 /* fazla sütunları gizler, çizimi N rakama göre genişletir */
