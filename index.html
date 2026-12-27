@@ -34,7 +34,7 @@ body{padding:6px}
 .tb{min-height:44px;padding:8px 10px}
 #nav{display:flex;gap:5px;margin-left:auto}
 #nav .tb{min-width:44px}
-#st{width:100%}#st:empty{display:none}
+#st{width:100%}#st:empty{display:none}#st{display:none!important}
 #pop{position:fixed;width:auto;left:8px!important;right:8px;top:auto!important;bottom:calc(env(safe-area-inset-bottom,0px) + 8px);max-height:55vh;overflow:auto;z-index:15}
 textarea{min-height:64px}
 .ab{min-height:44px}
@@ -731,8 +731,7 @@ if(g>=2900){yuru_=null;adamU=null;adamAdim=0;adamBas=adamTers=false}}
 draw()}
 }
 requestAnimationFrame(kumandaCiz);
-let acikNo=0;setInterval(()=>{acikNo++;document.querySelectorAll("[data-acik]").forEach((g,i)=>{const yeni=RENKLER[(acikNo+i*2)%RENKLER.length];
-g.querySelectorAll("*").forEach(e=>["fill","stroke"].forEach(n=>{if(e.getAttribute(n)==g.dataset.acik)e.dataset[n]="1";if(e.dataset[n])e.setAttribute(n,yeni)}))})},1500);
+
 let mkSon=null,mkDon=null; /* mıknatıs bıraktıktan sonra yerine gözle görülür döner */
 const karaKutu=()=>[yuvaX()-295,YT-75];
 {const g=el("g",{"pointer-events":"none"},karaVinc),y=YT-58-SY,a=YT+22-SY;
@@ -884,7 +883,7 @@ function kancaCiz(){const simdi=performance.now(),yx=yuvaX();let soluk=1,dx=0;
  if(ucus){const u=ucus;u.t0=u.t0||simdi;u.a=u.a||[u.x,u.y];const g=simdi-u.t0;[u.x,u.y]=kranYolu(u.a,karaKutu(),g);
   if(g>=2900/MIK_HIZ){ucus=null;yer=teslim&&evre!="canli"?"teslim":"orada";zaman=simdi;stt("Varil karada");save();draw()}}
  if(yer=="orada"){const t=(simdi-zaman)/1000;perde.style.opacity=1;
-  if(t>=2.4){gemiNo=(gemiNo+1)%GEMI.length;gemi.querySelector(".gv").setAttribute("fill",GEMI[gemiNo]);renkNo++;boya();yeniTur();yer="bas";dogus=simdi;dx=0;az=(yuvaX()-X0)/U;ay=UP;draw();toArzu();save();perde.style.opacity=0}}
+  if(t>=2.4){gemiNo=(gemiNo+1)%GEMI.length;gemi.querySelector(".gv").setAttribute("fill",GEMI[gemiNo]);renkNo++;boya();yeniTur();yer="bas";dogus=simdi;dx=0;az=(yuvaX()-X0)/U;ay=UP;draw();toArzu();save();perde.style.opacity=0;if(degismedi){degismedi=false;setTimeout(bastan,1200)}}}
  if(yer=="bas")soluk=Math.min(1,(simdi-dogus)/600);
  const sal=Math.sin(simdi/900)*9,egim=Math.sin(simdi/1100)*3,inis=Math.sin(simdi/650)*2;
  gemiDx=dx+sal;gemiDy=inis;yuva.setAttribute("transform",`translate(${yx+dx+sal} ${SY+inis}) rotate(${egim})`);
@@ -981,7 +980,11 @@ const ruhBirak=e=>{if(!tut||e.pointerId!=tut.id)return;const q=tut.q;tut=null;bu
 addEventListener("pointerup",ruhBirak);addEventListener("pointercancel",ruhBirak);
 const ara=(a,b,k)=>({x:a.x+(b.x-a.x)*k,y:a.y+(b.y-a.y)*k});
 const egri=(a,b,s)=>a.y<YT+24&&b.y>YT+20&&b.x<yuvaX()-250?`M${a.x} ${a.y}Q${yuvaX()-262} ${YT+92} ${b.x} ${b.y}`:`M${a.x} ${a.y}Q${(a.x+b.x)/2+s} ${(a.y+b.y)/2} ${b.x} ${b.y}`;
-function ol(simdi){window.onceFaz=faz;kopBagli=vardi||cek_;if(kopBagli){const h=halkaYeri(),[x,y]=karaYeri();kopQ=Math.atan2(x-h.x,-(y-h.y))}koptu=simdi;teslim=!!(ucus&&ucus.tur=='ver');takili=takiliK||faz=='bagli'||faz=='aliyor';takiliK=false;vardi=false;if(!teslim)ucus=null;kInis=null;cekis=null;cek_=false;al=null;ikili=faz!="tek";faz="olu";olum={az,ay};evre="av";t0=simdi;takip=false;dus=null;
+let degismedi=false;
+function bastan(){const o=state();for(const k of ["az","ay","yer","yon"])delete o[k];o.anchors=[];
+ const p=document.createElement("div");p.style.cssText="position:fixed;inset:0;background:#000;opacity:0;transition:opacity .8s;z-index:99";document.body.appendChild(p);p.offsetWidth;p.style.opacity=1;
+ setTimeout(()=>{save=()=>{};try{localStorage.setItem("selves3",JSON.stringify(o));localStorage.removeItem("ruh");sessionStorage.setItem("perdeAc","1")}catch(e){}location.reload()},900)}
+function ol(simdi){degismedi=yer=="bas"||yer=="yolda"&&!!ucus&&ucus.tur=="al";window.onceFaz=faz;kopBagli=vardi||cek_;if(kopBagli){const h=halkaYeri(),[x,y]=karaYeri();kopQ=Math.atan2(x-h.x,-(y-h.y))}koptu=simdi;teslim=!!(ucus&&ucus.tur=='ver');takili=takiliK||faz=='bagli'||faz=='aliyor';takiliK=false;vardi=false;if(!teslim)ucus=null;kInis=null;cekis=null;cek_=false;al=null;ikili=faz!="tek";faz="olu";olum={az,ay};evre="av";t0=simdi;takip=false;dus=null;
  const x=arzuX()+Math.cos(aci)*16,y=ay-30,yon=kb.x<x?1:-1;
  av={x,y,yon,bx:kb.x,by:kb.y,renk:surRenk(),isirdi:false};oturan=av.renk;kb.yon=yon;
  /* çene ve dişler bedenin ÖNÜNDE çizilir, beden ağzın içinde görünür */
@@ -1034,7 +1037,7 @@ function avla(simdi){const ham=simdi-t0,g=ham<2000?ham*1.3:ham+600,y=av.yon;
  else if(g<2300){const k=(g-900)/700,v=k%1,ileri=Math.sin(v*Math.PI)**2; /* iki vuruş */
   kb.x=vx-y*30*(1-ileri);kb.y=vy_;yabaDon(-75*(1-ileri));
   const n=k>=1.5?2:k>=.5?1:0;if(n){catlakCiz(vurus().x,vurus().y,n==1?.7:1.2);stt("Cam çatlıyor!")}}
- else if(g<2600){if(!kirikCam){kirikCam=true;catlak.style.display="none";draw();camParca(false);draw();evre="canli";koptu=0;olum=null;av=null;agiz.style.display="none";faz=window.onceFaz==="tek"?"tek":"serbest";takiliK=false;cek_=true;vardi=false;hedef=0;koru=simdi+60000;stt("Cam kırıldı! Sarı kanca çekiyor");return}
+ else if(g<2600){if(!kirikCam){kirikCam=true;catlak.style.display="none";draw();camParca(false);draw();degismedi=false;evre="canli";koptu=0;olum=null;av=null;agiz.style.display="none";faz=window.onceFaz==="tek"?"tek":"serbest";takiliK=false;cek_=true;vardi=false;hedef=0;koru=simdi+60000;stt("Cam kırıldı! Sarı kanca çekiyor");return}
   const k=(g-2300)/300;kb.x=vx+(sx-y*127-vx)*k;kb.y=vy_+(sy-14-vy_)*k;yabaDon(-75*k)}
  else{if(!av.isirdi){av.isirdi=true;oturan=null;draw();yolcuDus();anchors=[];stt("Şeytan adamın kafasına vuruyor")}
    /* ikinci vuruş yarıda kalırken adam sıyrılıp kaçar */
@@ -1551,6 +1554,10 @@ function ac(){kapali=false;yan=arzuX()>X()?1:-1}
   e.style.filter=suda_?"brightness(.5)":""}
  requestAnimationFrame(islak)})();
 </script>
+<script>{let acikNo=0;try{acikNo=((+localStorage.getItem("acikNo")||0)+1)%5;localStorage.setItem("acikNo",acikNo)}catch(e){acikNo=Math.floor(Math.random()*5)}
+document.querySelectorAll("[data-acik]").forEach((g,i)=>{const yeni=RENKLER[(acikNo+i*2)%RENKLER.length];
+g.querySelectorAll("*").forEach(e=>["fill","stroke"].forEach(n=>{if(e.getAttribute(n)==g.dataset.acik)e.dataset[n]="1";if(e.dataset[n])e.setAttribute(n,yeni)}))})}</script>
+<script>try{if(sessionStorage.getItem("perdeAc")){sessionStorage.removeItem("perdeAc");const p=document.createElement("div");p.style.cssText="position:fixed;inset:0;background:#000;transition:opacity .9s;z-index:99;pointer-events:none";document.body.appendChild(p);setTimeout(()=>{p.style.opacity=0;setTimeout(()=>p.remove(),1000)},300)}}catch(e){}</script>
 <button class="tb" id="yb" type="button" style="position:fixed;top:calc(env(safe-area-inset-top,0px) + 6px);left:50%;transform:translateX(-50%);z-index:20;min-height:44px;white-space:nowrap">Yeniden başla</button>
 <script>
 {const b=document.getElementById("yb");let t=0;
