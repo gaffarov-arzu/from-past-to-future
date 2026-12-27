@@ -95,7 +95,7 @@ anchors=anchors.filter(a=>a.s!="s");
 const el=(t,a,p=sv)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);p.appendChild(e);return e};
 const yatay=[el("line",{x1:20-SOL,x2:W-20,y1:YT,y2:YT,stroke:"currentColor","stroke-width":2,style:"color:var(--line)"}),
 el("line",{x1:20-SOL,x2:W-20,y1:YB,y2:YB,stroke:"currentColor","stroke-width":2,style:"color:var(--line)"})];
-yatay[1].style.display="none";
+yatay[0].style.display=yatay[1].style.display="none";
 const tk={s:[],m:[]},cizgi=[],adlar=[];
 for(let i=0;i<=MAXN;i++){const x=X0+i*U;
  cizgi[i]=el("line",{x1:x,x2:x,y1:YT,y2:YB,stroke:"currentColor","stroke-width":1,opacity:.08,style:"color:var(--fg)"});
@@ -646,13 +646,13 @@ let elX=0;addEventListener("pointermove",e=>elX=e.clientX,true);addEventListener
 /* orta alandaki deniz: su, ışık huzmeleri, dalgalar, kum, yosun, mercan, balık, kabarcık; ışık tutunca iyice görünür */
 {const deniz=el("g",{"pointer-events":"none","aria-hidden":"true"});sv.insertBefore(deniz,sv.firstChild);
  let tohum=11;const r=()=>(tohum=(tohum*16807)%2147483647)/2147483647,son=X0+MAXN*U;
- const g=el("linearGradient",{id:"su",x1:0,y1:0,x2:0,y2:1},el("defs",{},deniz));
+ const g=el("linearGradient",{id:"su",gradientUnits:"userSpaceOnUse",x1:0,x2:0,y1:YT,y2:H},el("defs",{},deniz));
  [[0,"#59c3e8"],[.45,"#1c7fb8"],[1,"#0a3566"]].forEach(([o,c])=>el("stop",{offset:o,"stop-color":c},g));
- el("rect",{x:20-SOL,y:YT+2,width:son+SOL,height:H-YT-2,fill:"url(#su)"},deniz);
+ const suGovde=el("path",{id:"suGovde",fill:"url(#su)"},deniz);
  const yol=(d,fill,stroke="none",w=0,op=1)=>el("path",{d,fill,stroke,"stroke-width":w,"stroke-linecap":"round",opacity:op},deniz),
   daire=(x,y,rr,fill,st="none",op=1)=>el("circle",{cx:x,cy:y,r:rr,fill,stroke:st,"stroke-width":2,opacity:op},deniz);
  for(let x=200;x<son-300;x+=520)yol(`M${x} ${YT+2}h90L${x+270} ${H-30}H${x+150}Z`,"#fff","none",0,.08);
- [[YT+16,.8],[YT+34,.4]].forEach(([y,op])=>{let d=`M${20-SOL} ${y}`;for(let x=20-SOL;x<son;x+=80)d+="q20 -12 40 0t40 0";yol(d,"none","#e6f8ff",3,op)});
+ 
  /* alttaki adamlar: derin cukur (Mariana cukuru gibi) */
  const gc=el("linearGradient",{id:"cukur",x1:0,y1:0,x2:0,y2:1},el("defs",{},deniz));
  [[0,"#06244a"],[.5,"#04183a"],[1,"#01060f"]].forEach(([o,c])=>el("stop",{offset:o,"stop-color":c},gc));
@@ -664,7 +664,19 @@ const gecis=(id,renk,a,r0)=>{const g=el("radialGradient",{id,gradientUnits:"user
 const gFar=gecis("gFar","#000",1,.55),gCev=gecis("gCev","#000",1,.6),gSari=gecis("gSari","#ffe27a",.3,0);
 const maske=el("mask",{id:"isikM",maskUnits:"userSpaceOnUse",x:-SOL,y:0,height:H},tanim),
  mZemin=el("rect",{x:-SOL,y:0,height:H,fill:"#fff"},maske),mFar=el("path",{fill:"url(#gFar)"},maske),mCev=el("ellipse",{fill:"url(#gCev)"},maske);
-const gece=el("rect",{x:20-SOL,y:YT+2,height:H-YT-2,fill:"#021226",opacity:.5,mask:"url(#isikM)"},karanlik),huzme=el("path",{fill:"url(#gSari)"},karanlik);
+const gece=el("path",{fill:"#021226",opacity:.5,mask:"url(#isikM)"},karanlik),huzme=el("path",{fill:"url(#gSari)"},karanlik);
+/* deniz yüzeyi: su gövdesinin kendi üst kenarı dalgalanır (ayrı şerit yok).
+   Derin su dalgası: hız dalga boyunun karekökü ile artar; tepeler sivri, çukurlar yayvan. */
+{const parilti=el("path",{fill:"none",stroke:"#c9f0ff","stroke-width":3,"stroke-linejoin":"round"},suGovde.parentNode),
+  DALGA=[[118,2.8,1],[71,1.5,1],[43,.8,-1]].map(([boy,a,yon])=>{const k=2*Math.PI/boy;return{k,a,w:yon*Math.sqrt(900*k)}}),
+  yuzey=(x,t)=>DALGA.reduce((y,d)=>{const f=d.k*x-d.w*t;return y-d.a*Math.cos(f)-d.a*d.a*d.k/2*Math.cos(2*f)},YT+7);
+ requestAnimationFrame(function akis(ms){const t=(ms||0)/1000,sol=Math.max(20-SOL,wrap.scrollLeft/K-SOL-300),sag=sol+wrap.clientWidth/K+600;
+  /* karanın altında su yok: kıyının solunda kenar toprağın altında (YT+16) kalır, dalga kıyıdan başlar */
+  const kiyi=yuvaX()-270;let ust="";for(let x=Math.max(kiyi,Math.floor(sol/6)*6);x<=Math.max(sag,kiyi+6);x+=6)ust+=(ust?"L":"M")+x+" "+yuzey(x,t).toFixed(1);
+  const govde=(sol<kiyi?`M${Math.floor(sol)} ${YT+16}H${kiyi-6}L${ust.slice(1)}`:ust)+`V${H}H${Math.floor(sol)}Z`;
+  suGovde.setAttribute("d",govde);gece.setAttribute("d",govde);parilti.setAttribute("d",ust);
+  requestAnimationFrame(akis)})}
+
 /* tek kutu döngüsü: solda "buradan" → arabanın kancası alır → sondaki kanca indirir → görünür, solar → yine solda */
 /* kancalar fanusu her zaman tepesindeki halkadan tutar (fanus merkezine göre konum) */
 const FH={x:0,y:-108},FM=94,fanusYakin=(q,x,y)=>[0,-55,-105].some(d=>near(q,x,y+d));
