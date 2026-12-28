@@ -1781,7 +1781,7 @@ document.querySelectorAll("[data-acik]").forEach((g,i)=>{const yeni=RENKLER[(aci
 g.querySelectorAll("*").forEach(e=>["fill","stroke"].forEach(n=>{if(e.getAttribute(n)==g.dataset.acik)e.dataset[n]="1";if(e.dataset[n])e.setAttribute(n,yeni)}))})}</script>
 <script>try{const d=JSON.parse(sessionStorage.getItem("dunya"));if(d){gemiNo=d[0]%GEMI.length;renkNo=d[1];gemi.querySelector(".gv").setAttribute("fill",GEMI[gemiNo]);boya()}}catch(e){}</script>
 <script>try{if(sessionStorage.getItem("perdeAc")){sessionStorage.removeItem("perdeAc");const p=document.createElement("div");p.style.cssText="position:fixed;inset:0;background:#000;transition:opacity .9s;z-index:99;pointer-events:none";document.body.appendChild(p);setTimeout(()=>{p.style.opacity=0;setTimeout(()=>p.remove(),1000)},300)}}catch(e){}</script>
-<button class="tb" id="yb" type="button" style="position:fixed;top:calc(env(safe-area-inset-top,0px) + 6px);left:50%;transform:translateX(-50%);z-index:20;min-height:44px;white-space:nowrap">Yeniden başla</button>
+<button class="tb" id="yb" type="button" style="position:fixed;top:calc(env(safe-area-inset-top,0px) + 6px);left:50%;transform:translateX(-50%);z-index:40;min-height:44px;white-space:nowrap">Yeniden başla</button>
 <script>
 {const b=document.getElementById("yb");
 b.onclick=()=>{
@@ -1800,11 +1800,8 @@ saglam.innerHTML=boru(`M-40000 -150H${BX}V-108`,12,"#56606e")
  +boru(`M${BX} -112V-98`,16,"#b8c2cf")+boru(`M${BX} -122H${BX+20}`,5,"#1f2630")+`<circle cx="${BX+24}" cy="-122" r="8" fill="none" stroke="#d63b3b" stroke-width="4"/>`
  +[0,.33,.66].map(d=>`<circle cx="${BX}" r="3" fill="#a855f7"><animate attributeName="cy" values="-94;-62" dur=".8s" begin="${d*.8}s" repeatCount="indefinite"/></circle>`).join("");
 bozuk.style.display="none";
-
 const tamirG=el("g",{"pointer-events":"none"},karaVinc);tamirG.innerHTML=saglam.innerHTML;tamirG.style.display="none";
-
 window.onarKara=p=>{tamirG.style.display=p?"":"none";tamirG.setAttribute("opacity",p);bozuk.style.opacity=1-p};
-
 /* giriş boyunca denizin altında kimse yok */
 const gizle=document.head.appendChild(document.createElement("style"));
 window.fanusBos=true;
@@ -1939,10 +1936,10 @@ olB.onclick=()=>{basti=performance.now();olB.style.display="none"};
 const kapakD=v=>.5*(cl01((v-9.5)/.7,0,1)-cl01((v-11.4)/.6,0,1));
  if(!bitti){koru=s+60000;elle=true;vel=vy=0;
   /* denizaltı: odaya iner, boş döner; sarı adam binince yine iner */
-  const g=basti?0:yum((t-14.2)/4)-yum((t-38)/4);az=gemiAz+(CEK_AZ-gemiAz)*g;ay=UP+60+(720-UP-60)*g;
+  const g=basti?1-yum((u-2.6)/4):yum((t-14.2)/4);az=gemiAz+(CEK_AZ-gemiAz)*g;ay=UP+60+(720-UP-60)*g;
   faz="tek";yer="bas";takiliK=cek_=vardi=false;kInis=vYuk=al=al2=null;bindi={s:0,r:0};aci=hedef=ilkAci;
   window.girisKapi=!basti&&T>21.2&&T<24.6;
-  window.kapakAc=basti?kapakD(u-16.1):Math.max(kapakD(t-2.6),.5*(cl01((T-18.6)/.9,0,1)-cl01((T-20.8)/1,0,1)));draw();
+  window.kapakAc=basti?kapakD(u-16.1):Math.max(kapakD(t-2.6),.5*(cl01((T-18.6)/.9,0,1)-cl01((T-20.8)/1,0,1)));draw();kancalarCiz(null);/* halkalar ve kancalar aynı karede denizaltıyla birlikte taşınır */
   const x=basti?(u>27.5?arzuX():u>=5&&u<16.1?donus(u,rig):olSinyal(u)):t>14&&t<38?(t>22?odadaki(yol(t),Z)[0]+yuvaX():arzuX()):yuvaX()-420;
   wrap.scrollLeft=Math.max(0,(x+SOL)*K-wrap.clientWidth/2);
   if(t<2.8){kb.x=yuvaX()-620;kb.y=480}}
