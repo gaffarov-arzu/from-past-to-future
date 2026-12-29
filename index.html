@@ -2071,6 +2071,7 @@ const kapakD=v=>.5*(cl01((v-9.5)/.7,0,1)-cl01((v-11.4)/.6,0,1));
    if(t>=44.6&&yik<1){if(bozuk.style.display){bozuk.style.display="";saglam.style.display="none";kivilcim(yuvaX()+BX,SY-50,["#a855f7","#ffd000"],1.2)}
     yik=1;evYik(yik)}
   if(t>.8&&t<2.6)de("Mavi adam ayrılmaya hazırlanıyor");
+  if(!bitti){const c=odadaki(926,Z-30);duvarB.setAttribute("transform",`translate(${c[0]} ${c[1]-14})`);duvarB.lastChild.setAttribute("fill",T>=25?"#4ade80":"#d63b3b")}
   if(t>2.6&&!bitti){
    if(t<18.4)binis(mavi,x0M,t-2.6,"Mavi adam");
    if(t>14&&t<18.4)de("Mavi adam denizaltının içinde alttaki odaya gidiyor");
@@ -2081,7 +2082,6 @@ const kapakD=v=>.5*(cl01((v-9.5)/.7,0,1)-cl01((v-11.4)/.6,0,1));
      yuz(mavi,q[0],q[1],T*7,r[0]-o[0],r[1]-o[1],yumusak((k-.75)/.25))}
     else if(T<25.5){de(T<25.3?"Mavi adam duvardaki butona basıyor":"Kapak kapanıyor, su dışarı boşalıyor");rig(mavi.g,"yan",[[21,-21,1],[-5,9,1]],[[5,23,-.5],[-5,23,-.5]]);koyR(mavi,c[0],c[1])}
     else{de("Kapak kapanıyor, su dışarı boşalıyor");yuru(mavi,c[0],c[1],0,-1)}}
-   {const c=odadaki(926,Z-30);duvarB.setAttribute("transform",`translate(${c[0]} ${c[1]-14})`);duvarB.lastChild.setAttribute("fill",T>=25?"#4ade80":"#d63b3b")}
    if(t>=22&&(T<18.4||T>=26.4)){mavi.g.style.display="none";
     if(!icG.firstChild)el("g",{class:"giris",filter:"url(#fMavi)"},icG);
     const S=.82/Math.abs(sahne.getScreenCTM().inverse().multiply(oda.getScreenCTM()).a),g=icG.firstChild,x=yol(t),Y=Z-23*S,yurur=Math.abs(yol(t+.05)-x)>.5,k=cl01((t-29.5)/1.6,0,5),
