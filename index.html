@@ -228,9 +228,10 @@ parca.push([601+A[2],`<path d="${p}" fill="none" stroke="#fff" stroke-width="6.5
   {const u0=Rr+2,u1=(Rr+10+Rr+118)/2,T=ust+122,D=nk([(Rr+10+Rr+118)/2,0,ust]),
    P=(u,z,v=0)=>nk([u,v,z]),y=p=>p[0].toFixed(1)+" "+p[1].toFixed(1),
    cz=(n,w,r)=>`<path d="M${n.map(y).join("L")}" fill="none" stroke="#3a2a00" stroke-width="${w+3}" stroke-linecap="round"/><path d="M${n.map(y).join("L")}" fill="none" stroke="${r}" stroke-width="${w}" stroke-linecap="round"/>`,
-   uc=P(u1,T),dolu=yer=="arabada"||faz=="serbest"||faz=="bagli",k=P(u1,dolu?ust+79:ust+94);
-   parca.push([601+D[2],`<g pointer-events="none">${cz([P(u0,ust),P(u0,ust+76)],11,"#e0562b")}${cz([P(u0,ust+76),P(u0,T)],3.5,"#e0562b")}<rect x="${P(u0,ust+76)[0]-9}" y="${P(u0,ust+76)[1]-4}" width="18" height="8" rx="2" fill="#cfd6df" stroke="#3a2a00" stroke-width="2"/>${window.vH&&window.vH.r>0?"":`${cz([P(u0,T),P(u1+14,T)],7,"#ffc928")}${cz([P(u0,ust+76),P(u0+42,T)],4,"#ffc928")}${cz([P(u0,T+24),P(u1+14,T)],1.5,"#e8eef5")}${cz([P(u0,T+24),P(u0-26,T),P(u0,T)],2.5,"#e0562b")}<rect x="${P(u0-24,T-4)[0]-9}" y="${P(u0-24,T-4)[1]}" width="18" height="16" rx="3" fill="#56606e" stroke="#232b36" stroke-width="2"/>`}${(()=>{let V=window.vH;if(!V)return `<path d="M${y(uc)}L${y(k)}" stroke="#232b36" stroke-width="2.5"/><circle cx="${uc[0]}" cy="${uc[1]}" r="6" fill="#cfd6df" stroke="#232b36" stroke-width="2"/><path transform="translate(${y(k)})" d="M0 0v5a5 5 0 0 1-10 0v-2" fill="none" stroke="#e8eef5" stroke-width="3.5"/>`;const m=P(u0,T),h=uc[1]+((V.h??uc[1])-uc[1])*(V.r||0);
-   if(V.g)V={r:V.r,x:V.x+(uc[0]-V.x)*V.g,y:V.y+(h+k[1]-uc[1]-V.y)*V.g};
+   uc=P(u1,T),dolu=yer=="arabada"||faz=="serbest"||faz=="bagli",k=P(u1,dolu?ust+79:ust+94),
+   H0=uc[1]-60,W=window.vH?{...window.vH,r:1,h:H0+(window.vH.h-H0)*window.vH.r}:{r:1,x:uc[0],y:k[1],h:H0};
+   parca.push([601+D[2],`<g pointer-events="none">${cz([P(u0,ust),P(u0,ust+76)],11,"#e0562b")}${cz([P(u0,ust+76),P(u0,T)],3.5,"#e0562b")}<rect x="${P(u0,ust+76)[0]-9}" y="${P(u0,ust+76)[1]-4}" width="18" height="8" rx="2" fill="#cfd6df" stroke="#3a2a00" stroke-width="2"/>${W.r>0?"":`${cz([P(u0,T),P(u1+14,T)],7,"#ffc928")}${cz([P(u0,ust+76),P(u0+42,T)],4,"#ffc928")}${cz([P(u0,T+24),P(u1+14,T)],1.5,"#e8eef5")}${cz([P(u0,T+24),P(u0-26,T),P(u0,T)],2.5,"#e0562b")}<rect x="${P(u0-24,T-4)[0]-9}" y="${P(u0-24,T-4)[1]}" width="18" height="16" rx="3" fill="#56606e" stroke="#232b36" stroke-width="2"/>`}${(()=>{let V=W;if(!V)return `<path d="M${y(uc)}L${y(k)}" stroke="#232b36" stroke-width="2.5"/><circle cx="${uc[0]}" cy="${uc[1]}" r="6" fill="#cfd6df" stroke="#232b36" stroke-width="2"/><path transform="translate(${y(k)})" d="M0 0v5a5 5 0 0 1-10 0v-2" fill="none" stroke="#e8eef5" stroke-width="3.5"/>`;const m=P(u0,T),h=uc[1]+((V.h??uc[1])-uc[1])*(V.r||0);
+   if(V.g)V={r:V.r,x:V.x+(uc[0]-V.x)*V.g,y:V.y+(h+k[1]-H0-V.y)*V.g};
    const bilezik=(p,d)=>`<rect x="${p[0]-(d?8:4)}" y="${p[1]-(d?4:8)}" width="${d?16:8}" height="${d?8:16}" rx="2" fill="#cfd6df" stroke="#3a2a00" stroke-width="2"/>`,
     yatay=(a,dis)=>{const L=V.x-a[0],n=Math.min(Math.abs(L),dis),e=[a[0]+Math.sign(L)*n,h];return cz([a,[V.x,h]],4,"#ffe9a3")+(dis?cz([a,e],9,"#ffc928"):"")+bilezik(e)};
    return (V.r>0?cz([m,[m[0],h]],3.5,"#e0562b")+yatay([m[0],h],90)+cz([[m[0],h+36],[m[0]+(V.x<m[0]?-1:1)*Math.min(40,Math.abs(V.x-m[0])),h]],4,"#ffc928"):yatay(uc,0))+`<path d="M${V.x} ${h}V${V.y-14}" stroke="#232b36" stroke-width="4" fill="none"/><circle cx="${V.x}" cy="${h}" r="7" fill="#cfd6df" stroke="#232b36" stroke-width="2"/><path d="M${V.x} ${V.y-14}V${V.y-4}A7 7 0 0 1 ${V.x-14} ${V.y-4}" stroke="#ff7a00" stroke-width="5" fill="none" stroke-linecap="round"/>`})()}</g>`])}
@@ -1948,6 +1949,7 @@ function toplama(o){const{S,Z,hiz}=o,zf=o.zemin||(()=>Z),arka=document.createEle
   if(j.tip==="esya"){const e={...j,g:par(j.ciz)};esyalar.push(e);
    const s1=j.fx>=x?1:-1;yuru_(j.fx-16*s1,null,j.yazi);e.al=is("al",.55,{e,sx:s1,yazi:j.yazi});
    const s2=j.hx>=x?1:-1;yuru_(j.hx-18*s2,e,j.yazi);e.koy=is("koy",.7,{e,sx:s2,yazi:j.yazi})}
+  else if(j.tip==="varil"&&j.el){yuru_(j.el(0)[0][0]+15,null,j.yazi);o.varilIs=is("varil",3,{sx:-1,yazi:j.yazi,el:j.el});x=o.varilIs.x1=j.el(1)[0][0]+15}
   else if(j.tip==="varil"){const s=j.vx>=x?1:-1;yuru_(j.vx-30*s,null,j.yazi);o.varilIs=is("varil",1.6,{sx:s,vx:j.vx,yazi:j.yazi})}
   else if(j.tip==="sup"){const s=j.tx>=x?1:-1;yuru_(j.tx-24*s,null,j.yazi);const g=par([0,1,2,3,4,5,6].map(i=>`<ellipse cx="${i*8-24}" cy="${-2-i%3*2}" rx="${6+i%3*3}" ry="3" fill="#8d806c" opacity=".8"/>`).join(""));g.setAttribute("transform",`translate(${j.tx} ${Z})`);tozlar.push({g,s:is("sup",1.3,{sx:s,tx:j.tx,yazi:j.yazi})})}
   else if(j.tip==="paspas"){const s=j.x2>=j.x1?1:-1;yuru_(j.x1,null,j.yazi);const p=is("paspas",j.sure,{sx:s,yazi:j.yazi,su:j.su});p.x1=j.x2;x=j.x2;paspaslar.push(p)}
@@ -1955,8 +1957,10 @@ function toplama(o){const{S,Z,hiz}=o,zf=o.zemin||(()=>Z),arka=document.createEle
  const oran=(s,t)=>s?cl01((t-s.a)/(s.b-s.a),0,1):0,
   yer=t=>{const s=seg.find(s=>t<s.b)||seg[seg.length-1];return s.x0+(s.x1-s.x0)*cl01((t-s.a)/(s.b-s.a),0,1)};
  function ciz(t,fig,rig,ox=0,oy=0){
-  const s=t<0?null:seg.find(s=>t<s.b),X=t<0?o.x0:yer(t),Y=zf(X)-23*S;let yazi="",a="";
-  const comel=s&&["al","yatak","varil","koy","sup","paspas"].includes(s.tip)?(s.tip==="koy"?0:s.tip==="paspas"||s.tip==="sup"?6*S:7*S*Math.sin(Math.PI*oran(s,t))):0,
+  const s=t<0?null:seg.find(s=>t<s.b);let X=t<0?o.x0:yer(t);
+  const kal=s&&s.el?yum(cl01((oran(s,t)-.2)/.8,0,1)):0,eller_=s&&s.el?s.el(kal):null;if(eller_)X=eller_[0][0]+15;
+  const Y=zf(X)-23*S;let yazi="",a="";
+  const comel=eller_?12*S*cl01(oran(s,t)/.2,0,1)*(1-kal):s&&["al","yatak","varil","koy","sup","paspas"].includes(s.tip)?(s.tip==="koy"?0:s.tip==="paspas"||s.tip==="sup"?6*S:7*S*Math.sin(Math.PI*oran(s,t))):0,
    poz=(sx,h1,h2)=>{if(!fig)return;const rel=h=>[(h[0]-X)/(S*sx),(h[1]-Y-comel)/S,1];
     rig(fig,"yan",[rel(h1),rel(h2||[h1[0]-4*sx,h1[1]+3])],[[8,23-comel/S,-1],[-8,23-comel/S,-1]],13,12);
     fig.setAttribute("transform",`translate(${ox+X} ${oy+Y+comel}) scale(${sx*S} ${S})`)};
@@ -1978,6 +1982,7 @@ function toplama(o){const{S,Z,hiz}=o,zf=o.zemin||(()=>Z),arka=document.createEle
    if(s.tip==="yuru"){if(fig){const sx=s.x1>=s.x0?1:-1,c=Math.sin((t-s.a)*9);rig(fig,"yan",s.tasi?[[16,5,1],[12,7,1]]:[[c*9,9,1],[-c*9,9,1]],[[c*8,23,-.5],[-c*8,23,-.5]]);fig.setAttribute("transform",`translate(${ox+X} ${oy+Y}) scale(${sx*S} ${S})`)}}
    else if(s.tip==="al"){const m=yum((p-.4)/.6),b=el_(s.sx);poz(s.sx,[s.e.fx+(b[0]-s.e.fx)*m,s.e.fy+(b[1]-s.e.fy)*m])}
    else if(s.tip==="koy"){const m=yum(p),b=el_(s.sx);poz(s.sx,[b[0]+s.sx*4*m,b[1]-26*S*m*cl01((b[1]-s.e.hy)/40,0,1)])}
+   else if(eller_)poz(s.sx,eller_[0],eller_[1]);
    else if(s.tip==="varil"){const k=yum(cl01((p-.2)/.8,0,1));poz(s.sx,[s.vx-s.sx*12+s.sx*30*(1-k),Z-6-22*k])}
    else if(s.tip==="yatak")poz(s.sx,[bx+80-30*d,by-2]);
    else{const sup=s.tip==="sup",salla=Math.sin(t*(sup?10:6.5))*(sup?15:18),F=zf(X),uc=[(sup?s.tx+s.sx*3:X+s.sx*32)+salla,F-5],bas=[X+s.sx*3+salla*.3,Y-7*S+comel],
@@ -2078,7 +2083,7 @@ const sinyal=t=>{if(t<.8||t>2.6){dalga.innerHTML="";return}
 const perdeG=document.body.appendChild(document.createElement("div"));perdeG.style.cssText="position:fixed;inset:0;z-index:30;touch-action:none";
 const dugme=(t,css)=>{const b=perdeG.appendChild(document.createElement("button"));b.textContent=t;b.style.cssText="position:absolute;font-weight:800;border-radius:14px;border:3px solid #111;cursor:pointer;"+css;return b};
 /* öl sonrası sarı adamın yolu: varil → ev */
-const HIZ=75,EVX=-930,sure=()=>{const t1=5+(gX-(BX+34))/HIZ,son=t1+ust.sure;return[t1,son,son]},
+const HIZ=75,EVX=-930,sure=()=>{const t1=5+(gX-(BX+76))/HIZ,son=t1+ust.sure;return[t1,son,son]},
  solX=u=>{const[t1]=sure();return u<t1?gX-(u-5)*HIZ:ust.yer(u-t1)-1150};
 [karaG,halat,son.g,halka2,...kancalar.filter(h=>h.k=="k1"||h.k=="k2").flatMap(h=>[h.ip,h.g])].forEach(n=>n.classList.add("gizli"));
 [halka,sap,on_,kb.g,dalga,ev,oto.g].forEach(n=>n.classList.add("gizli"));
@@ -2100,9 +2105,11 @@ let icerde=false;const camUst=el("g",{"pointer-events":"none"},onD);
 const AYAKTA_=YT-84-SY,ilkAci=aci,ilkYer=yer;
 /* üstteki ev de aynı: kırık yok, yalnız dağınıklık. x: evin içindeki koordinat */
 const UZ_=YT-67,UT=YT-164,uKitap=i=>[256+i*10,UT+18+i%2*4+(18-i%2*4)/2],gV=saglam.querySelector(".gVaril"),
- ust=toplama({x0:BX+34+1150,S:.82,Z:UZ_,hiz:150,su:478,suX:-1150,suY:YER-1,zemin:x=>x>460?YER+SY:UZ_,dolap:[18,UZ_-78,40,74],yatak:[108,UZ_-33],
-  varil:k=>gV.setAttribute("transform",`translate(${BX-44*(1-k)} ${-40-3*(1-k)-24*Math.sin(k*Math.PI)}) rotate(${-92*(1-k)}) scale(.85)`),
-  isler:[{tip:"varil",vx:BX+1150,yazi:"Sarı adam devrilen varili kaldırıyor"},
+ ust=toplama({x0:BX+76+1150,S:.82,Z:UZ_,hiz:150,su:478,suX:-1150,suY:YER-1,zemin:x=>x>460?YER+SY:UZ_,dolap:[18,UZ_-78,40,74],yatak:[108,UZ_-33],
+  /* varil sag alt kosesi uzerinde doner; adam ust ucundan tutar ve dogrulttukca yaklasir */
+  varil:k=>gV.setAttribute("transform",`rotate(${90*(1-k)} ${BX+20} -21.3) translate(${BX} -40) scale(.85)`),
+  isler:[{tip:"varil",yazi:"Sarı adam devrilen varili kaldırıyor",
+    el:k=>{const a=Math.PI/2*(1-k),c=Math.cos(a),n=Math.sin(a);return[[-1.3,-30.6],[1.3,-17]].map(([x,y])=>[BX+1170+x*c-y*n,SY-21.3+x*n+y*c])}},
    {tip:"paspas",x1:500,x2:465,sure:2.8,su:true,yazi:"Yere akan suyu paspaslıyor"},
    ...[[1,335],[3,390]].map(([i,fx])=>({tip:"esya",ciz:kitapC(8,18-i%2*4,["#c0503a","#2f78b7","#3f9b5a"][i%3]),fx,fy:UZ_-5,fa:90,hx:uKitap(i)[0],hy:uKitap(i)[1],yazi:"Kitapları alıp rafa koyuyor"})),
    {tip:"esya",ciz:saatC(11),fx:298,fy:UZ_-11,fa:40,hx:366,hy:UT+28,yazi:"Saati alıp yerine asıyor"},
