@@ -715,7 +715,7 @@ const gece=el("path",{fill:"#021226",opacity:.5,mask:"url(#isikM)"},karanlik),hu
 /* tek kutu döngüsü: solda "buradan" → arabanın kancası alır → sondaki kanca indirir → görünür, solar → yine solda */
 /* kancalar fanusu her zaman tepesindeki halkadan tutar (fanus merkezine göre konum) */
 const FH={x:0,y:-108},FM=94,fanusYakin=(q,x,y)=>[0,-55,-105].some(d=>near(q,x,y+d));
-const BY=966,SY=165,basX=X0+230,yuvaX=()=>X0+(N+2)*U,kutuYeri=()=>[arzuX()+yukYer[0],ay+yukYer[1]];
+const BY=966,SY=165,basX=X0+205,yuvaX=()=>X0+(N+2)*U,kutuYeri=()=>[arzuX()+yukYer[0],ay+yukYer[1]];
 const dolum=(cx,cy,renk)=>`<g transform="translate(${cx} ${cy})"><rect x="-6" y="-21" width="12" height="42" rx="4" fill="#1f2630" stroke="#e8eef5" stroke-width="1.5"/><rect x="-4" width="8" y="19" height="0" fill="${renk}"><animate attributeName="y" values="19;-19;-19" keyTimes="0;.9;1" dur="20s" repeatCount="indefinite"/><animate attributeName="height" values="0;38;38" keyTimes="0;.9;1" dur="20s" repeatCount="indefinite"/></rect></g>`;
 /* musluk altindaki varil: agzi acik, kapagi yerde */
 function acikKutu(c){return duzKutu(c).replace(/<ellipse cy="-26"[^>]*\/>/,'<ellipse cy="-26" rx="22" ry="6" fill="#d5dde6" stroke="#2f3742" stroke-width="3"/><ellipse cy="-26" rx="17" ry="4" fill="#1f2630"/>').replace(/<circle[^>]*cy="-35"[^>]*\/>/g,"")
@@ -2007,9 +2007,9 @@ const TA=YB-30,kitapYeri=i=>[205+i*13,Z-116+i%2*5+(26-i%2*5)/2],
    {tip:"paspas",x1:185,x2:390,sure:3.2,yazi:"Yerleri paspaslıyor"},
    {tip:"yatak",tx:430,yazi:"Yorganı çekip yatağı topluyor"}]});
 bozukO.appendChild(alt.g);const altSu=alt.g.children[1];oda.insertBefore(altSu,vG);
-const BIT=29.5+alt.sure+.5,altGizli=["k1","k4","saat","ekran","yorgan"];
+const BIT=32.6+alt.sure+.5,altGizli=["k1","k4","saat","ekran","yorgan"];
 const altDurum=(dagik,t,fig,rig)=>{altGizli.aktif=dagik;statik("a",altGizli);bozukO.style.display=dagik?"":"none";
- if(!dagik){vG.setAttribute("transform",vIlk);return""}return alt.ciz(t-29.5,fig,rig)};
+ if(!dagik){vG.setAttribute("transform",vIlk);return""}return alt.ciz(t-32.6,fig,rig)};
 /* onarım: k = 0..5 */
 /* tamir aletleri: renk filtresi almasın diye adamların üstünde ayrı katmanda çizilir */
 const CEKIC='<path d="M0 4V-11" stroke="#3b2412" stroke-width="4.5" stroke-linecap="round"/><path d="M0 4V-11" stroke="#c58a45" stroke-width="2.5" stroke-linecap="round"/><rect x="-7" y="-16" width="14" height="7" rx="1.5" fill="#9aa4b2" stroke="#222" stroke-width="1.2"/>',
@@ -2095,7 +2095,8 @@ tamirB.onclick=()=>{tamirOk=true;tamirB.style.display="none"};
 const soru=el("g",{"pointer-events":"none",transform:`translate(${AX+40} ${YER-56})`},sahne);
 soru.innerHTML='<g font-size="30" font-weight="900" font-family="system-ui,sans-serif" stroke="#111" stroke-width="5" paint-order="stroke" text-anchor="middle"><text x="-11" fill="#ffd83b">?</text><text x="11" fill="#ff3b30">!</text><animateTransform attributeName="transform" type="translate" values="0 0;0 -6;0 0" dur=".35s" repeatCount="indefinite"/><animate attributeName="opacity" values="1;.25;1" dur=".3s" repeatCount="indefinite"/></g>';
 const ara=(a,b,k)=>{k=cl01(k,0,1);k=k*k*(3-2*k);return a.map((v,i)=>v+(b[i]-v)*k)};
-const yol=t=>t<23?683:t<23.8?683-27*yum((t-23)/.8):t<25.8?656:t<27.8?656-56*yum((t-25.8)/2):t<29.5?600-485*yum((t-27.8)/1.7):alt.yer(t-29.5);
+const VA=32.6; /* mavi adamın varil odasına vardığı an */
+const yol=t=>t<23?683:t<23.8?683-27*yum((t-23)/.8):t<25.8?656:t<27.8?656-56*yum((t-25.8)/2):t<VA?600-485*yum((t-27.8)/(VA-27.8)):alt.yer(t-VA);
 /* mavi adam ve ara kapı her şeyin önünde çizilir: duvarın arkasında kaybolmaz */
 const onK=el("g",{},karanlik),onD=el("g",{},karanlik);onK.appendChild(kapiG);onK.appendChild(icG);onD.appendChild(mavi.g);onD.appendChild(baglar);
 const KX=420,kum=el("g",{},onK);kum.innerHTML=`<rect x="${KX-8}" y="${Z-8}" width="16" height="8" rx="2" fill="#222" stroke="#ffb000" stroke-width="1.5"/><circle cx="${KX+3}" cy="${Z-4}" r="2.2" fill="#d63b3b"/>`;
@@ -2304,12 +2305,12 @@ const kapakD=v=>.5*(cl01((v-9.5)/.7,0,1)-cl01((v-11.4)/.6,0,1));
    if(t>=22&&(T<18.4||T>=26.4)){mavi.g.style.display="none";
     if(!icG.firstChild)el("g",{class:"giris",filter:"url(#fMavi)"},icG);
     const S=.82/Math.abs(sahne.getScreenCTM().inverse().multiply(oda.getScreenCTM()).a),g=icG.firstChild,x=yol(t),Y=Z-23*S,yurur=Math.abs(yol(t+.05)-x)>.5;
-        if(t<29.5){const f=yurur?t*8:0,c=Math.sin(f),uz=yum((t-23.8)/.6)-yum((t-25.6)/.4);rig(g,"yan",[[c*9,9,1],[-c*9+(18+c*9)*uz,9-14*uz,1]],[[c*8,23,-.5],[-c*8,23,-.5]]);g.setAttribute("transform",`translate(${x} ${Y}) scale(${-S} ${S})`)}
-    const yazi=altDurum(true,t,t>=29.5?g:null,rig);
+        if(t<VA){const f=yurur?t*8:0,c=Math.sin(f),uz=yum((t-23.8)/.6)-yum((t-25.6)/.4);rig(g,"yan",[[c*9,9,1],[-c*9+(18+c*9)*uz,9-14*uz,1]],[[c*8,23,-.5],[-c*8,23,-.5]]);g.setAttribute("transform",`translate(${x} ${Y}) scale(${-S} ${S})`)}
+    const yazi=altDurum(true,t,t>=VA?g:null,rig);
     /* iki oda arasındaki kapı: uzan, aç, geç, kapat */
     const ac=yum((t-24.5)/1.2)-yum((t-27.9)/1);
     kapiCiz(ac);onK.insertBefore(icG,ac>.9&&x>585&&x<650?kapiG:null);
-    de(yazi||(t<23?"Kapaklar kapanıyor, oda boşalıyor":t<24.5?"Kapıya uzanıyor":t<25.8?"Kapı açılıyor":t<27.9?"Diğer odaya geçiyor":t<29.5?"Varil odasına yürüyor":"Aşağısı tertemiz oldu"));}
+    de(yazi||(t<23?"Kapaklar kapanıyor, oda boşalıyor":t<24.5?"Kapıya uzanıyor":t<25.8?"Kapı açılıyor":t<27.9?"Diğer odaya geçiyor":t<VA?"Varil odasına yürüyor":"Aşağısı tertemiz oldu"));}
   }
   if(t>BIT-6){
    const adimlar=[];
