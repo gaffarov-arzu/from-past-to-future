@@ -1,13 +1,13 @@
 <!DOCTYPE html><html lang="tr"><head><meta charset="utf-8"><title>Arzu · İki Yol</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<style>html,body{margin:0;height:100%;background:#bfe3f7}body{display:flex;flex-direction:column}#kutu{flex:1;min-height:0;overflow:auto hidden}#panel{display:flex;flex-wrap:wrap;gap:8px;padding:8px;background:#fff;font:14px system-ui,sans-serif}#liste{display:contents}.m{display:flex;gap:4px;align-items:center}input,button{font:inherit;padding:4px 6px}input[type=color]{width:36px;height:30px;padding:0}input:not([type=color]){width:100px}svg.s{display:block;height:100%;min-width:100%;aspect-ratio:1650/550;font-family:system-ui,sans-serif}g:focus:not(:focus-visible){outline:none}@keyframes don{to{transform:rotate(360deg)}}@keyframes ak{to{stroke-dashoffset:-20}}@keyframes titre{to{stroke-dashoffset:-3}}@keyframes kabar{to{transform:translateY(-230px);opacity:0}}@keyframes dalga{to{transform:translateX(-40px)}}@keyframes ibre{to{transform:rotate(14deg)}}#kes{pointer-events:none}.ok{position:fixed;bottom:calc(12px + env(safe-area-inset-bottom,0px));width:48px;height:48px;border-radius:24px;border:2px solid #111;background:#fff;font-size:20px;z-index:2}#kutu{cursor:grab}</style></head><body>
+<style>html,body{margin:0;height:100%;background:#bfe3f7}body{display:flex;flex-direction:column}#kutu{flex:1;min-height:0;overflow:auto hidden}#panel{display:flex;flex-wrap:wrap;gap:8px;padding:8px;background:#fff;font:14px system-ui,sans-serif}#liste{display:contents}.m{display:flex;gap:4px;align-items:center}input,button{font:inherit;padding:4px 6px}input[type=color]{width:36px;height:30px;padding:0}input:not([type=color]){width:100px}svg.s{display:block;height:100%;min-width:100%;aspect-ratio:1650/550;font-family:system-ui,sans-serif}g:focus:not(:focus-visible){outline:none}@keyframes don{to{transform:rotate(360deg)}}@keyframes kay{from{stroke-dashoffset:34}to{stroke-dashoffset:0}}@keyframes yay{from{r:14px;opacity:.55}to{r:150px;opacity:0}}@keyframes ak{to{stroke-dashoffset:-20}}@keyframes titre{to{stroke-dashoffset:-3}}@keyframes kabar{to{transform:translateY(-230px);opacity:0}}@keyframes dalga{to{transform:translateX(-40px)}}@keyframes ibre{to{transform:rotate(14deg)}}#kes{pointer-events:none}.ok{position:fixed;bottom:calc(12px + env(safe-area-inset-bottom,0px));width:48px;height:48px;border-radius:24px;border:2px solid #111;background:#fff;font-size:20px;z-index:2}#kutu{cursor:grab}</style></head><body>
 <div id="panel"><span id="liste"></span></div>
 <div id="kutu"><svg id="sahne" class="s" viewBox="-600 -200 1650 550"><defs><g id="filtreler"></g></defs>
 <rect x="-6000" y="-22" width="12000" height="3000" fill="#6b4a35"/><rect x="-6000" y="-22" width="12000" height="18" fill="#4f9a3a"/>
 
 <g id="boru"></g><g id="variller"></g>
-<g id="kollar"></g><g id="arka" pointer-events="none"></g><g id="kes"><g id="adam"></g></g><g id="on"></g><g id="havuz" pointer-events="none"></g><g id="yagis" pointer-events="none"></g><g id="sicrama" pointer-events="none"></g>
-<g id="dugme"></g>
+<g id="arka" pointer-events="none"></g><g id="kes"><g id="adam"></g></g><g id="on"></g><g id="havuz" pointer-events="none"></g><g id="yagis" pointer-events="none"></g><g id="sicrama" pointer-events="none"></g>
+<g id="kollar"></g><g id="dugme"></g>
 <g id="gi" role="button" tabindex="0" style="cursor:pointer;display:none"><rect y="66" width="120" height="44" rx="12" fill="#fff" stroke="#111" stroke-width="3"/><text x="60" y="94" text-anchor="middle" font-size="18" font-weight="800" fill="#111">İç</text></g>
 </svg></div>
 <button class="ok" style="left:8px" data-git="-1" aria-label="sola git">◀</button><button class="ok" style="right:8px" data-git="1" aria-label="sağa git">▶</button>
@@ -17,7 +17,7 @@ const DUR="<path d=\"M-9 -5L-15 9\" fill=\"none\" stroke=\"#7fd4f5\" stroke-widt
 const $=id=>document.getElementById(id),adam=$("adam"),panel=$("panel"),sahneSvg=$("sahne");
 const T=[{id:"d",ad:"duygu",renk:"#ffd21f",x:-340,ac:0},{id:"e",ad:"düşünce",renk:"#22e866",x:220,ac:0},{id:"f",ad:"irade",renk:"#2f9bff",x:780,ac:0}];
 let ax=-470,bak=1,icinde=null,yerlesti=null,boya="d",mesgul=false,iciyor=false;
-const bul=id=>T.find(t=>t.id===id),RY=-60,VY=-118,EN=6,TABAN=-22,H=98,DELIK=.4,yuzey=t=>TABAN-H*(t.su||0);
+const bul=id=>T.find(t=>t.id===id),RY=-60,VY=-44,EN=6,TABAN=-22,H=98,DELIK=.55,yuzey=t=>TABAN-H*(t.su||0);
 const kacis=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255);
 const yazi=h=>{const[r,g,b]=rgb(h);return .3*r+.6*g+.1*b>.6?"#111":"#fff"};
@@ -26,8 +26,8 @@ const filtre=t=>`<filter id="f${t.id}" x="-30%" y="-30%" width="160%" height="16
 const cam=yol=>`<path d="${yol}" fill="none" stroke="#2f3742" stroke-width="10" opacity=".3"/><path d="${yol}" fill="none" stroke="#fff" stroke-width="8" opacity=".45"/>`;
 const sivi=(yol,renk,ek)=>`<path ${ek} d="${yol}" fill="none" stroke="${renk}" stroke-width="6" stroke-opacity=".72" pathLength="100"/>`;
 const depo=t=>{const x=t.x-240,dalga=`M${x-40} 86`+" q10 -7 20 0 t20 0".repeat(15)+" V350 H"+(x-40)+"Z";
- return`<clipPath id="ic${t.id}"><rect x="${x}" y="68" width="480" height="270" rx="30"/></clipPath><g clip-path="url(#ic${t.id})"><path d="${dalga}" fill="${t.renk}" style="animation:dalga .6s linear infinite"/>${sonsuz(t)}</g>`};
-const boruCiz=t=>{const a=t.x-88,alt=`M${a} 130V${VY}`,dik=`M${a} ${VY}V-150`,ust=`M${a} -150Q${a} -166 ${a+16} -166H${t.x-14}Q${t.x} -166 ${t.x} -152V-142`;
+ return`<clipPath id="ic${t.id}"><rect x="${x}" y="68" width="480" height="236" rx="30"/></clipPath><g clip-path="url(#ic${t.id})"><path d="${dalga}" fill="${t.renk}" style="animation:dalga .6s linear infinite"/>${sonsuz(t)}</g>${damar(t)}`};
+const boruCiz=t=>{const a=t.x-110,alt=`M${a} 130V${VY}`,dik=`M${a} ${VY}V-150`,ust=`M${a} -150Q${a} -166 ${a+16} -166H${t.x-14}Q${t.x} -166 ${t.x} -152V-142`;
  return depo(t)+`<rect x="${a-16}" y="61" width="32" height="12" rx="3" fill="#b8c2cf" stroke="#2f3742" stroke-width="2"/>`+cam(alt)+cam(`M${a} ${VY}V-150Q${a} -166 ${a+16} -166H${t.x-14}Q${t.x} -166 ${t.x} -152V-142`)+sivi(alt,t.renk,"")+sivi(dik,t.renk,`id="dik${t.id}" stroke-dasharray="0 200"`)+sivi(ust,t.renk,`id="akis${t.id}" stroke-dasharray="0 200"`)
  +`<rect x="${t.x-9}" y="-144" width="18" height="8" rx="2" fill="#b8c2cf" stroke="#2f3742" stroke-width="2"/>`};
 /* sıvının vanadan musluk ucuna ilerlemesi ve kapanınca boşalması */
@@ -40,16 +40,18 @@ function akis(t,dt){const k=t.ac/100,v=40+180*k;t.dik??=0;t.bas??=0;t.son??=0;
 /* cam havuz: dolar, delik seviyesinin üstündeki su musluktan akar (Torricelli: hız ~ √yükseklik) */
 function havuz(t,dt){t.su??=0;const giren=t.ac&&t.bas>=100?.1*t.ac/100:0,bas=Math.max(0,t.su-DELIK),v=bas>0?(t.bos||0)/100*Math.sqrt(bas+.004):0;
  t.su=Math.min(1,t.su+giren*dt);if(v)t.su=Math.max(DELIK,t.su-.11*v*dt);
- const x=t.x,y=yuzey(t),dy=TABAN-H*DELIK,x0=x+86;let h="";
+ const x=t.x,y=yuzey(t),dy=TABAN-H*DELIK,x0=x+96;let h="";
  if(t.su>0)h+=`<rect x="${x-68}" y="${y}" width="136" height="${TABAN-y}" fill="${t.renk}" opacity=".5"/><path d="M${x-68} ${y}h136" stroke="${t.renk}" stroke-width="3"/>`;
  h+=`<rect x="${x-70}" y="${TABAN-H-4}" width="140" height="${H+4}" fill="#fff" opacity=".12"/><path d="M${x-70} ${TABAN-H-4}V${TABAN}H${x+70}V${TABAN-H-4}" fill="none" stroke="#3d5a73" stroke-width="4" stroke-linejoin="round"/><path d="M${x-60} ${TABAN-H+8}V${TABAN-12}" stroke="#fff" stroke-width="5" opacity=".5"/>`;
- h+=`<path d="M${x+70} ${dy}H${x+74}M${x+82} ${dy}H${x0}" stroke="#7d8a99" stroke-width="9"/><path d="M${x+70} ${dy}H${x+74}M${x+82} ${dy}H${x0}" stroke="${t.renk}" stroke-width="${EN}"/>`;
+ const boru=`M${x+70} ${dy}H${x+88}Q${x+96} ${dy} ${x+96} ${dy+8}`;
+ h+=`<path d="${boru}V-46" fill="none" stroke="#7d8a99" stroke-width="10"/><path d="${boru}V-46" fill="none" stroke="#fff" stroke-width="7" opacity=".7"/>`;
+ if(t.su>=DELIK-.01)h+=`<path d="${boru}V-56" fill="none" stroke="${t.renk}" stroke-width="${EN}"/>`;
+ h+=`<rect x="${x0-7}" y="-62" width="14" height="12" rx="2" fill="#b8c2cf" stroke="#2f3742" stroke-width="2"/>`;
  const k=kovaci(t,dt,v,x0);
- if(v){const uzak=Math.max(3,150*v*.285),son=k.altta?k.su:TABAN,ux=k.altta?uzak:uzak*1.5;
-  h+=`<path d="M${x0} ${dy}Q${x0+ux*.7} ${dy} ${x0+ux} ${son}" fill="none" stroke="${t.renk}" stroke-width="${Math.max(1.5,EN*Math.min(1,v/.77))}" stroke-linecap="round"/>`;
-  if(k.altta)h+=`<ellipse cx="${x0+ux}" cy="${son}" rx="${3+5*v}" ry="1.6" fill="#fff" opacity=".7"/>`;
-  else h+=`<ellipse cx="${x0+ux}" cy="-20" rx="${8+22*v}" ry="4" fill="${t.renk}"/>`}
- if(t.su>=1&&giren)for(const d of[-73,73])h+=`<path d="M${x+d} ${TABAN-H-2}V-20" stroke="${t.renk}" stroke-width="4"/>`;
+ if(v){const son=k.altta?k.su:-21,w=Math.max(1.5,EN*Math.min(1,v/.67));
+  h+=`<path d="M${x0} -56V${son}" stroke="${t.renk}" stroke-width="${w}" stroke-linecap="round"/><ellipse cx="${x0}" cy="${son}" rx="${4+10*v}" ry="2.5" fill="${k.altta?"#fff":t.renk}" opacity=".75"/>`}
+ if(t.su>=.99&&giren)for(const d of[-73,73]){h+=`<path d="M${x+d-Math.sign(d)*3} ${TABAN-H-3}q${Math.sign(d)*6} 0 ${Math.sign(d)*5} 10V-21" fill="none" stroke="${t.renk}" stroke-width="5" stroke-linecap="round"/>`;dokul(x+d,-24,t.renk,dt*18)}
+ if(v&&!k.altta)dokul(x0,-24,t.renk,dt*22);
  return h+k.svg}
 /* kovayla gelen insan: gel → musluğun altında doldur → dolu kovayla git → sıradaki gelir */
 const GOMLEK=["#e4572e","#7b4fc9","#f2f2f2","#e09f1f","#1f9d8a","#d6458b","#333c57"],TEN=["#f2c9a0","#c98d5f","#e8b48a","#8d5a3b","#f6d7bd"];
@@ -60,13 +62,13 @@ function insan(t,x,b,yon,yurur,no,dolu,op,geri){const adim=yurur?7*Math.sin(x/6)
  /* kova yerden aynı yükseklikte kalır, yalnız insanın boyu değişir */
  return`<g opacity="${op}" transform="translate(0 ${geri?-7:0})"><g transform="translate(${x} -22) scale(${boy}) translate(${-x} 22)">`+uzuv(x,-37,x+adim,-22,-yon,16,"#24486d",5)+uzuv(x,-37,x-adim,-22,-yon,16,"#2f5d8c",5)
  +`<path d="M${x} -37V-52" stroke="${r}" stroke-width="13" stroke-linecap="round"/><circle cx="${x}" cy="-65" r="7.5" fill="${ten}"/>`+bas+`</g>`+kova+uzuv(x,-50,b,-49,1,22,r,6)+`</g>`}
-function kovaci(t,dt,v,x0){const uc=t.x+300,i=T.indexOf(t);t.k??={x:uc-40+i*30,dolu:0,s:"gel",no:i,bx:x0+18,sure:0};t.giden??=[];let k=t.k;
- if(v)k.bx=x0+Math.max(3,150*v*.285);
- const hedef=k.bx+18;
+function kovaci(t,dt,v,x0){const uc=t.x+300,i=T.indexOf(t);t.k??={x:uc-40+i*30,dolu:0,s:"gel",no:i,bx:x0,sure:0};t.giden??=[];let k=t.k;
+ k.bx=x0;
+ const hedef=k.bx+18+(t.yol?52:0);
  if(k.s==="gel"){k.x=Math.max(hedef,k.x-55*dt);if(k.x===hedef)k.s="dol"}
  else{ /* akış değişince kovayı sıçratmadan, yavaşça altına kaydırır */
-  if(k.s!=="cek")k.x+=Math.max(-25*dt,Math.min(25*dt,hedef-k.x));
-  if(k.s==="dol"){if(v&&Math.abs(k.x-hedef)<6)k.dolu=Math.min(1,k.dolu+.3*v*dt);if(k.dolu>=1){k.s="bekle";k.sure=0}}
+  if(k.s!=="cek")k.x+=Math.max(-60*dt,Math.min(60*dt,hedef-k.x));
+  if(k.s==="dol"){if(v&&!t.yol&&Math.abs(k.x-hedef)<6)k.dolu=Math.min(1,k.dolu+.3*v*dt);if(k.dolu>=1){k.s="bekle";k.sure=0}}
   else if(k.s==="bekle"){k.sure+=dt;if(k.sure>.5){k.s="cek";k.sure=0}}
   else{k.sure+=dt;if(k.sure>=.7){t.giden.push({x:k.x,no:k.no});k=t.k={x:uc,dolu:0,s:"gel",no:k.no+3,bx:k.bx,sure:0}}}}
  let svg="";
@@ -75,29 +77,54 @@ function kovaci(t,dt,v,x0){const uc=t.x+300,i=T.indexOf(t);t.k??={x:uc-40+i*30,d
  /* dolu kovayı kaldırıp öbür yanına alır */
  const c=k.s==="cek"?yum(cl(k.sure/.7)):0;
  svg+=insan(t,k.x,k.x-18+36*c,c>.5?1:-1,k.s==="gel",k.no,k.dolu,cl((uc-k.x)/30),false);
- const altta=k.s!=="gel"&&c<.3;
+ const altta=k.s!=="gel"&&c<.3&&Math.abs(k.x-k.bx-18)<8;
+ /* kovadan taşan ve yürürken dökülen damlalar */
+ if(k.s==="bekle"&&v&&altta)dokul(k.x-18,-42,t.renk,dt*14);
+ for(const g of t.giden)dokul(g.x+18,-40,t.renk,dt*3);
  return{svg,altta,su:-23-18*k.dolu}}
-/* sürgülü musluk: çubuğu ne kadar geri çekersen suya o kadar yer açılır */
-const CEK=40,KOL={ac:{ad:"boru"},bos:{ad:"havuz"}};
-const sap=(x,y)=>`<circle cx="${x}" cy="${y}" r="7" fill="#d63b3b" stroke="#111" stroke-width="2"/><circle cx="${x}" cy="${y}" r="20" fill="transparent"/>`;
+/* kollu vana: adam kırmızı tutamağı eliyle çevirir. kapalı = yatay, açık = aşağı */
+const KOL={ac:{ad:"boru vanası"},bos:{ad:"havuz vanası"}};
+const kavra=(t,tur,a)=>{const ac=tur==="ac",[px,py]=ac?[t.x-110,VY]:[t.x+96,-56],L=ac?16:11,q=a/100*(ac?1.4:1.1);return[px,py,px+(ac?-1:1)*L*Math.cos(q),py+L*Math.sin(q)]};
 const yuzde=(x,y,a)=>`<text x="${x}" y="${y}" text-anchor="middle" font-size="12" font-weight="800" fill="#111" stroke="#fff" stroke-width="3" paint-order="stroke">${a?"%"+a:"kapalı"}</text>`;
-function surgu(t,tur){const a=t[tur]||0,oran=a/100;
- if(tur==="ac"){const x=t.x-88,c=10*oran,p=x-5-c;return`<rect x="${x-5}" y="${VY-7}" width="10" height="14" fill="${t.renk}" stroke="#2f3742" stroke-width="1.5"/><rect x="${p}" y="${VY-6}" width="10" height="12" fill="#8e9aab" stroke="#111" stroke-width="1.5"/><path d="M${p} ${VY}h-20" stroke="#111" stroke-width="3"/>`+sap(p-26,VY)+yuzde(p-26,VY+22,a)}
- const x=t.x+78,dy=TABAN-H*DELIK,c=EN*oran,p=dy-4-c;return`<rect x="${x-4}" y="${dy-5}" width="8" height="10" fill="${t.renk}" stroke="#2f3742" stroke-width="1.5"/><rect x="${x-4}" y="${p}" width="8" height="8" fill="#8e9aab" stroke="#111" stroke-width="1.5"/><path d="M${x} ${p}v-20" stroke="#111" stroke-width="3"/>`+sap(x,p-26)+yuzde(x,dy+22,a)}
-const kolCiz=(t,tur)=>`<g data-kol="${tur}" data-id="${t.id}" id="kol${tur}${t.id}" role="slider" tabindex="0" aria-label="${KOL[tur].ad} sürgüsü" aria-valuemin="0" aria-valuemax="100" style="cursor:${tur==="ac"?"ew":"ns"}-resize;touch-action:none"></g>`;
+function surgu(t,tur){const a=t[tur]||0,[px,py,gx,gy]=kavra(t,tur,a),ac=tur==="ac",r=ac?6:4;
+ return`<path d="M${px} ${py}L${gx} ${gy}" stroke="#111" stroke-width="${ac?6:4}" stroke-linecap="round"/><circle cx="${px}" cy="${py}" r="${ac?4:3}" fill="#8e9aab" stroke="#111" stroke-width="1.5"/><circle cx="${gx}" cy="${gy}" r="${r}" fill="#d63b3b" stroke="#111" stroke-width="1.5"/>`+(t.tut===tur?`<circle cx="${gx}" cy="${gy}" r="3.2" fill="#f2c9a0" stroke="#7a4a2a" stroke-width=".8"/>`:"")+`<circle cx="${gx}" cy="${gy}" r="16" fill="transparent"/>`+(ac?yuzde(px-8,-8,a):yuzde(px-6,-84,a))}
+const kolCiz=(t,tur)=>`<g data-kol="${tur}" data-id="${t.id}" id="kol${tur}${t.id}" role="button" tabindex="0" aria-label="${KOL[tur].ad}" style="cursor:pointer"></g>`;
 function ayarla(t,tur,d){t[tur]=Math.round(100*cl(d/100));const g=$("kol"+tur+t.id);
- g.innerHTML=surgu(t,tur);g.setAttribute("aria-valuenow",t[tur]);
+ g.innerHTML=surgu(t,tur);
  if(tur==="ac"){const r=panel.querySelector(`[data-ac="${t.id}"]`);if(r)r.value=t.ac}}
-/* sonsuz spiral: rezervuar hiç tükenmez */
-const sonsuz=t=>{let d="M0 0";for(let a=.2;a<=25;a+=.2){const r=3.4*a;d+=`L${(r*Math.cos(a)).toFixed(1)} ${(r*Math.sin(a)).toFixed(1)}`}
- return`<g transform="translate(${t.x} 215)" fill="none" stroke="#111" opacity=".45" stroke-linecap="round"><g style="animation:don 5s linear infinite reverse"><path d="${d}" stroke-width="5"/></g></g><text x="${t.x+160}" y="236" text-anchor="middle" font-size="72" font-weight="800" fill="#111" opacity=".55">∞</text>`};
+/* vana komutları sıraya girer; adam gidip eliyle yapar */
+const sira=[];let calisiyor=false;
+function komut(id,tur,deger){const i=sira.findIndex(c=>c.id===id&&c.tur===tur);if(i>=0)sira.splice(i,1);sira.push({id,tur,deger});calistir()}
+async function calistir(){if(calisiyor||mesgul)return;calisiyor=true;
+ while(sira.length){const{id,tur,deger}=sira.shift(),t=bul(id);
+  if(icinde)await bas(icinde);
+  mesgul=true;dugmeler();
+  const a0=t[tur]||0,yon=tur==="ac"?1:-1,
+   poz=a=>{const[,,gx,gy]=kavra(t,tur,a),x=gx-yon*9,y=-41+Math.max(0,gy+40)*.4;return[x,y,x-yon*5,y+8,gx,gy,x-6,-22,x+5,-22]};
+  if(tur==="bos")t.yol=true;
+  await yuru(poz(a0)[0]);await don(dur(ax),yon);
+  await sure(350,k=>ciz(karis(dur(ax),poz(a0),yum(k)),yon));
+  t.tut=tur;
+  await sure(900,k=>{const a=a0+(deger-a0)*yum(k);ayarla(t,tur,a);ciz(poz(a),yon)});
+  t.tut=null;ayarla(t,tur,deger);
+  const x=poz(deger)[0];await sure(300,k=>ciz(karis(poz(deger),dur(x),yum(k)),yon));
+  ax=x;bak=yon;
+  if(tur==="bos")await yuru(t.x+170);
+  t.yol=false;mesgul=false;dugmeler()}
+ calisiyor=false}
+/* sonsuz kaynak: derinden gelen kanal rezervuarın ortasına sıvı basar, dalgalar dışa yayılır */
+const sonsuz=t=>{const x=t.x;
+ return`<g fill="none" stroke="#000">${[0,1,2,3].map(i=>`<circle cx="${x}" cy="304" r="14" stroke-width="4" style="animation:yay 3.2s linear ${-i*.8}s infinite"/>`).join("")}</g>`};
+/* derindeki sonsuz kaynaktan rezervuarın ortasına gelen damar */
+const damar=t=>{const x=t.x,d=`M${x-48} 600Q${x-18} 420 ${x-18} 340V300H${x+18}V340Q${x+18} 420 ${x+48} 600Z`;
+ return`<path d="${d}" fill="${t.renk}"/>${[-9,0,9].map(a=>`<path d="M${x+a} 420V${a?292:276}" fill="none" stroke="#000" opacity=".25" stroke-width="5" stroke-linecap="round" stroke-dasharray="22 12" style="animation:kay .6s linear infinite"/>`).join("")}<ellipse cx="${x}" cy="300" rx="21" ry="6" fill="${t.renk}"/>`};
 function sahne(){
  $("filtreler").innerHTML=T.map(filtre).join("");
  $("boru").innerHTML=T.map(boruCiz).join("");
  if(bul(boya))adam.setAttribute("filter",`url(#f${boya})`);else adam.removeAttribute("filter");
   sahneSvg.setAttribute("viewBox","-600 -200 1650 550");
   dugmeler();
- $("arka").innerHTML=T.map(t=>merdiven(t.x-138,t.x-66,-134)+merdiven(t.x-62,t.x-62,-128)).join("");
+ $("arka").innerHTML=T.map(t=>merdiven(t.x-80,t.x-80,-134)+merdiven(t.x-62,t.x-62,-128)).join("");
  $("kollar").innerHTML=T.map(t=>kolCiz(t,"ac")+kolCiz(t,"bos")).join("");
  for(const t of T){ayarla(t,"ac",t.ac||0);ayarla(t,"bos",t.bos||0)}}
 function dugmeler(){
@@ -106,8 +133,9 @@ function dugmeler(){
  if(icinde)i.setAttribute("transform",`translate(${bul(icinde).x-25} 0)`);}
 function liste(){$("liste").innerHTML=T.map(t=>`<span class="m"><label>Renk <input type="color" value="${t.renk}" data-renk="${t.id}"></label><label>İsim <input value="${kacis(t.ad)}" data-ad="${t.id}" maxlength="14"></label><label>Musluk <input type="range" min="0" max="100" step="5" value="${t.ac}" data-ac="${t.id}"></label></span>`).join("")}
 panel.oninput=e=>{const d=e.target.dataset,t=bul(d.renk||d.ad||d.ac);if(!t)return;
- if(d.ac){ayarla(t,"ac",+e.target.value);return}
+ if(d.ac)return;
  if(d.renk){t.renk=e.target.value;sahne()}else t.ad=e.target.value};
+panel.onchange=e=>{const id=e.target.dataset.ac;if(id)komut(id,"ac",+e.target.value)};
 /* musluk suyu: her musluğun kendi damlaları var. hiz: 0 kapalı, 1 açık, 2 hızlı */
 const AGIZ=-136,G=420,ARA=[0,1.1,.3];
 const sekil="M0 -9Q5 -1 5 2a5 5 0 0 1 -10 0Q-5 -1 0 -9Z";
@@ -167,13 +195,14 @@ const yum=k=>k*k*(3-2*k);
 /* olduğu yerde dönme */
 async function don(p,yeni){if(bak===yeni)return;await sure(260,k=>{const c=-Math.cos(Math.PI*k);ciz(p,yeni*(Math.abs(c)<.15?(c<0?-.15:.15):c))});bak=yeni}
 /* sıçrayan su ve yerdeki birikinti */
+function dokul(x,y,renk,olasilik){if(Math.random()<olasilik)damlalar.push({x,y,vx:(Math.random()-.5)*90,vy:-Math.random()*35,r:1.5+Math.random()*1.8,renk})}
 const damlalar=[],golller=[];
 function sicrat(v){const yan=Math.random()<.5?-1:1;damlalar.push({x:v.x+yan*(16+Math.random()*7),y:RY-1,vx:yan*(25+Math.random()*60),vy:-30-Math.random()*90,r:2+Math.random()*3,renk:v.renk})}
 let son,t0;requestAnimationFrame(function kare(n){t0??=n;const dt=Math.min(.05,(n-(son??n))/1000);son=n;const t=n/1000;
  let h="";for(let i=damlalar.length-1;i>=0;i--){const d=damlalar[i];d.vy+=420*dt;d.x+=d.vx*dt;d.y+=d.vy*dt;
-  if(d.y>=-21){damlalar.splice(i,1);let g=golller.find(g=>g.renk==d.renk&&Math.abs(g.x-d.x)<16&&n-g.t<2500);if(g){g.r=Math.min(24,g.r+1.6);g.t=n}else golller.push({x:d.x,r:6,t:n,renk:d.renk});continue}
+  if(d.y>=-21){damlalar.splice(i,1);let g=golller.find(g=>g.renk==d.renk&&Math.abs(g.x-d.x)<16&&n-g.t<900);if(g){g.r=Math.min(24,g.r+1.6);g.t=n}else golller.push({x:d.x,r:6,t:n,renk:d.renk});continue}
   h+=`<circle cx="${d.x}" cy="${d.y}" r="${d.r}" fill="${d.renk}"/>`}
- let y="";for(let i=golller.length-1;i>=0;i--){const g=golller[i],k=cl((n-g.t-2000)/3500);if(k==1){golller.splice(i,1);continue}y+=`<ellipse cx="${g.x}" cy="-20" rx="${g.r*(1-.6*k)}" ry="${4*(1-.6*k)}" fill="${g.renk}" opacity="${.85*(1-k)}"/>`}
+ let y="";for(let i=golller.length-1;i>=0;i--){const g=golller[i],k=cl((n-g.t-600)/1200);if(k==1){golller.splice(i,1);continue}y+=`<ellipse cx="${g.x}" cy="-20" rx="${g.r*(1-.6*k)}" ry="${4*(1-.6*k)}" fill="${g.renk}" opacity="${.85*(1-k)}"/>`}
  $("sicrama").innerHTML=y+h;
  $("yagis").innerHTML=T.map(t=>(akis(t,dt),damla(t,dt))).join("");
  $("havuz").innerHTML=T.map(t=>havuz(t,dt)).join("");
@@ -204,10 +233,10 @@ function icCiz(v,a){ciz(a.p,-1);const[x,y]=a.el;let h="";
  adam.insertAdjacentHTML("beforeend",h)}
 async function ic(){if(mesgul||!icinde)return;const v=bul(icinde);mesgul=iciyor=true;dugmeler();
  await sure(2800,q=>icCiz(v,icPoz(v,q)));
- ciz(yuzPoz(v,0),-1);mesgul=iciyor=false;dugmeler()}
+ ciz(yuzPoz(v,0),-1);mesgul=iciyor=false;dugmeler();calistir()}
 const sure=(ms,f)=>new Promise(r=>{let b;requestAnimationFrame(function a(n){b??=n;const k=cl((n-b)/ms);f(k);k<1?requestAnimationFrame(a):r()})});
 const yuru=async(x)=>{const x0=ax,L=Math.abs(x-x0),yon=x<x0?-1:1;
- if(L>1){await don(dur(x0),yon);const S=L/Math.max(1,Math.round(L/13));await sure(L/50*1000,k=>ciz(yuruPoz(x0+(x-x0)*k,L*k,yon,S),yon));ciz(dur(x),yon)}ax=x};
+ if(L>1){await don(dur(x0),yon);const S=L/Math.max(1,Math.round(L/13));await sure(L/90*1000,k=>ciz(yuruPoz(x0+(x-x0)*k,L*k,yon,S),yon));ciz(dur(x),yon)}ax=x};
 /* merdiven: (x0,-22) ayağından (x1,ust) tepesine */
 function merdiven(x0,x1,ust){const n=(-22-ust)/8.7,dx=(x1-x0)/n;let h="";
  for(let i=1;i<n;i++)h+=`M${x0+dx*i-7} ${-22-8.7*i}h14`;
@@ -218,25 +247,27 @@ const yuzY=t=>Math.min(-41,yuzey(t)+1);
 function yuzPoz(v,zaman){const x=v.x,y=yuzY(v)+(y0=>y0<-41?1.8*Math.sin(zaman*3):0)(yuzY(v)),c=Math.sin(zaman*5);
  if(yuzY(v)>=-41)return dur(x);
  return[x,y,x-13,y-2+3*c,x+13,y-2-3*c,x-5-3*c,y+19,x+5+3*c,y+19]}
-/* basamak basamak tırmanış: çapraz el ve ayak sırayla ilerler. u = ayağın basamağı */
-function merPoz(x0,dx,u,yon,ara){const nokta=(r,kalk)=>[x0+dx*r-yon*kalk,-22-8.7*r],
- adim=(faz,ek)=>{const q=u+faz,n=Math.floor(q),m=cl((q-n)*2),r=Math.max(0,n+yum(m)-faz)+ek;return nokta(r,3*Math.sin(Math.PI*m))},
- [mx,my]=nokta(u,0);
- return[mx-yon*ara,my-16,...adim(.5,2),...adim(0,2),...adim(0,0),...adim(.5,0)]}
+/* tırmanış: çapraz el ve ayak birlikte iki basamak çıkar, diğer çift basamakta tutunur */
+function merPoz(lx,u,yon){const r=faz=>{const c=u/2+faz,n=Math.floor(c),m=cl((c-n)*2);return[Math.max(0,2*(n+yum(m))-2*faz),Math.sin(Math.PI*m)]},
+ nok=([b,h],ek,cek)=>[lx-yon*cek*h,-22-8.7*(b+ek)],A=r(0),B=r(.5),x=lx-yon*9,y=-39-8.7*u;
+ return[x,y,...nok(A,3,4),...nok(B,3,4),...nok(B,0,5),...nok(A,0,5)]}
 const karis=(a,b,k,kavis=0)=>a.map((n,i)=>n+(b[i]-n)*k-(i%2?kavis*Math.sin(Math.PI*k):0));
-const TEPEU=10,dis=(v,u)=>merPoz(v.x-138,72/(112/8.7),u,1,2),icm=(v,u)=>merPoz(v.x-62,0,u,-1,7),
+const TEPEU=10,dis=(v,u)=>merPoz(v.x-80,u,1),icm=(v,u)=>merPoz(v.x-62,u,-1),
  suU=v=>Math.max(0,Math.min(TEPEU,(-22-yuzY(v)-16)/8.7));
 const gec=(ms,a,b,yon,kavis)=>sure(ms,k=>ciz(karis(a(),b(),k,kavis),yon));
-async function tirmanis(v,u0,u1,poz,yon){await sure(Math.max(300,Math.abs(u1-u0)*230),k=>ciz(poz(v,u0+(u1-u0)*k),yon))}
+async function tirmanis(v,u0,u1,poz,yon){await sure(Math.max(300,Math.abs(u1-u0)*260),k=>ciz(poz(v,u0+(u1-u0)*k),yon))}
 const kenar1=v=>[v.x-73,-134,v.x-66,-132,v.x-62,-128,v.x-76,-116,v.x-64,-126],
  kenar2=v=>[v.x-65,-134,v.x-72,-128,v.x-62,-128,v.x-62,-116,v.x-57,-119];
+/* dışarıdayken camın önünde, havuzun içindeyken camın arkasında */
+const katman=icerde=>{$(icerde?"havuz":"kollar").before($("kes"));$("kes").style.filter=icerde?"":"drop-shadow(0 0 1px #111) drop-shadow(0 0 1px #111)"};
 async function bas(k){const v=bul(k);if(!v)return;if(mesgul||icinde&&icinde!==k)return;mesgul=true;dugmeler();
- const yer=v.x-148;
+ const yer=v.x-94;
  if(!icinde){await yuru(yer);await don(dur(ax),1);icinde=k;
   await gec(350,()=>dur(yer),()=>dis(v,0),1,0);
   await tirmanis(v,0,TEPEU,dis,1);
   await gec(450,()=>dis(v,TEPEU),()=>kenar1(v),1,3);
   await gec(350,()=>kenar1(v),()=>kenar2(v),1,3);
+  katman(true);
   await gec(450,()=>kenar2(v),()=>icm(v,TEPEU),-1,0);
   await tirmanis(v,TEPEU,suU(v),icm,-1);
   await gec(800,()=>icm(v,suU(v)),()=>yuzPoz(v,0),1,6);
@@ -246,13 +277,14 @@ async function bas(k){const v=bul(k);if(!v)return;if(mesgul||icinde&&icinde!==k)
   await gec(800,()=>yuzPoz(v,0),()=>icm(v,u),-1,6);
   await tirmanis(v,u,TEPEU,icm,-1);
   await gec(450,()=>icm(v,TEPEU),()=>kenar2(v),-1,0);
+  katman(false);
   await gec(350,()=>kenar2(v),()=>kenar1(v),1,3);
   await gec(450,()=>kenar1(v),()=>dis(v,TEPEU),1,3);
   await tirmanis(v,TEPEU,0,dis,1);
   await gec(350,()=>dis(v,0),()=>dur(yer),1,0);
   icinde=null;ax=yer;ciz(dur(ax),-1);bak=-1}
- bak=icinde?1:-1;mesgul=false;dugmeler()}
-ciz(dur(ax),1);liste();sahne();
+ bak=icinde?1:-1;mesgul=false;dugmeler();calistir()}
+ciz(dur(ax),1);liste();sahne();katman(false);
 $("gi").onclick=ic;$("gi").onkeydown=e=>{if(e.key=="Enter")ic()};
 const gir=e=>{const g=e.target.closest("[data-gir]");if(g)bas(g.dataset.gir)};
 $("dugme").onclick=gir;$("dugme").onkeydown=e=>{if(e.key==="Enter")gir(e)};
@@ -261,13 +293,10 @@ new ResizeObserver(genislet).observe(kutu);genislet();
 kutu.addEventListener("wheel",e=>{if(Math.abs(e.deltaY)>Math.abs(e.deltaX))kutu.scrollLeft+=e.deltaY},{passive:true});
 for(const b of document.querySelectorAll("[data-git]"))b.onclick=()=>kutu.scrollBy({left:b.dataset.git*Math.min(kutu.clientWidth*.8,kutu.clientHeight*1.7),behavior:"smooth"});
 let tut=null;
-const nokta=e=>new DOMPoint(e.clientX,e.clientY).matrixTransform(sahneSvg.getScreenCTM().inverse());
-const surukle=e=>{const p=nokta(e),fark=tut.tur==="ac"?tut.x-p.x:tut.y-p.y;ayarla(tut.t,tut.tur,tut.v+100*fark/CEK)};
-$("kollar").addEventListener("touchstart",e=>e.preventDefault(),{passive:false});
-kutu.addEventListener("pointerdown",e=>{const g=e.target.closest("[data-kol]");
- if(g){e.preventDefault();const t=bul(g.dataset.id),tur=g.dataset.kol,p=nokta(e);tut={t,tur,x:p.x,y:p.y,v:t[tur]||0}}
- else if(e.pointerType==="mouse"&&!e.target.closest("[role=button]"))tut={kay:e.clientX+kutu.scrollLeft}});
-addEventListener("pointermove",e=>{if(!tut)return;if(tut.t)surukle(e);else kutu.scrollLeft=tut.kay-e.clientX});
+const vana=e=>{const g=e.target.closest("[data-kol]");if(g){const t=bul(g.dataset.id),tur=g.dataset.kol;komut(t.id,tur,t[tur]?0:100)}return g};
+$("kollar").onclick=vana;
+$("kollar").onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();vana(e)}};
+kutu.addEventListener("pointerdown",e=>{if(e.pointerType==="mouse"&&!e.target.closest("[role=button]"))tut={kay:e.clientX+kutu.scrollLeft}});
+addEventListener("pointermove",e=>{if(tut)kutu.scrollLeft=tut.kay-e.clientX});
 addEventListener("pointerup",()=>tut=null);addEventListener("pointercancel",()=>tut=null);
-$("kollar").onkeydown=e=>{const g=e.target.closest("[data-kol]"),d={ArrowUp:5,ArrowDown:-5,ArrowLeft:5,ArrowRight:-5}[e.key];if(g&&d){e.preventDefault();const t=bul(g.dataset.id);ayarla(t,g.dataset.kol,(t[g.dataset.kol]||0)+d)}};
 </script></body></html>
