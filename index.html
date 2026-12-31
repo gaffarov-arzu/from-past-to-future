@@ -38,9 +38,11 @@ function akis(t,dt){const k=t.ac/100,v=40+180*k;t.dik??=0;t.bas??=0;t.son??=0;
  /* vana kapalıyken üstündeki dikey borudaki su kalır, yalnız yatay kısım boşalır */
  $("dik"+t.id).setAttribute("stroke-dasharray",`${t.dik} 200`);
  $("akis"+t.id).setAttribute("stroke-dasharray",`0 ${t.son} ${t.bas-t.son} 200`)}
+/* hacim hesabı (ekrandaki alanla): havuz 136×H; dolu kova 16→22 ağız, 18 yükseklik = 342. DEBI: v=1 iken saniyede akan su */
+const HAVUZ=136*98,KOVA=342,DEBI=.3*KOVA,kovaSu=d=>288*d+54*d*d,kovaSeviye=a=>(Math.sqrt(288*288+216*a)-288)/108;
 /* cam havuz: dolar, delik seviyesinin üstündeki su musluktan akar (Torricelli: hız ~ √yükseklik) */
 function havuz(t,dt){t.su??=0;const giren=t.ac&&t.bas>=100?.1*t.ac/100:0,bas=Math.max(0,t.su-DELIK),v=bas>0?(t.bos||0)/100*Math.sqrt(bas+.004):0;
- t.su=Math.min(1,t.su+giren*dt);if(v)t.su=Math.max(DELIK,t.su-.11*v*dt);
+ t.su=Math.min(1,t.su+giren*dt);if(v)t.su=Math.max(DELIK,t.su-DEBI*v*dt/HAVUZ);
  const x=t.x,y=yuzey(t),dy=TABAN-H*DELIK,x0=x+96;let h="";
  t.arka=t.su>0?`<rect x="${x-68}" y="${y}" width="136" height="${TABAN-y}" fill="${t.renk}"/>`:"";
  if(t.su>0)h+=`<rect x="${x-68}" y="${y}" width="136" height="${TABAN-y}" fill="${t.renk}" opacity=".35"/><path d="M${x-68} ${y}h136" stroke="${t.renk}" stroke-width="3"/>`;
@@ -58,7 +60,14 @@ function havuz(t,dt){t.su??=0;const giren=t.ac&&t.bas>=100?.1*t.ac/100:0,bas=Mat
  if(v){const son=k.altta?k.su:-21,w=Math.max(1.2,3*Math.min(1,v/.67));
   h+=`<path d="M${x0} -56V${son}" stroke="${t.renk}" stroke-width="${w}" stroke-linecap="round"/><ellipse cx="${x0}" cy="${son}" rx="${2+5*v}" ry="1.8" fill="${k.altta?"#fff":t.renk}" opacity=".75"/>`}
  if(v&&!k.altta)dokul(x0,-24,t.renk,dt*8);
- return h+k.svg}
+ /* kova gövdesi akışı örtmesin: su, kovanın ağzından içerideki su yüzeyine kadar üstte yeniden çizilir */
+ let ust="";
+ if(v&&k.altta){const y=k.su,w=Math.max(2,4*Math.min(1,v/.67));t.akis=((t.akis||0)+dt)%100;const f=t.akis;
+  ust=`<path d="M${x0} -56V${y}" stroke="${t.renk}" stroke-width="${w}" stroke-linecap="round"/><path d="M${x0} -56V${y}" stroke="#fff" stroke-width="${w/3}" stroke-dasharray="4 5" stroke-dashoffset="${-f*70}" opacity=".8"/>`
+   +`<ellipse cx="${x0}" cy="${y}" rx="${3+5*((f*2.5)%1)}" ry="1.6" fill="none" stroke="#fff" stroke-width="1.2" opacity="${1-(f*2.5)%1}"/>`;
+  /* yüzeyden sıçrayan damlalar */
+  for(let i=0;i<4;i++){const q=(f*3+i/4)%1,yan=i%2?1:-1;ust+=`<circle cx="${x0+yan*(2+i+4*q)}" cy="${y-7*Math.sin(Math.PI*q)}" r="1.4" fill="${t.renk}"/>`}}
+ return h+k.svg+ust}
 /* kovayla gelen insan: gel → musluğun altında doldur → dolu kovayla git → sıradaki gelir */
 const GOMLEK=["#e4572e","#7b4fc9","#f2f2f2","#e09f1f","#1f9d8a","#d6458b","#333c57"],TEN=["#f2c9a0","#c98d5f","#e8b48a","#8d5a3b","#f6d7bd"];
 /* tek iskelet: ayakta, yürürken ve arabaya binerken aynı gövde; otur 0→1 koltuğa geçiş */
@@ -85,7 +94,7 @@ function insan(t,o,x,dt,yon,{bx=null,kalkis=0,el=null,otur=0,cx=0}={}){const no=
 /* kamyonet: arka kasası solda, sürücü kapısı kabinde; geri geri gelir, ileri gider */
 const ARAC=230;
 /* [kaçıncı saniyede, ne der]; SABIR saniye sonunda vazgeçip gider */
-const SOZ=[[2,"Açsana!"],[7,"Açsana!"],[12,"Açsana artık!"]],SABIR=17,RICA="Açabilir misin lütfen?";
+const SOZ=[[2,"Açsana!"],[7,"Açsana!"],[12,"Açsana artık!"]],SABIR=17,RICA="Açabilir misin lütfen?",TESEKKUR="Teşekkür ederim!",OZUR="Özür dilerim.";
 const kovaCiz=(b,dolu,renk)=>`<path d="M${b-11} -43L${b-8} -23H${b+8}L${b+11} -43Z" fill="#e4eef6"/>`+(dolu>0?`<path d="M${b-8} -23H${b+8}L${b+8+3*dolu} ${-23-18*dolu}H${b-8-3*dolu}Z" fill="${renk}"/>`:"")+`<path d="M${b-10} -43Q${b} -54 ${b+10} -43" fill="none" stroke="#2f3742" stroke-width="2"/><path d="M${b-11} -43L${b-8} -23H${b+8}L${b+11} -43" fill="none" stroke="#2f3742" stroke-width="2.5" stroke-linejoin="round"/>`;
 const kulp=(x,kapi)=>[x+24-22*(1-.65*kapi),-49];
 function araba(x,renk,don,yuk){const teker=d=>`<circle cx="${x+d}" cy="-29" r="7" fill="#222" stroke="#fff" stroke-width="1"/><path d="M${x+d-4} -29h8M${x+d} -33v8" stroke="#aaa" stroke-width="1.5" transform="rotate(${don} ${x+d} -29)"/>`;
@@ -111,10 +120,10 @@ function tasiyici(t,k,dt,v){const cx=t.x+ARAC,ic=cx+2,yan=cx-9,kasa=cx-38,uzak=c
   case"al":yukle=oran(1.8);el_=cl(yukle/.15);if(k.sure>=1.8)gec_("musluga");break;
   /* önce döner, sonra yürür: hiç geri geri gitmez */
   case"musluga":tut=true;bak=-1;if(k.yuz<-.9&&git(musluk))gec_("dol");break;
-  case"dol":tut=true;bak=-1;git(musluk);if(v&&!t.yol&&Math.abs(k.x-musluk)<6&&k.yuz<-.9)k.dolu=Math.min(1,k.dolu+.3*v*dt);if(k.dolu>=1)gec_("bekle");
+  case"dol":tut=true;bak=-1;git(musluk);if(v&&!t.yol&&Math.abs(k.x-musluk)<6&&k.yuz<-.9)k.dolu=kovaSeviye(Math.min(KOVA,kovaSu(k.dolu)+DEBI*v*dt));if(k.dolu>=1)gec_("bekle");
    /* su akmıyorsa sabrı işler; iki musluk da açıkken, sen vanaya giderken ya da kod yazarken beklemeye devam eder */
    else if(v||t.ac&&t.bos)k.bek=0;
-   else if(!t.yol&&!$("kodKutu").open&&Math.abs(k.x-musluk)<6){k.bek=(k.bek||0)+dt;if(k.sabirsiz&&k.bek>=SABIR)gec_("cek")}
+   else if(!t.yol&&!$("kodKutu").open&&Math.abs(k.x-musluk)<6){k.bek=(k.bek||0)+dt;if(k.sabirsiz&&k.bek>=SABIR){if(k.bekler){k.sabirsiz=false;k.bek=1.5}else gec_("cek")}}
    break;
   case"bekle":tut=true;bak=-1;git(musluk);if(k.sure>.5)gec_("cek");break;
   case"cek":tut=true;if(k.sure>=.6)gec_("don");break;
@@ -141,13 +150,21 @@ function tasiyici(t,k,dt,v){const cx=t.x+ARAC,ic=cx+2,yan=cx-9,kasa=cx-38,uzak=c
  if(kasada)yuk=`<g transform="translate(0 -14)">${kovaCiz(x-20,k.dolu,t.renk)}</g>`;
  const govde=insan(t,k,k.x,dt,yon,{bx,el,otur,cx:x}),kapiSvg=kapiCiz(x,GOMLEK[k.no%7],kapi);
  const op=cl((170-k.ofs)/50)*cl((150-k.yol)/60);
- const soz=k.s!=="dol"||v?null:k.sabirsiz?SOZ.find(([bas])=>k.bek>=bas&&k.bek<bas+2)?.[1]:k.bek>=2&&(k.bek-2)%7<3?RICA:null,
-  en=soz?soz.length*3.6+10:0,
+ let soz=k.s!=="dol"||v?null:k.sabirsiz?SOZ.find(([bas])=>k.bek>=bas&&k.bek<bas+2)?.[1]:k.bek>=2&&(k.bek-2)%7<3?RICA:null;
+ /* "lütfen" diyen, su akmaya başlayınca teşekkür eder */
+ if(soz===RICA&&k.tesek!==false)k.rica=true;
+ if(k.rica&&v){k.rica=false;k.tes=0;k.laf=TESEKKUR;k.iki=false}
+ /* sabırsızların yarısı bağırdığı için özür diler: su gelince ya da gitmeden önce */
+ if(k.ozurlu&&k.sabirsiz){if(soz)k.bagirdi=true;
+  if(k.bagirdi&&v){k.bagirdi=false;k.tes=0;k.laf=OZUR;k.iki=k.tesek}
+  else if(k.s==="dol"&&!v&&k.bek>=14.5){k.bagirdi=false;soz=OZUR}}
+ if(k.tes<(k.iki?5:2.5)){k.tes+=dt;soz??=k.iki&&k.tes>2.5?TESEKKUR:k.laf}
+ const en=soz?soz.length*3.6+10:0,
   balon=soz?`<g transform="translate(${k.x+en-2} -96)"><path d="M${6-en} -13H${en-6}Q${en} -13 ${en} -7V5Q${en} 11 ${en-6} 11H${28-en}L${16-en} 22L${17-en} 11H${6-en}Q${-en} 11 ${-en} 5V-7Q${-en} -13 ${6-en} -13Z" fill="#fff" stroke="#111" stroke-width="2"/><text y="4" text-anchor="middle" font-size="13" font-weight="800" fill="#111">${soz}</text></g>`:"";
  return`<g opacity="${op}">`+araba(x,GOMLEK[k.no%7],kay*8,yuk)+(otur>.4?govde+kapiSvg:kapiSvg+govde)+`</g>`+balon}
 function kovaci(t,dt,v,x0){t.giden??=[];t.say_??=T.indexOf(t);
  /* yeni araba, öndeki yola çıkınca sağdan geri geri gelir */
- if(!t.k&&t.giden.every(g=>g.yol>90)){const no=t.say_;t.say_+=3;t.k={no,s:"gel",sure:0,ofs:170,yol:0,dolu:0,yuz:1,sabirsiz:(t.adet=(t.adet||0)+1)%5===0,x:t.x+ARAC+172,bx:x0}}
+ if(!t.k&&t.giden.every(g=>g.yol>90)){const no=t.say_;t.say_+=3;t.k={no,s:"gel",sure:0,ofs:170,yol:0,dolu:0,yuz:1,sabirsiz:(t.adet=(t.adet||0)+1)%2===0,ozurlu:t.adet%8!==4,bekler:t.adet%8===2||t.adet%8===0,tesek:t.adet%2?t.adet%4===1:t.adet%8===2,x:t.x+ARAC+172,bx:x0}}
  let svg="";
  t.giden=t.giden.filter(g=>g.yol<150);
  for(const g of t.giden)svg+=tasiyici(t,g,dt,v);
@@ -205,7 +222,7 @@ async function calistir(){if(calisiyor||mesgul)return;calisiyor=true;
   t.tut=null;ayarla(t,tur,deger);
   const x=poz(deger)[0];await sure(300,k=>ciz(karis(poz(deger),dur(x),yum(k)),yon));
   ax=x;bak=yon;
-  if(tur==="bos")await yuru(t.x+320);
+  if(tur==="bos"){await yuru(t.x+55);await don(dur(ax),1)}
   t.yol=false;mesgul=false;dugmeler()}
  calisiyor=false}
 /* sonsuz kaynak: derinden gelen kanal rezervuarın ortasına sıvı basar, dalgalar dışa yayılır */
