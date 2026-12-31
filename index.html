@@ -1,16 +1,17 @@
 <!DOCTYPE html><html lang="tr"><head><meta charset="utf-8"><title>Arzu · İki Yol</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<style>html,body{margin:0;height:100%;background:#bfe3f7}body{display:flex;flex-direction:column}#kutu{flex:1;min-height:0;overflow:auto hidden}#panel{display:flex;flex-wrap:wrap;gap:8px;padding:8px;background:#fff;font:14px system-ui,sans-serif}#liste{display:contents}.m{display:flex;gap:4px;align-items:center}input,button{font:inherit;padding:4px 6px}input[type=color]{width:36px;height:30px;padding:0}input:not([type=color]){width:100px}svg.s{display:block;height:100%;min-width:100%;aspect-ratio:1650/550;font-family:system-ui,sans-serif}g:focus:not(:focus-visible){outline:none}@keyframes don{to{transform:rotate(360deg)}}@keyframes kay{from{stroke-dashoffset:34}to{stroke-dashoffset:0}}@keyframes yay{from{r:14px;opacity:.55}to{r:150px;opacity:0}}@keyframes ak{to{stroke-dashoffset:-20}}@keyframes titre{to{stroke-dashoffset:-3}}@keyframes kabar{to{transform:translateY(-230px);opacity:0}}@keyframes dalga{to{transform:translateX(-40px)}}@keyframes ibre{to{transform:rotate(14deg)}}#kes{pointer-events:none}.ok{position:fixed;bottom:calc(12px + env(safe-area-inset-bottom,0px));width:48px;height:48px;border-radius:24px;border:2px solid #111;background:#fff;font-size:20px;z-index:2}#kutu{cursor:grab}</style></head><body>
+<style>html,body{margin:0;height:100%;background:#bfe3f7}body{display:flex;flex-direction:column}#kutu{flex:1;min-height:0;overflow:auto hidden}#panel{display:flex;flex-wrap:wrap;gap:8px;padding:8px;background:#fff;font:14px system-ui,sans-serif}#liste{display:contents}.m{display:flex;gap:4px;align-items:center}input,button{font:inherit;padding:4px 6px}input[type=color]{width:36px;height:30px;padding:0}input:not([type=color]){width:100px}svg.s{display:block;height:100%;min-width:100%;aspect-ratio:1800/550;font-family:system-ui,sans-serif}g:focus:not(:focus-visible){outline:none}@keyframes don{to{transform:rotate(360deg)}}@keyframes kay{from{stroke-dashoffset:34}to{stroke-dashoffset:0}}@keyframes yay{from{r:14px;opacity:.55}to{r:150px;opacity:0}}@keyframes ak{to{stroke-dashoffset:-20}}@keyframes titre{to{stroke-dashoffset:-3}}@keyframes kabar{to{transform:translateY(-230px);opacity:0}}@keyframes dalga{to{transform:translateX(-40px)}}@keyframes ibre{to{transform:rotate(14deg)}}#kes{pointer-events:none}.ok{position:fixed;bottom:calc(12px + env(safe-area-inset-bottom,0px));width:48px;height:48px;border-radius:24px;border:2px solid #111;background:#fff;font-size:20px;z-index:2}#kutu{cursor:grab}#kodKutu{border:3px solid #111;border-radius:14px;padding:18px;font:15px system-ui,sans-serif}#kodKutu::backdrop{background:#0006}#kodForm{display:flex;flex-direction:column;gap:10px;width:220px}#kodForm input{width:auto}#kodForm [hidden]{display:none}#kodHata{color:#b00020;min-height:1.2em}.sira{display:flex;justify-content:flex-end;gap:8px}</style></head><body>
 <div id="panel"><span id="liste"></span></div>
-<div id="kutu"><svg id="sahne" class="s" viewBox="-600 -200 1650 550"><defs><g id="filtreler"></g></defs>
+<div id="kutu"><svg id="sahne" class="s" viewBox="-600 -200 1800 550"><defs><g id="filtreler"></g></defs>
 <rect x="-6000" y="-22" width="12000" height="3000" fill="#6b4a35"/><rect x="-6000" y="-22" width="12000" height="18" fill="#4f9a3a"/>
 
 <g id="boru"></g><g id="variller"></g>
-<g id="arka" pointer-events="none"></g><g id="kes"><g id="adam"></g></g><g id="on"></g><g id="havuz" pointer-events="none"></g><g id="yagis" pointer-events="none"></g><g id="sicrama" pointer-events="none"></g>
+<g id="arka" pointer-events="none"></g><g id="suArka" pointer-events="none"></g><g id="kes"><g id="adam"></g></g><g id="on"></g><g id="havuz" pointer-events="none"></g><g id="yagis" pointer-events="none"></g><g id="sicrama" pointer-events="none"></g>
 <g id="kollar"></g><g id="dugme"></g>
 <g id="gi" role="button" tabindex="0" style="cursor:pointer;display:none"><rect y="66" width="120" height="44" rx="12" fill="#fff" stroke="#111" stroke-width="3"/><text x="60" y="94" text-anchor="middle" font-size="18" font-weight="800" fill="#111">İç</text></g>
 </svg></div>
 <button class="ok" style="left:8px" data-git="-1" aria-label="sola git">◀</button><button class="ok" style="right:8px" data-git="1" aria-label="sağa git">▶</button>
+<dialog id="kodKutu"><form id="kodForm"><label id="kodBaslik" for="kod"></label><input id="kod" type="password" autocomplete="off"><input id="kod2" type="password" autocomplete="off" placeholder="Kodu tekrar yaz" aria-label="Kodu tekrar yaz"><div id="kodHata" role="alert"></div><div class="sira"><button type="button" id="kodIptal">Vazgeç</button><button>Onayla</button></div></form></dialog>
 <script>
 const DUR="<path d=\"M-9 -5L-15 9\" fill=\"none\" stroke=\"#7fd4f5\" stroke-width=\"6\" stroke-linecap=\"round\"/><path d=\"M-5 10L-7 23M5 10L7 23\" fill=\"none\" stroke=\"#2f5d8c\" stroke-width=\"5\" stroke-linecap=\"round\"/><ellipse cx=\"-7\" cy=\"23\" rx=\"5.5\" ry=\"3\" fill=\"#4a2a12\" stroke=\"#fff\" stroke-width=\".8\"/><ellipse cx=\"7\" cy=\"23\" rx=\"5.5\" ry=\"3\" fill=\"#4a2a12\" stroke=\"#fff\" stroke-width=\".8\"/><path d=\"M-11 12V-4Q-11 -10 -5 -10H5Q11 -10 11 -4V12Z\" fill=\"#7fd4f5\" stroke=\"#fff\" stroke-width=\"1.5\"/><circle cy=\"-20\" r=\"8\" fill=\"#f2c9a0\"/><path d=\"M-8 -21Q-6 -30 0 -29T8 -21Q1 -24 -8 -21Z\" fill=\"#5a2e14\"/><path d=\"M9 -5L15 9\" fill=\"none\" stroke=\"#7fd4f5\" stroke-width=\"6\" stroke-linecap=\"round\"/><circle cx=\"15\" cy=\"9\" r=\"3.2\" fill=\"#f2c9a0\" stroke=\"#7a4a2a\" stroke-width=\".8\"/><circle cx=\"-15\" cy=\"9\" r=\"3.2\" fill=\"#f2c9a0\" stroke=\"#7a4a2a\" stroke-width=\".8\"/>",ADIM=["<path d=\"M-9 -5L-15 9\" fill=\"none\" stroke=\"#7fd4f5\" stroke-width=\"6\" stroke-linecap=\"round\"/><path d=\"M-5 10L0 23M5 10L0 23\" fill=\"none\" stroke=\"#2f5d8c\" stroke-width=\"5\" stroke-linecap=\"round\"/><ellipse cx=\"0\" cy=\"23\" rx=\"5.5\" ry=\"3\" fill=\"#4a2a12\" stroke=\"#fff\" stroke-width=\".8\"/><ellipse cx=\"0\" cy=\"23\" rx=\"5.5\" ry=\"3\" fill=\"#4a2a12\" stroke=\"#fff\" stroke-width=\".8\"/><path d=\"M-11 12V-4Q-11 -10 -5 -10H5Q11 -10 11 -4V12Z\" fill=\"#7fd4f5\" stroke=\"#fff\" stroke-width=\"1.5\"/><circle cy=\"-20\" r=\"8\" fill=\"#f2c9a0\"/><path d=\"M-8 -21Q-6 -30 0 -29T8 -21Q1 -24 -8 -21Z\" fill=\"#5a2e14\"/><path d=\"M9 -5L15 9\" fill=\"none\" stroke=\"#7fd4f5\" stroke-width=\"6\" stroke-linecap=\"round\"/><circle cx=\"15\" cy=\"9\" r=\"3.2\" fill=\"#f2c9a0\" stroke=\"#7a4a2a\" stroke-width=\".8\"/><circle cx=\"-15\" cy=\"9\" r=\"3.2\" fill=\"#f2c9a0\" stroke=\"#7a4a2a\" stroke-width=\".8\"/>", "<path d=\"M-9 -5L-15 9\" fill=\"none\" stroke=\"#7fd4f5\" stroke-width=\"6\" stroke-linecap=\"round\"/><path d=\"M-5 10L-14 23M5 10L14 23\" fill=\"none\" stroke=\"#2f5d8c\" stroke-width=\"5\" stroke-linecap=\"round\"/><ellipse cx=\"-14\" cy=\"23\" rx=\"5.5\" ry=\"3\" fill=\"#4a2a12\" stroke=\"#fff\" stroke-width=\".8\"/><ellipse cx=\"14\" cy=\"23\" rx=\"5.5\" ry=\"3\" fill=\"#4a2a12\" stroke=\"#fff\" stroke-width=\".8\"/><path d=\"M-11 12V-4Q-11 -10 -5 -10H5Q11 -10 11 -4V12Z\" fill=\"#7fd4f5\" stroke=\"#fff\" stroke-width=\"1.5\"/><circle cy=\"-20\" r=\"8\" fill=\"#f2c9a0\"/><path d=\"M-8 -21Q-6 -30 0 -29T8 -21Q1 -24 -8 -21Z\" fill=\"#5a2e14\"/><path d=\"M9 -5L15 9\" fill=\"none\" stroke=\"#7fd4f5\" stroke-width=\"6\" stroke-linecap=\"round\"/><circle cx=\"15\" cy=\"9\" r=\"3.2\" fill=\"#f2c9a0\" stroke=\"#7a4a2a\" stroke-width=\".8\"/><circle cx=\"-15\" cy=\"9\" r=\"3.2\" fill=\"#f2c9a0\" stroke=\"#7a4a2a\" stroke-width=\".8\"/>"],Z=1090,cl=(v)=>Math.max(0,Math.min(1,v));
 /* musluklar: hepsi bu listeden çizilir */
@@ -41,46 +42,123 @@ function akis(t,dt){const k=t.ac/100,v=40+180*k;t.dik??=0;t.bas??=0;t.son??=0;
 function havuz(t,dt){t.su??=0;const giren=t.ac&&t.bas>=100?.1*t.ac/100:0,bas=Math.max(0,t.su-DELIK),v=bas>0?(t.bos||0)/100*Math.sqrt(bas+.004):0;
  t.su=Math.min(1,t.su+giren*dt);if(v)t.su=Math.max(DELIK,t.su-.11*v*dt);
  const x=t.x,y=yuzey(t),dy=TABAN-H*DELIK,x0=x+96;let h="";
- if(t.su>0)h+=`<rect x="${x-68}" y="${y}" width="136" height="${TABAN-y}" fill="${t.renk}" opacity=".5"/><path d="M${x-68} ${y}h136" stroke="${t.renk}" stroke-width="3"/>`;
- h+=`<rect x="${x-70}" y="${TABAN-H-4}" width="140" height="${H+4}" fill="#fff" opacity=".12"/><path d="M${x-70} ${TABAN-H-4}V${TABAN}H${x+70}V${TABAN-H-4}" fill="none" stroke="#3d5a73" stroke-width="4" stroke-linejoin="round"/><path d="M${x-60} ${TABAN-H+8}V${TABAN-12}" stroke="#fff" stroke-width="5" opacity=".5"/>`;
+ t.arka=t.su>0?`<rect x="${x-68}" y="${y}" width="136" height="${TABAN-y}" fill="${t.renk}"/>`:"";
+ if(t.su>0)h+=`<rect x="${x-68}" y="${y}" width="136" height="${TABAN-y}" fill="${t.renk}" opacity=".35"/><path d="M${x-68} ${y}h136" stroke="${t.renk}" stroke-width="3"/>`;
+ h+=`<rect x="${x-70}" y="${TABAN-H-4}" width="140" height="${Math.max(0,y-TABAN+H+4)}" fill="#fff" opacity=".12"/><path d="M${x-70} ${TABAN-H-4}V${TABAN}H${x+70}V${TABAN-H-4}" fill="none" stroke="#3d5a73" stroke-width="4" stroke-linejoin="round"/>`;
+ /* taşma: yüzey camın ağzıyla aynı hizada; iki kenardan yükselmeden aşar */
+ if(t.su>=.99&&giren){const u=TABAN-H;
+  h+=`<rect x="${x-68}" y="${u-4}" width="136" height="5" fill="${t.renk}"/>`;
+  for(const y_ of[-1,1]){h+=`<path d="M${x+y_*66} ${u-1}H${x+y_*71}Q${x+y_*76} ${u-1} ${x+y_*76} ${u+5}V-21" fill="none" stroke="${t.renk}" stroke-width="6" stroke-linecap="round"/>`;
+   dokul(x+y_*76,-24,t.renk,dt*14)}}
  const boru=`M${x+70} ${dy}H${x+88}Q${x+96} ${dy} ${x+96} ${dy+8}`;
- h+=`<path d="${boru}V-46" fill="none" stroke="#7d8a99" stroke-width="10"/><path d="${boru}V-46" fill="none" stroke="#fff" stroke-width="7" opacity=".7"/>`;
- if(t.su>=DELIK-.01)h+=`<path d="${boru}V-56" fill="none" stroke="${t.renk}" stroke-width="${EN}"/>`;
+ h+=`<path d="${boru}V-46" fill="none" stroke="#3d5a73" stroke-width="12"/><path d="${boru}V-46" fill="none" stroke="#e8eef5" stroke-width="8"/><rect x="${x+66}" y="${dy-10}" width="9" height="20" rx="2" fill="#b8c2cf" stroke="#2f3742" stroke-width="2"/>`;
+ if(t.su>=DELIK-.01)h+=`<path d="M${x+60} ${dy}H${x+88}Q${x+96} ${dy} ${x+96} ${dy+8}V-56" fill="none" stroke="${t.renk}" stroke-width="${EN}"/>`;
  h+=`<rect x="${x0-7}" y="-62" width="14" height="12" rx="2" fill="#b8c2cf" stroke="#2f3742" stroke-width="2"/>`;
  const k=kovaci(t,dt,v,x0);
- if(v){const son=k.altta?k.su:-21,w=Math.max(1.5,EN*Math.min(1,v/.67));
-  h+=`<path d="M${x0} -56V${son}" stroke="${t.renk}" stroke-width="${w}" stroke-linecap="round"/><ellipse cx="${x0}" cy="${son}" rx="${4+10*v}" ry="2.5" fill="${k.altta?"#fff":t.renk}" opacity=".75"/>`}
- if(t.su>=.99&&giren)for(const d of[-73,73]){h+=`<path d="M${x+d-Math.sign(d)*3} ${TABAN-H-3}q${Math.sign(d)*6} 0 ${Math.sign(d)*5} 10V-21" fill="none" stroke="${t.renk}" stroke-width="5" stroke-linecap="round"/>`;dokul(x+d,-24,t.renk,dt*18)}
- if(v&&!k.altta)dokul(x0,-24,t.renk,dt*22);
+ if(v){const son=k.altta?k.su:-21,w=Math.max(1.2,3*Math.min(1,v/.67));
+  h+=`<path d="M${x0} -56V${son}" stroke="${t.renk}" stroke-width="${w}" stroke-linecap="round"/><ellipse cx="${x0}" cy="${son}" rx="${2+5*v}" ry="1.8" fill="${k.altta?"#fff":t.renk}" opacity=".75"/>`}
+ if(v&&!k.altta)dokul(x0,-24,t.renk,dt*8);
  return h+k.svg}
 /* kovayla gelen insan: gel → musluğun altında doldur → dolu kovayla git → sıradaki gelir */
 const GOMLEK=["#e4572e","#7b4fc9","#f2f2f2","#e09f1f","#1f9d8a","#d6458b","#333c57"],TEN=["#f2c9a0","#c98d5f","#e8b48a","#8d5a3b","#f6d7bd"];
-function insan(t,x,b,yon,yurur,no,dolu,op,geri){const adim=yurur?7*Math.sin(x/6):4,r=GOMLEK[no%7],ten=TEN[no%5],boy=[1,.9,1.08][no%3];
- const bas=[`<path d="M${x-8} -67q8 -11 16 0z" fill="#5a2e14"/>`,`<path d="M${x-9} -68h18l-3 -9h-12z" fill="#c62828"/>`,`<path d="M${x-9} -55q-2 -22 9 -19t9 19l-5 -13h-8z" fill="#1d1410"/>`,`<ellipse cx="${x}" cy="-71" rx="13" ry="3" fill="#d9b45a"/><path d="M${x-6} -71q6 -11 12 0z" fill="#d9b45a"/>`][no%4];
- const y=-23-18*dolu,g=8+3*dolu;
- const kova=(dolu>0?`<path d="M${b-8} -23H${b+8}L${b+g} ${y}H${b-g}Z" fill="${t.renk}"/>`:"")+`<path d="M${b-10} -43Q${b} -54 ${b+10} -43" fill="none" stroke="#2f3742" stroke-width="2"/><path d="M${b-11} -43L${b-8} -23H${b+8}L${b+11} -43" fill="#fff" fill-opacity=".2" stroke="#2f3742" stroke-width="2.5"/>`;
- /* kova yerden aynı yükseklikte kalır, yalnız insanın boyu değişir */
- return`<g opacity="${op}" transform="translate(0 ${geri?-7:0})"><g transform="translate(${x} -22) scale(${boy}) translate(${-x} 22)">`+uzuv(x,-37,x+adim,-22,-yon,16,"#24486d",5)+uzuv(x,-37,x-adim,-22,-yon,16,"#2f5d8c",5)
- +`<path d="M${x} -37V-52" stroke="${r}" stroke-width="13" stroke-linecap="round"/><circle cx="${x}" cy="-65" r="7.5" fill="${ten}"/>`+bas+`</g>`+kova+uzuv(x,-50,b,-49,1,22,r,6)+`</g>`}
-function kovaci(t,dt,v,x0){const uc=t.x+300,i=T.indexOf(t);t.k??={x:uc-40+i*30,dolu:0,s:"gel",no:i,bx:x0,sure:0};t.giden??=[];let k=t.k;
- k.bx=x0;
- const hedef=k.bx+18+(t.yol?52:0);
- if(k.s==="gel"){k.x=Math.max(hedef,k.x-55*dt);if(k.x===hedef)k.s="dol"}
- else{ /* akış değişince kovayı sıçratmadan, yavaşça altına kaydırır */
-  if(k.s!=="cek")k.x+=Math.max(-60*dt,Math.min(60*dt,hedef-k.x));
-  if(k.s==="dol"){if(v&&!t.yol&&Math.abs(k.x-hedef)<6)k.dolu=Math.min(1,k.dolu+.3*v*dt);if(k.dolu>=1){k.s="bekle";k.sure=0}}
-  else if(k.s==="bekle"){k.sure+=dt;if(k.sure>.5){k.s="cek";k.sure=0}}
-  else{k.sure+=dt;if(k.sure>=.7){t.giden.push({x:k.x,no:k.no});k=t.k={x:uc,dolu:0,s:"gel",no:k.no+3,bx:k.bx,sure:0}}}}
+/* tek iskelet: ayakta, yürürken ve arabaya binerken aynı gövde; otur 0→1 koltuğa geçiş */
+function insan(t,o,x,dt,yon,{bx=null,kalkis=0,el=null,otur=0,cx=0}={}){const no=o.no,r=GOMLEK[no%7],ten=TEN[no%5],boy=[1,.9,1.08][no%3];
+ /* adım, gerçekten alınan yola bağlı: basan ayak yerde sabit kalır */
+ const dx=x-(o.px??x),git=!otur&&Math.abs(dx)>.001;o.px=x;if(git){o.gez=(o.gez||0)+Math.abs(dx);o.dir=Math.sign(dx)}
+ o.a=otur?0:(o.a||0)+Math.max(-6*dt,Math.min(6*dt,(git?1:0)-(o.a||0)));
+ const S=13,f=(o.gez||0)/S,a=o.a,kalk=1.2*a*Math.abs(Math.sin(Math.PI*f)),
+ ayak=i=>{const q=(f+i)%2,w=q%1,bas=q<1,adim=(o.dir||yon)*S*(bas?.5-w:(1-Math.cos(Math.PI*w))/2-.5);return[x+(i?4:-4)*(1-a)+adim*a,-22-(bas?0:4*a*Math.sin(Math.PI*w))]},
+ gec=(p0,p1,q)=>[ara(p0[0],p1[0],q),ara(p0[1],p1[1],q)],yay=q=>Math.sin(Math.PI*yum(cl(q)));
+ /* binme sırası: önce öndeki ayak içeri, sonra başını eğip oturur, en son arkadaki ayak */
+ const q1=cl(otur/.45),q=cl((otur-.2)/.6),q2=cl((otur-.55)/.45),
+ kalca=gec([x,-22-15*boy-kalk],[cx+5,-41],q),omuz=gec([x,-22-28*boy-kalk],[cx+7,-54],q),bas=gec([x,-22-43*boy-kalk],[cx+9,-62],q);
+ omuz[1]+=4*yay(q);bas[0]+=3*yay(q);bas[1]+=7*yay(q);
+ const on=gec(ayak(1),[cx+19,-34],q1),arka=gec(ayak(0),[cx+15,-34],q2);on[1]-=7*yay(q1);arka[1]-=6*yay(q2);
+ const sal=7*a*Math.cos(Math.PI*f)*(o.dir||yon),serbest=el??gec([x-sal,-36],[cx+17,-50],q),diger=el??(bx===null?gec([x+sal,-36],[cx+19,-49],q):[bx,-49-kalkis]);
+ const sapka=[`<path d="M-8 -2q8 -11 16 0z" fill="#5a2e14"/>`,`<path d="M-9 -3h18l-3 -9h-12z" fill="#c62828"/>`,`<path d="M-9 10q-2 -22 9 -19t9 19l-5 -13h-8z" fill="#1d1410"/>`,`<ellipse cy="-6" rx="13" ry="3" fill="#d9b45a"/><path d="M-6 -6q6 -11 12 0z" fill="#d9b45a"/>`][no%4];
+ const kol=(el_,renk,dirsek)=>uzuv(omuz[0],omuz[1]+2,el_[0],el_[1],dirsek,el?25:22,renk,6);
+ return kol(serbest,r,yon)+uzuv(...kalca,...arka,-yon,17*boy,"#24486d",5)+uzuv(...kalca,...on,-yon,17*boy,"#2f5d8c",5)
+ +`<path d="M${kalca}L${omuz}" stroke="${r}" stroke-width="13" stroke-linecap="round"/><g transform="translate(${bas}) scale(${1-.15*q})"><circle r="7.5" fill="${ten}"/>${sapka}<circle cx="${3.5*yon}" cy="0" r="1.3" fill="#1d2b3a"/><path d="M${7*yon} 0l${2.5*yon} 2l${-2.5*yon} 1" fill="${ten}"/></g>`
+ +(bx===null?"":`<g transform="translate(0 ${-kalkis})">${kovaCiz(bx,o.dolu,t.renk)}</g>`)
+ /* kova tutan dirsek her iki yöne bakarken de aşağı kırılır */
+ +kol(diger,r,bx===null?yon:diger[0]<omuz[0]?-1:1)}
+/* kamyonet: arka kasası solda, sürücü kapısı kabinde; geri geri gelir, ileri gider */
+const ARAC=230;
+/* [kaçıncı saniyede, ne der]; SABIR saniye sonunda vazgeçip gider */
+const SOZ=[[2,"Açsana!"],[7,"Açsana!"],[12,"Açsana artık!"]],SABIR=17,RICA="Açabilir misin lütfen?";
+const kovaCiz=(b,dolu,renk)=>`<path d="M${b-11} -43L${b-8} -23H${b+8}L${b+11} -43Z" fill="#e4eef6"/>`+(dolu>0?`<path d="M${b-8} -23H${b+8}L${b+8+3*dolu} ${-23-18*dolu}H${b-8-3*dolu}Z" fill="${renk}"/>`:"")+`<path d="M${b-10} -43Q${b} -54 ${b+10} -43" fill="none" stroke="#2f3742" stroke-width="2"/><path d="M${b-11} -43L${b-8} -23H${b+8}L${b+11} -43" fill="none" stroke="#2f3742" stroke-width="2.5" stroke-linejoin="round"/>`;
+const kulp=(x,kapi)=>[x+24-22*(1-.65*kapi),-49];
+function araba(x,renk,don,yuk){const teker=d=>`<circle cx="${x+d}" cy="-29" r="7" fill="#222" stroke="#fff" stroke-width="1"/><path d="M${x+d-4} -29h8M${x+d} -33v8" stroke="#aaa" stroke-width="1.5" transform="rotate(${don} ${x+d} -29)"/>`;
+ return `<path d="M${x-40} -44H${x-37}V-41H${x-4}V-70Q${x-4} -74 ${x} -74H${x+18}L${x+28} -55L${x+37} -52Q${x+40} -51 ${x+40} -47V-30H${x-40}Z" fill="${renk}" stroke="#222" stroke-width="2" stroke-linejoin="round"/>`
+ /* kapının arkasındaki kabin içi */
+ +`<path d="M${x-1} -71H${x+16}L${x+24} -56V-33H${x-1}Z" fill="#4a5866"/><path d="M${x+2} -60v18h13" fill="none" stroke="#2b333c" stroke-width="4" stroke-linecap="round"/>`
+ +`<rect x="${x+36}" y="-46" width="4" height="5" fill="#ffe27a"/>`+yuk+`<path d="M${x-40} -44H${x-37}V-41H${x-4}V-31H${x-40}Z" fill="${renk}" stroke="#222" stroke-width="2" stroke-linejoin="round"/>`+teker(-23)+teker(24)}
+function kapiCiz(x,renk,kapi){const[hx,hy]=kulp(x,kapi);
+ return`<g transform="translate(${x+24} 0) scale(${1-.65*kapi} 1) translate(${-x-24} 0)"><path d="M${x-1} -55H${x+24}V-33H${x-1}Z" fill="${renk}" stroke="#222" stroke-width="1.5"/><path d="M${x} -70H${x+16}L${x+23} -56H${x}Z" fill="#cfeaf8" fill-opacity=".3" stroke="${renk}" stroke-width="2.5"/></g><path d="M${hx-2} ${hy}h5" stroke="#222" stroke-width="2.5" stroke-linecap="round"/>`}
+/* araba gelir → kapı açılır → iner → kapatır → kovayı kasadan alır → doldurur → kasaya koyar → kapıyı açar → biner → gider */
+function tasiyici(t,k,dt,v){const cx=t.x+ARAC,ic=cx+2,yan=cx-9,kasa=cx-38,uzak=cx-70,musluk=k.bx+18+(t.yol?52:0);
+ const gec_=s=>{k.s=s;k.sure=0},git=(hedef,hiz=45)=>{k.x+=Math.max(-hiz*dt,Math.min(hiz*dt,hedef-k.x));return k.x===hedef},oran=sn=>cl(k.sure/sn),x0=k.x;
+ /* kovayı almadan önce yüzünü kasaya döner */
+ if(k.s!=="al"||k.yuz>.9)k.sure+=dt;
+ let kapi=0,otur=0,tut=false,el=null,bak=1,yukle=null,el_=1,yuk="";
+ switch(k.s){
+  case"gel":k.ofs=Math.max(0,k.ofs-Math.max(25,k.ofs*1.3)*dt);k.x=ic+k.ofs;otur=1;if(!k.ofs)gec_("ac1");break;
+  case"ac1":kapi=yum(oran(.8));otur=1;el=kulp(cx,kapi);if(k.sure>=.8)gec_("in");break;
+  case"in":kapi=1;otur=1-oran(1.5);if(k.sure>=1.5)gec_("yana1");break;
+  case"yana1":kapi=1;bak=-1;if(git(yan,30))gec_("kapat1");break;
+  case"kapat1":kapi=1-yum(oran(.8));el=kulp(cx,kapi);if(k.sure>=.8)gec_("kasaya");break;
+  case"kasaya":bak=-1;if(git(kasa))gec_("al");break;
+  case"al":yukle=oran(1.8);el_=cl(yukle/.15);if(k.sure>=1.8)gec_("musluga");break;
+  /* önce döner, sonra yürür: hiç geri geri gitmez */
+  case"musluga":tut=true;bak=-1;if(k.yuz<-.9&&git(musluk))gec_("dol");break;
+  case"dol":tut=true;bak=-1;git(musluk);if(v&&!t.yol&&Math.abs(k.x-musluk)<6&&k.yuz<-.9)k.dolu=Math.min(1,k.dolu+.3*v*dt);if(k.dolu>=1)gec_("bekle");
+   /* su akmıyorsa sabrı işler; iki musluk da açıkken, sen vanaya giderken ya da kod yazarken beklemeye devam eder */
+   else if(v||t.ac&&t.bos)k.bek=0;
+   else if(!t.yol&&!$("kodKutu").open&&Math.abs(k.x-musluk)<6){k.bek=(k.bek||0)+dt;if(k.sabirsiz&&k.bek>=SABIR)gec_("cek")}
+   break;
+  case"bekle":tut=true;bak=-1;git(musluk);if(k.sure>.5)gec_("cek");break;
+  case"cek":tut=true;if(k.sure>=.6)gec_("don");break;
+  case"don":tut=true;if(git(uzak))gec_("koy");break;
+  case"koy":yukle=1-oran(1.8);el_=cl(yukle/.15);if(k.sure>=1.8)gec_("kapiya");break;
+  case"kapiya":if(git(yan))gec_("ac2");break;
+  case"ac2":kapi=yum(oran(.8));el=kulp(cx,kapi);if(k.sure>=.8)gec_("yana2");break;
+  case"yana2":kapi=1;if(git(ic,30))gec_("bin");break;
+  case"bin":kapi=1;otur=oran(1.5);if(k.sure>=1.5)gec_("kapat2");break;
+  case"kapat2":kapi=1-yum(oran(.8));otur=1;el=kulp(cx,kapi);if(k.sure>=.8)gec_("sur");break;
+  default:k.yol+=Math.min(110,50*k.sure)*dt;k.x=ic+k.yol;otur=1}
+ if(yukle!==null&&!(k.s==="al"&&k.yuz<=.9)){const q=yukle,kalk=q<.35?14+9*yum(q/.35):q<.65?23:23*(1-yum((q-.65)/.35)),tutus=cl(kalk/14);
+  k.x=ara(kasa,uzak,(q-.35)/.3);const b=k.x+18;
+  /* iki el: havadayken kovanın gövdesinden, yerdeyken sapından; el_ ile uzanır ya da bırakır */
+  el=[ara(k.x+4,b-9*tutus,el_),ara(-36,-49-kalk+21*tutus,el_)];
+  yuk=`<g transform="translate(0 ${-kalk})">${kovaCiz(b,k.dolu,t.renk)}</g>`}
+ /* yürürken hep gittiği yöne bakar; kova dönerken öbür yana yumuşakça geçer */
+ const dx=k.x-x0;if(!otur&&yukle===null&&Math.abs(dx)>.001)bak=Math.sign(dx);if(otur)bak=1;
+ k.yuz+=Math.max(-4*dt,Math.min(4*dt,bak-k.yuz));
+ const yon=k.yuz<0?-1:1,bx=tut?k.x+18*k.yuz:null;k.kovaX=bx;
+ if(k.s==="don"&&k.dolu>0)dokul(bx,-40,t.renk,dt*3);
+ const kay=k.ofs+k.yol,x=cx+kay,
+  kasada=["gel","ac1","in","yana1","kapat1","kasaya","kapiya","ac2","yana2","bin","kapat2","sur"].includes(k.s)||k.s==="al"&&!yuk;
+ if(kasada)yuk=`<g transform="translate(0 -14)">${kovaCiz(x-20,k.dolu,t.renk)}</g>`;
+ const govde=insan(t,k,k.x,dt,yon,{bx,el,otur,cx:x}),kapiSvg=kapiCiz(x,GOMLEK[k.no%7],kapi);
+ const op=cl((170-k.ofs)/50)*cl((150-k.yol)/60);
+ const soz=k.s!=="dol"||v?null:k.sabirsiz?SOZ.find(([bas])=>k.bek>=bas&&k.bek<bas+2)?.[1]:k.bek>=2&&(k.bek-2)%7<3?RICA:null,
+  en=soz?soz.length*3.6+10:0,
+  balon=soz?`<g transform="translate(${k.x+en-2} -96)"><path d="M${6-en} -13H${en-6}Q${en} -13 ${en} -7V5Q${en} 11 ${en-6} 11H${28-en}L${16-en} 22L${17-en} 11H${6-en}Q${-en} 11 ${-en} 5V-7Q${-en} -13 ${6-en} -13Z" fill="#fff" stroke="#111" stroke-width="2"/><text y="4" text-anchor="middle" font-size="13" font-weight="800" fill="#111">${soz}</text></g>`:"";
+ return`<g opacity="${op}">`+araba(x,GOMLEK[k.no%7],kay*8,yuk)+(otur>.4?govde+kapiSvg:kapiSvg+govde)+`</g>`+balon}
+function kovaci(t,dt,v,x0){t.giden??=[];t.say_??=T.indexOf(t);
+ /* yeni araba, öndeki yola çıkınca sağdan geri geri gelir */
+ if(!t.k&&t.giden.every(g=>g.yol>90)){const no=t.say_;t.say_+=3;t.k={no,s:"gel",sure:0,ofs:170,yol:0,dolu:0,yuz:1,sabirsiz:(t.adet=(t.adet||0)+1)%5===0,x:t.x+ARAC+172,bx:x0}}
  let svg="";
- t.giden=t.giden.filter(g=>(g.x+=45*dt)<uc+40);
- for(const g of t.giden)svg+=insan(t,g.x,g.x+18,1,true,g.no,1,cl((uc+40-g.x)/40),true);
- /* dolu kovayı kaldırıp öbür yanına alır */
- const c=k.s==="cek"?yum(cl(k.sure/.7)):0;
- svg+=insan(t,k.x,k.x-18+36*c,c>.5?1:-1,k.s==="gel",k.no,k.dolu,cl((uc-k.x)/30),false);
- const altta=k.s!=="gel"&&c<.3&&Math.abs(k.x-k.bx-18)<8;
- /* kovadan taşan ve yürürken dökülen damlalar */
+ t.giden=t.giden.filter(g=>g.yol<150);
+ for(const g of t.giden)svg+=tasiyici(t,g,dt,v);
+ const k=t.k;
+ if(!k)return{svg,altta:false,su:-21};
+ k.bx=x0;
+ svg+=tasiyici(t,k,dt,v);
+ const altta=(k.s==="dol"||k.s==="bekle"||k.s==="cek"&&k.sure<.2)&&Math.abs(k.x-k.bx-18)<8&&k.kovaX<k.x-15;
+ /* kovadan taşan damlalar */
  if(k.s==="bekle"&&v&&altta)dokul(k.x-18,-42,t.renk,dt*14);
- for(const g of t.giden)dokul(g.x+18,-40,t.renk,dt*3);
+ if(k.s==="sur"){t.giden.push(k);t.k=null}
  return{svg,altta,su:-23-18*k.dolu}}
 /* kollu vana: adam kırmızı tutamağı eliyle çevirir. kapalı = yatay, açık = aşağı */
 const KOL={ac:{ad:"boru vanası"},bos:{ad:"havuz vanası"}};
@@ -92,9 +170,27 @@ const kolCiz=(t,tur)=>`<g data-kol="${tur}" data-id="${t.id}" id="kol${tur}${t.i
 function ayarla(t,tur,d){t[tur]=Math.round(100*cl(d/100));const g=$("kol"+tur+t.id);
  g.innerHTML=surgu(t,tur);
  if(tur==="ac"){const r=panel.querySelector(`[data-ac="${t.id}"]`);if(r)r.value=t.ac}}
+/* kod kilidi: ilk kullanımda sen belirlersin, sonra her açma/kapamada sorulur */
+let kodIzi=null;try{kodIzi=localStorage.getItem("musluk-kod")}catch{}
+const iz=s=>{let h=2166136261;for(const c of s)h=Math.imul(h^c.codePointAt(0),16777619);return String(h>>>0)};
+function kodSor(){const d=$("kodKutu"),g=$("kod"),g2=$("kod2"),hata=$("kodHata"),yeni=!kodIzi;
+ if(d.open)return Promise.resolve(false);
+ $("kodBaslik").textContent=yeni?"Musluklar için kendi kodunu belirle (en az 4 karakter)":"Musluk kodunu gir";
+ g.value=g2.value=hata.textContent=d.returnValue="";g2.hidden=!yeni;d.showModal();g.focus();
+ return new Promise(bitti=>{
+  $("kodForm").onsubmit=e=>{e.preventDefault();
+   if(yeni){if(g.value.length<4){hata.textContent="Kod en az 4 karakter olmalı.";return}
+    if(g.value!==g2.value){hata.textContent="İki kod aynı değil.";return}
+    kodIzi=iz(g.value);try{localStorage.setItem("musluk-kod",kodIzi)}catch{}}
+   else if(iz(g.value)!==kodIzi){hata.textContent="Kod yanlış.";g.value="";return}
+   d.close("tamam")};
+  $("kodIptal").onclick=()=>d.close("");
+  d.onclose=()=>{document.activeElement?.blur?.();bitti(d.returnValue==="tamam")}})}
 /* vana komutları sıraya girer; adam gidip eliyle yapar */
 const sira=[];let calisiyor=false;
-function komut(id,tur,deger){const i=sira.findIndex(c=>c.id===id&&c.tur===tur);if(i>=0)sira.splice(i,1);sira.push({id,tur,deger});calistir()}
+async function komut(id,tur,deger){
+ if(!await kodSor()){const r=panel.querySelector(`[data-ac="${id}"]`);if(r)r.value=bul(id).ac;return}
+ const i=sira.findIndex(c=>c.id===id&&c.tur===tur);if(i>=0)sira.splice(i,1);sira.push({id,tur,deger});calistir()}
 async function calistir(){if(calisiyor||mesgul)return;calisiyor=true;
  while(sira.length){const{id,tur,deger}=sira.shift(),t=bul(id);
   if(icinde)await bas(icinde);
@@ -109,7 +205,7 @@ async function calistir(){if(calisiyor||mesgul)return;calisiyor=true;
   t.tut=null;ayarla(t,tur,deger);
   const x=poz(deger)[0];await sure(300,k=>ciz(karis(poz(deger),dur(x),yum(k)),yon));
   ax=x;bak=yon;
-  if(tur==="bos")await yuru(t.x+170);
+  if(tur==="bos")await yuru(t.x+320);
   t.yol=false;mesgul=false;dugmeler()}
  calisiyor=false}
 /* sonsuz kaynak: derinden gelen kanal rezervuarın ortasına sıvı basar, dalgalar dışa yayılır */
@@ -122,11 +218,13 @@ function sahne(){
  $("filtreler").innerHTML=T.map(filtre).join("");
  $("boru").innerHTML=T.map(boruCiz).join("");
  if(bul(boya))adam.setAttribute("filter",`url(#f${boya})`);else adam.removeAttribute("filter");
-  sahneSvg.setAttribute("viewBox","-600 -200 1650 550");
+  sahneSvg.setAttribute("viewBox","-600 -200 1800 550");
   dugmeler();
  $("arka").innerHTML=T.map(t=>merdiven(t.x-80,t.x-80,-134)+merdiven(t.x-62,t.x-62,-128)).join("");
  $("kollar").innerHTML=T.map(t=>kolCiz(t,"ac")+kolCiz(t,"bos")).join("");
  for(const t of T){ayarla(t,"ac",t.ac||0);ayarla(t,"bos",t.bos||0)}}
+const sivili=t=>(t.su||0)>.05;
+function boyan(t){if(!sivili(t)||boya===t.id)return;boya=t.id;adam.setAttribute("filter",`url(#f${t.id})`)}
 function dugmeler(){
  $("dugme").innerHTML=T.map(t=>`<g data-gir="${t.id}" role="button" tabindex="0" style="cursor:pointer;opacity:${mesgul||icinde&&icinde!==t.id?.4:1}"><rect x="${t.x-25}" y="14" width="120" height="44" rx="12" fill="${t.renk}" stroke="#111" stroke-width="3"/><text x="${t.x+35}" y="42" text-anchor="middle" font-size="18" font-weight="800" fill="${yazi(t.renk)}">${icinde===t.id?"Çık":"Gir, yıkan"}</text></g>`).join("");
  const i=$("gi");i.style.display=icinde&&(!mesgul||iciyor)?"":"none";i.style.opacity=iciyor?.4:1;
@@ -182,7 +280,7 @@ function uzuv(ax,ay,bx,by,yon,L,renk,w){const dx=bx-ax,dy=by-ay,d=Math.hypot(dx,
  return`<path d="M${ax} ${ay}L${(ax+x)/2-dy/d*h} ${(ay+y)/2+dx/d*h}L${x} ${y}" fill="none" stroke="${renk}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`+(w>5.5?`<circle cx="${x}" cy="${y}" r="3.4" fill="#f2c9a0" stroke="#7a4a2a" stroke-width=".8"/>`:`<ellipse cx="${x}" cy="${y}" rx="5.5" ry="3" fill="#4a2a12" stroke="#fff" stroke-width=".8"/>`)}
 /* p: [x,y, el1x,el1y, el2x,el2y, ayak1x,ayak1y, ayak2x,ayak2y] (dünya) */
 function ciz(p,yon){const[x,y]=p,l=i=>[(p[i]-x)/(.82*yon),(p[i+1]-y)/.82];
- adam.innerHTML=uzuv(0,-5,...l(2),1,17,"#4aa9c9",6)+uzuv(0,10,...l(6),-1,15,"#24486d",5)+uzuv(0,10,...l(8),-1,15,"#2f5d8c",5)
+ adam.innerHTML=uzuv(0,-5,...l(2),1,17,"#4aa9c9",6)+uzuv(0,10,...l(6),-1,16,"#24486d",5)+uzuv(0,10,...l(8),-1,16,"#2f5d8c",5)
  +`<path d="M-8 12V-4Q-8 -10 -2 -10H2Q8 -10 8 -4V12Z" fill="#7fd4f5" stroke="#fff" stroke-width="1.5"/><circle cy="-20" r="8" fill="#f2c9a0"/><path d="M7 -25Q2 -31 -6 -27Q-11 -21 -7 -15Q-3 -16 -3 -21Q1 -26 7 -25Z" fill="#5a2e14"/><path d="M4 -21h.1" stroke="#1d2b3a" stroke-width="2.4" stroke-linecap="round"/>`
  +uzuv(0,-5,...l(4),1,17,"#7fd4f5",6);
  adam.setAttribute("transform",`translate(${x} ${y}) scale(${.82*yon} .82)`)}
@@ -206,6 +304,8 @@ let son,t0;requestAnimationFrame(function kare(n){t0??=n;const dt=Math.min(.05,(
  $("sicrama").innerHTML=y+h;
  $("yagis").innerHTML=T.map(t=>(akis(t,dt),damla(t,dt))).join("");
  $("havuz").innerHTML=T.map(t=>havuz(t,dt)).join("");
+ $("suArka").innerHTML=T.map(t=>t.arka).join("");
+ if(yerlesti)boyan(bul(yerlesti));
  if(yerlesti&&!mesgul)ciz(yuzPoz(bul(yerlesti),t),1);
  requestAnimationFrame(kare)});
 /* avuçla içme: el varile dalar, suyu alır, ağza götürür */
@@ -220,7 +320,7 @@ function icPoz(v,q){const taban=yuzPoz(v,0),p=[...taban],S=.82,
  else if(q<.8){el=agiz;dolu=1-cl((q-.56)/.22);egim=Math.sin(Math.PI*cl((q-.52)/.28))}
  else el=[0,1].map(j=>ara(agiz[j],kenar[j],(q-.8)/.2));
  p[4]=el[0];p[5]=el[1];
- return{p,el:[(el[0]-v.x)/-S,(el[1]-p[1])/S],dolu,egim,q}}
+ return{p,el:[(el[0]-v.x)/-S,(el[1]-p[1])/S],dolu:sivili(v)?dolu:0,egim,q}}
 function icCiz(v,a){ciz(a.p,-1);const[x,y]=a.el;let h="";
  /* yutkunma: ağzın yanında küçük damlalar */
  if(a.egim>0)h+=`<path d="M4 -16Q6 -14.5 8 -16" fill="none" stroke="#7a2a2a" stroke-width="1.4" stroke-linecap="round"/>`;
@@ -229,7 +329,7 @@ function icCiz(v,a){ciz(a.p,-1);const[x,y]=a.el;let h="";
   +(a.dolu>0?`<ellipse cy="-1.5" rx="${5.5*(.4+.6*a.dolu)}" ry="${2.8*a.dolu}" fill="${v.renk}" stroke="#fff" stroke-width=".7"/>`:"")
   +`<path d="M-6.5 -2Q-6 5 0 5T6.5 -2Q3 1.5 0 1.5T-6.5 -2Z" fill="#f2c9a0" stroke="#7a4a2a" stroke-width=".8"/></g>`;
  /* avuçtan süzülen damlalar */
- if(a.q>.32&&a.q<.55)for(let i=0;i<3;i++){const f=(a.q*14+i/3)%1;h+=`<circle cx="${x-2+i*2}" cy="${y+4+f*14}" r="${1.6*(1-f*.5)}" fill="${v.renk}"/>`}
+ if(sivili(v)&&a.q>.32&&a.q<.55)for(let i=0;i<3;i++){const f=(a.q*14+i/3)%1;h+=`<circle cx="${x-2+i*2}" cy="${y+4+f*14}" r="${1.6*(1-f*.5)}" fill="${v.renk}"/>`}
  adam.insertAdjacentHTML("beforeend",h)}
 async function ic(){if(mesgul||!icinde)return;const v=bul(icinde);mesgul=iciyor=true;dugmeler();
  await sure(2800,q=>icCiz(v,icPoz(v,q)));
@@ -259,7 +359,7 @@ async function tirmanis(v,u0,u1,poz,yon){await sure(Math.max(300,Math.abs(u1-u0)
 const kenar1=v=>[v.x-73,-134,v.x-66,-132,v.x-62,-128,v.x-76,-116,v.x-64,-126],
  kenar2=v=>[v.x-65,-134,v.x-72,-128,v.x-62,-128,v.x-62,-116,v.x-57,-119];
 /* dışarıdayken camın önünde, havuzun içindeyken camın arkasında */
-const katman=icerde=>{$(icerde?"havuz":"kollar").before($("kes"));$("kes").style.filter=icerde?"":"drop-shadow(0 0 1px #111) drop-shadow(0 0 1px #111)"};
+const katman=icerde=>{$(icerde?"havuz":"kollar").before($("kes"));$("kes").style.filter="drop-shadow(0 0 1px #111) drop-shadow(0 0 1px #111)"};
 async function bas(k){const v=bul(k);if(!v)return;if(mesgul||icinde&&icinde!==k)return;mesgul=true;dugmeler();
  const yer=v.x-94;
  if(!icinde){await yuru(yer);await don(dur(ax),1);icinde=k;
@@ -271,7 +371,7 @@ async function bas(k){const v=bul(k);if(!v)return;if(mesgul||icinde&&icinde!==k)
   await gec(450,()=>kenar2(v),()=>icm(v,TEPEU),-1,0);
   await tirmanis(v,TEPEU,suU(v),icm,-1);
   await gec(800,()=>icm(v,suU(v)),()=>yuzPoz(v,0),1,6);
-  ax=v.x;boya=k;yerlesti=k;adam.setAttribute("filter",`url(#f${k})`)}
+  ax=v.x;yerlesti=k;boyan(v)}
  else{yerlesti=null;
   const u=suU(v);
   await gec(800,()=>yuzPoz(v,0),()=>icm(v,u),-1,6);
@@ -288,7 +388,7 @@ ciz(dur(ax),1);liste();sahne();katman(false);
 $("gi").onclick=ic;$("gi").onkeydown=e=>{if(e.key=="Enter")ic()};
 const gir=e=>{const g=e.target.closest("[data-gir]");if(g)bas(g.dataset.gir)};
 $("dugme").onclick=gir;$("dugme").onkeydown=e=>{if(e.key==="Enter")gir(e)};
-const kutu=$("kutu"),genislet=()=>sahneSvg.style.width=kutu.clientHeight*3+"px";
+const kutu=$("kutu"),genislet=()=>sahneSvg.style.width=kutu.clientHeight*1800/550+"px";
 new ResizeObserver(genislet).observe(kutu);genislet();
 kutu.addEventListener("wheel",e=>{if(Math.abs(e.deltaY)>Math.abs(e.deltaX))kutu.scrollLeft+=e.deltaY},{passive:true});
 for(const b of document.querySelectorAll("[data-git]"))b.onclick=()=>kutu.scrollBy({left:b.dataset.git*Math.min(kutu.clientWidth*.8,kutu.clientHeight*1.7),behavior:"smooth"});
