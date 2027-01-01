@@ -65,6 +65,28 @@ dialog{width:min(560px,88vw);border:4px solid var(--ink);border-radius:24px;text
 #area::placeholder{color:#14172b99}
 dialog::backdrop{background:#000a}
 input{flex:1;min-width:0;font:inherit;padding:7px;border:1px solid var(--ink);border-radius:8px;background:var(--body);color:var(--ink)}
+.radar{pointer-events:none}
+.rim{fill:none;stroke:var(--ink);stroke-width:2.5;stroke-linejoin:round}
+.area{fill:none;stroke:var(--ink);stroke-width:2.5;stroke-linejoin:round}
+.dot{pointer-events:all;cursor:grab;touch-action:none;outline:none}
+.dot:active{cursor:grabbing}
+.dot .hit{fill:transparent}
+.dot .pin{fill:#fff;stroke:#2b348f;stroke-width:3;stroke-linejoin:round}
+.dot:focus-visible .pin{stroke-dasharray:5 3}
+.radar .dot text{translate:none;stroke:none;font-size:16px}
+.over text.ten,text.ten{translate:none;font-size:20px}
+.all0 .dot:not(.zero,:focus-visible){opacity:0;pointer-events:none}
+.radar .zero{display:none;opacity:0}
+.radar .zero.show,.radar .zero.held{display:inline}
+.radar .zero.show{opacity:1}
+.radar .zero.held{opacity:1}
+.dot:not(.zero){opacity:0}
+.dot:not(.zero).over,.dot:not(.zero):focus-visible{opacity:1}
+.dot:not(.zero).pulling{opacity:1}
+.radar .dot .knob{fill:#2b348f;stroke:#fff;stroke-width:3}
+.arrows{fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+/* no numbers: hovering shows an empty handle */
+.radar .dot text,.radar .zero.show,.radar .zero.held,text.ten{display:none}
 </style>
 </head>
 <body>
@@ -83,8 +105,19 @@ input{flex:1;min-width:0;font:inherit;padding:7px;border:1px solid var(--ink);bo
 <script>
 const colors=['#ff6b6b','#ff9f43','#ffd93d','#6bd968','#38d9c0','#4dabf7','#9f8bff','#f783c9'];
 const NS='http://www.w3.org/2000/svg',CX=220,CY=322,R=135;
-let texts=Array(16).fill('');
-try{const s=JSON.parse(localStorage.getItem('dilim'));if(Array.isArray(s))texts=texts.map((_,i)=>s[i]||'')}catch(e){}
+// default words for the right figure's slices (0-7); the left figure (8-15) starts empty
+const DEFAULTS=['Healthy and fit','No porn','No massage parlors','Debt free','No alcohol','Married and happy','earn 5000€/m.','several good friends'];
+let texts=Array.from({length:16},(_,i)=>i<8?DEFAULTS[i]:'');
+try{
+  const read=k=>JSON.parse(localStorage.getItem(k));
+  const s=read('dilim-3');
+  if(Array.isArray(s))texts=texts.map((d,i)=>typeof s[i]==='string'?s[i]:d);
+  else{
+    // carry over what was typed before, without the defaults once copied to the left
+    const old=read('dilim-2')||read('dilim');
+    if(Array.isArray(old))texts=texts.map((d,i)=>old[i]&&!(i>=8&&old[i]===DEFAULTS[i-8])?old[i]:d);
+  }
+}catch(e){}
 const from=Array(8).fill(0),locked=new Set(),held=new Map(),wedges=[[],[]],labels=[[],[]],inputs=[];
 let multi=false;
 function el(name,attrs,parent){const n=document.createElementNS(NS,name);for(const k in attrs)n.setAttribute(k,attrs[k]);parent.appendChild(n);return n}
@@ -101,8 +134,8 @@ const pt=(a,r)=>[CX+r*Math.cos(a),CY+r*Math.sin(a)];
   el('circle',{class:'fig',cx:220,cy:76,r:58},svg);
   el('path',{class:'fig',d:'M198 66v5 M242 66v5 M198 98q22 18 44 0'},svg);
   for(let i=0;i<8;i++){
-    const a=-Math.PI/2+i*Math.PI/4,[x1,y1]=pt(a,R),[x2,y2]=pt(a+Math.PI/4,R);
-    const p=el('path',{class:'w',d:`M${CX} ${CY}L${x1} ${y1}A${R} ${R} 0 0 1 ${x2} ${y2}Z`},svg);
+    const a=-Math.PI/2+i*Math.PI/4,[x1,y1]=pt(a,R*Math.cos(Math.PI/8)),[x2,y2]=pt(a+Math.PI/4,R*Math.cos(Math.PI/8)),tip=pt(a+Math.PI/8,R);
+    const p=el('path',{class:'w',d:`M${CX} ${CY}L${x1} ${y1}L${tip}L${x2} ${y2}Z`},svg);
     p.style.setProperty('--c',colors[i]);
     wedges[side][i]=p;
     p.addEventListener('dblclick',()=>openDetail(i+side*8));
@@ -138,7 +171,7 @@ function openDetail(i){
   d.style.background=colors[i%8];document.getElementById('head').value=texts[i];document.getElementById('area').value=details[i];
   if(!d.open)d.showModal();
 }
-function setText(i,v){texts[i]=v;drawLabel(i);try{localStorage.setItem('dilim',JSON.stringify(texts))}catch(e){}}
+function setText(i,v){texts[i]=v;drawLabel(i);try{localStorage.setItem('dilim-3',JSON.stringify(texts))}catch(e){}}
 document.getElementById('head').addEventListener('input',e=>setText(current,e.target.value));
 document.getElementById('area').addEventListener('input',e=>{details[current]=e.target.value;try{localStorage.setItem('dilim-detay',JSON.stringify(details))}catch(x){}});
 function drawLabel(i){drawOne(labels[i>>3][i%8],i)}
@@ -183,7 +216,7 @@ document.querySelectorAll('.time b').forEach((grip,n)=>{
     core.style.transform=dx||dy?`translate(${dx*k}px,${dy*k}px)`:'';
   };
   core.addEventListener('pointerdown',e=>{
-    if(e.button||e.ctrlKey||e.metaKey||multi||slotOf[n]!==null)return;
+    if(!n||e.button||e.ctrlKey||e.metaKey||multi||slotOf[n]!==null)return;
     e.preventDefault();
     const x0=e.clientX,y0=e.clientY,id=e.pointerId;let moved=false;
     const drag=ev=>{
@@ -244,6 +277,122 @@ document.querySelectorAll('.time b').forEach((grip,n)=>{
   };
   grip.addEventListener('pointerup',drop);grip.addEventListener('pointercancel',drop);grip.addEventListener('lostpointercapture',drop);
 });
+// spider-web scores (0-10) on the left figure
+(function(){
+  const N=8,R0=20,core=cores[0];
+  let score=Array(N).fill(5);
+  try{const s=JSON.parse(localStorage.getItem('dilim-puan'));if(Array.isArray(s))score=score.map((v,i)=>Number.isInteger(s[i])&&s[i]>=0&&s[i]<=10?s[i]:v)}catch(e){}
+  const ang=i=>-Math.PI/2+(i+.5)*Math.PI/4,rad=v=>R0+(R-R0)*v/10;
+  const g=el('g',{class:'radar'},core);
+  // invisible, symmetric: keeps the circle's centre steady for the rubber band
+  el('circle',{cx:CX,cy:CY,r:R+44,fill:'none'},g);
+  const fills=score.map((_,i)=>el('path',{fill:colors[i],'fill-opacity':.75},g));
+  const area=el('path',{class:'area'},g);
+  // the same slice lines as the other circle, drawn over the colours
+  wedges[1].forEach(w=>el('path',{class:'rim',d:w.getAttribute('d')},g));
+  core.append(...labels[1]); // slice writing stays above the web
+  const top=el('g',{class:'radar'},core);
+  const dots=score.map((_,i)=>{
+    const d=el('g',{class:'dot',tabindex:0,role:'slider','aria-label':'Dilim '+(i+1)+' puanı','aria-valuemin':0,'aria-valuemax':10},top);
+    // a round handle on the middle of the slice's line, arrows showing which way it pulls
+    const c=Math.cos(ang(i)),n=Math.sin(ang(i));
+    el('circle',{class:'hit',r:23},d);
+    el('circle',{class:'pin knob',r:18},d);
+    el('path',{class:'arrows',d:'M-9 0H9M-4 -5L-10 0L-4 5M4 -5L10 0L4 5',transform:'rotate('+ang(i)*180/Math.PI+')'},d);
+    el('text',{x:24*c,y:24*n+6},d);
+    const set=v=>{
+      score[i]=Math.max(0,Math.min(10,v));draw();
+      try{localStorage.setItem('dilim-puan',JSON.stringify(score))}catch(e){}
+    };
+    let id=null,grab=0;
+    const move=e=>{
+      if(e.pointerId!==id)return;
+      const q=new DOMPoint(e.clientX,e.clientY).matrixTransform(top.getScreenCTM().inverse());
+      const along=(q.x-CX)*Math.cos(ang(i))+(q.y-CY)*Math.sin(ang(i));
+      set(Math.round((along-grab-R0)/(R-R0)*10));
+    };
+    const stop=e=>{if(e.pointerId===id){id=null;d.classList.remove('pulling')}};
+    d.addEventListener('pointerdown',e=>{
+      e.stopPropagation();e.preventDefault();
+      if(e.button)return;
+      id=e.pointerId;d.setPointerCapture(id);
+      const q=new DOMPoint(e.clientX,e.clientY).matrixTransform(top.getScreenCTM().inverse());
+      grab=(q.x-CX)*c+(q.y-CY)*n-rad(score[i]);d.classList.add('pulling');
+    });
+    d.addEventListener('pointermove',move);
+    ['pointerup','pointercancel','lostpointercapture'].forEach(n=>d.addEventListener(n,stop));
+    d.addEventListener('contextmenu',e=>e.preventDefault());
+    d.addEventListener('dblclick',()=>openDetail(i+8));
+    d.addEventListener('keydown',e=>{
+      const step={ArrowUp:1,ArrowRight:1,ArrowDown:-1,ArrowLeft:-1}[e.key];
+      if(step){e.preventDefault();set(score[i]+step)}
+    });
+    return d;
+  });
+  // one single 0 when everything is zero: pull it towards a slice to score that slice
+  const zero=el('g',{class:'dot zero',transform:'translate('+CX+' '+CY+')'},top);
+  el('circle',{class:'hit',r:34},zero);el('circle',{class:'pin',r:18},zero);el('text',{y:6},zero).textContent='0';
+  let pull=null;
+  zero.addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();if(e.button)return;pull=e.pointerId;zero.classList.add('held');zero.setPointerCapture(pull)});
+  zero.addEventListener('pointermove',e=>{
+    if(e.pointerId!==pull)return;
+    const q=new DOMPoint(e.clientX,e.clientY).matrixTransform(top.getScreenCTM().inverse()),dx=q.x-CX,dy=q.y-CY;
+    const i=Math.floor((Math.atan2(dy,dx)+Math.PI/2+2*Math.PI)/(Math.PI/4))%N;
+    score.fill(0);score[i]=Math.max(0,Math.min(10,Math.round((Math.hypot(dx,dy)-R0)/(R-R0)*10)));draw();
+    try{localStorage.setItem('dilim-puan',JSON.stringify(score))}catch(x){}
+  });
+  ['pointerup','pointercancel','lostpointercapture'].forEach(n=>zero.addEventListener(n,()=>{pull=null;zero.classList.remove('held')}));
+  // a number shows only for the slice under the pointer, and hides while it is pulled
+  const show=j=>{
+    dots.forEach((d,i)=>d.classList.toggle('over',i===j));
+    zero.style.visibility=j<0?'':'hidden'; // never two zeros at once
+  };
+  const hover=e=>{
+    if(e.buttons&&e.type==='pointermove')return;
+    if(e.target.closest('.zero'))return show(-1);
+    const own=dots.indexOf(e.target.closest('.dot'));
+    const q=new DOMPoint(e.clientX,e.clientY).matrixTransform(top.getScreenCTM().inverse()),dx=q.x-CX,dy=q.y-CY;
+    show(own>=0?own:Math.hypot(dx,dy)<=R&&(Math.hypot(dx,dy)>34||score.some(v=>v))?Math.floor((Math.atan2(dy,dx)+Math.PI/2+2*Math.PI)/(Math.PI/4))%N:-1);
+  };
+  core.addEventListener('pointermove',hover);core.addEventListener('pointerdown',hover,true);
+  core.addEventListener('pointerleave',e=>{if(e.pointerType!=='touch')show(-1)});
+  // press anywhere in a slice and pull: outwards raises its score, inwards lowers it
+  core.addEventListener('pointerdown',e=>{
+    if(e.button||e.ctrlKey||e.metaKey||multi||e.target.closest('.dot'))return;
+    const id=e.pointerId,x0=e.clientX,y0=e.clientY;let slice=null,moved=false;
+    const where=ev=>{const q=new DOMPoint(ev.clientX,ev.clientY).matrixTransform(top.getScreenCTM().inverse());return [q.x-CX,q.y-CY]};
+    const pick=([dx,dy])=>Math.hypot(dx,dy)>R0?Math.floor((Math.atan2(dy,dx)+Math.PI/2+2*Math.PI)/(Math.PI/4))%N:null;
+    slice=pick(where(e));
+    const move=ev=>{
+      if(ev.pointerId!==id)return;
+      if(!moved){if(Math.hypot(ev.clientX-x0,ev.clientY-y0)<6)return;moved=true;held.delete(id);render()}
+      const q=where(ev);
+      if(slice===null)slice=pick(q);
+      if(slice===null)return;
+      show(slice);
+      const along=q[0]*Math.cos(ang(slice))+q[1]*Math.sin(ang(slice));
+      score[slice]=Math.max(0,Math.min(10,Math.round((along-R0)/(R-R0)*10)));draw();
+      try{localStorage.setItem('dilim-puan',JSON.stringify(score))}catch(x){}
+    };
+    const end=ev=>{if(ev.pointerId!==id)return;removeEventListener('pointermove',move);removeEventListener('pointerup',end);removeEventListener('pointercancel',end)};
+    addEventListener('pointermove',move);addEventListener('pointerup',end);addEventListener('pointercancel',end);
+  });
+  function draw(){
+    const none=score.every(v=>!v);
+    top.classList.toggle('all0',none);document.body.classList.toggle('zeroed',none);zero.classList.toggle('show',none);area.style.display=none?'none':'';
+    // straight lines from dot to dot; each colour stops where its line crosses into the next slice
+    const edge=(i,j)=>{const a=rad(score[i]),b=rad(score[j]);return pt(ang(i)+(j===(i+1)%N?1:-1)*Math.PI/8,2*a*b*Math.cos(Math.PI/8)/(a+b))};
+    fills.forEach((f,i)=>f.setAttribute('d',score[i]?'M'+[[CX,CY],edge(i,(i+N-1)%N),pt(ang(i),rad(score[i])),edge(i,(i+1)%N)].join('L')+'Z':''));
+    area.setAttribute('d','M'+score.map((v,i)=>pt(ang(i),rad(v))).join('L')+'Z');
+    dots.forEach((d,i)=>{
+      d.setAttribute('transform','translate('+pt(ang(i),rad(score[i])).join(' ')+')');
+      d.lastChild.textContent=score[i];d.setAttribute('aria-valuenow',score[i]);
+    });
+  }
+  draw();
+})();
+// fixed 10s on the right figure
+for(let i=0;i<8;i++){const [x,y]=pt(-Math.PI/2+(i+.5)*Math.PI/4,R*.82);el('text',{class:'ten',x,y:y+7},cores[1]).textContent='10'}
 // mechanical clips and the springs that tie each dot to its place on the line
 slots.forEach(s=>s.innerHTML='<svg viewBox="0 0 68 34"><path class="jaw l" d="M14 1V15Q15 32 31 34"/><path class="jaw r" d="M54 1V15Q53 32 37 34"/><circle class="bolt" cx="14" cy="1" r="5"/><circle class="bolt" cx="54" cy="1" r="5"/></svg>');
 const dots=[...document.querySelectorAll('.time b')],springLayer=document.getElementById('springs');
@@ -281,6 +430,12 @@ function stretchBands(){
 render();
 addEventListener('keydown',e=>{if((e.key==='Control'||e.key==='Meta')&&!multi){const i=[...wedges[0],...wedges[1]].findIndex(w=>w.matches(':hover'));if(i>=0){from[i%8]=i>>3;locked.add(i%8);render()}}});
 addEventListener('pointermove',e=>{if(!multi&&locked.size&&!e.ctrlKey&&!e.metaKey){locked.clear();render()}});
+// a click outside the box closes it (a text selection dragged outside does not)
+const box=document.getElementById('detail');
+const outside=e=>{const r=box.getBoundingClientRect();return e.target===box&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)};
+let pressedOut=false;
+box.addEventListener('pointerdown',e=>pressedOut=outside(e));
+box.addEventListener('click',e=>{if(pressedOut&&outside(e))box.close()});
 document.getElementById('close').onclick=()=>document.getElementById('detail').close();
 addEventListener('keyup',e=>{if((e.key==='Control'||e.key==='Meta')&&!multi){locked.clear();render()}});
 const release=e=>{held.delete(e.pointerId);render()};
