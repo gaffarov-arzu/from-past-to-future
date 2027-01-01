@@ -75,9 +75,6 @@ input{flex:1;min-width:0;font:inherit;padding:7px;border:1px solid var(--ink);bo
 .dot .track{stroke:transparent;stroke-linecap:round;fill:none}
 .dot .band{stroke:var(--ink);stroke-width:1.5;stroke-linejoin:round}
 .dot .ball{fill:#fff;stroke-width:3}
-.mir{display:none;pointer-events:none;stroke:var(--ink);stroke-width:2}
-.live .mir{display:inline}
-.live .w:not(.on){fill-opacity:.15!important}
 .dot text{stroke:none;translate:none}
 .dot:focus-visible .ball{stroke-dasharray:7 5}
 /* no numbers */
@@ -291,10 +288,6 @@ document.querySelectorAll('.time b').forEach((grip,n)=>{
   wedges[1].forEach(w=>el('path',{class:'rim',d:w.getAttribute('d')},g));
   core.append(...labels[1]); // slice writing stays above the web
   const top=el('g',{class:'radar'},core);
-  // copy of the levels on the right figure; stays once a level has been set
-  const mirror=score.map((_,i)=>{const f=el('path',{class:'mir',fill:colors[i]},cores[1]);cores[1].insertBefore(f,labels[0][0]);return f});
-  const live=v=>{if(v)cores[1].classList.add('live')};
-  try{live(localStorage.getItem('dilim-puan')!==null)}catch(e){}
   let mouse=null;
   const ctrlSet=()=>{
     if(!mouse||multi||document.getElementById('detail').open)return;
@@ -302,13 +295,11 @@ document.querySelectorAll('.time b').forEach((grip,n)=>{
     if(len>R*1.02)return;
     const i=Math.floor((Math.atan2(dy,dx)+Math.PI/2+2*Math.PI)/(Math.PI/4))%N;
     score[i]=Math.max(0,Math.min(10,Math.round((dx*Math.cos(ang(i))+dy*Math.sin(ang(i))-R0)/(R-R0)*10)));
-    live(true);show(i);
+    show(i);
     try{localStorage.setItem('dilim-puan',JSON.stringify(score))}catch(x){}
   };
-  addEventListener('pointermove',e=>{mouse=e;if(e.pointerType==='mouse'){if(e.ctrlKey||e.metaKey)ctrlSet();else if(!e.buttons)live(false)}});
+  addEventListener('pointermove',e=>{mouse=e;if(e.pointerType==='mouse'){if(e.ctrlKey||e.metaKey)ctrlSet();}});
   addEventListener('keydown',e=>{if(e.key==='Control'||e.key==='Meta')ctrlSet()});
-  addEventListener('keyup',e=>{if(e.key==='Control'||e.key==='Meta')live(false)});
-  ['pointerup','pointercancel','blur'].forEach(t=>addEventListener(t,()=>live(false)));
   const dots=score.map((_,i)=>{
     const d=el('g',{class:'dot',tabindex:0,role:'slider','aria-label':'Dilim '+(i+1)+' puanı','aria-valuemin':0,'aria-valuemax':10},top);
     const c=Math.cos(ang(i)),n=Math.sin(ang(i));
@@ -327,7 +318,7 @@ document.querySelectorAll('.time b').forEach((grip,n)=>{
       const q=new DOMPoint(e.clientX,e.clientY).matrixTransform(top.getScreenCTM().inverse());
       if(Math.floor((Math.atan2(q.y-CY,q.x-CX)+Math.PI/2+2*Math.PI)/(Math.PI/4))%N!==i)return;
       const along=(q.x-CX)*Math.cos(ang(i))+(q.y-CY)*Math.sin(ang(i));
-      live(true);set(Math.round((along-grab-B0)/BS));
+      set(Math.round((along-grab-B0)/BS));
     };
     const stop=e=>{if(e.pointerId===id){id=null;d.classList.remove('pulling')}};
     d.addEventListener('pointerdown',e=>{
@@ -374,7 +365,7 @@ document.querySelectorAll('.time b').forEach((grip,n)=>{
       const q=where(ev);
       if(slice===null)slice=pick(q);
       if(slice===null||pick(q)!==slice||Math.hypot(...q)>R*1.25)return;
-      live(true);show(slice);
+      show(slice);
       const along=q[0]*Math.cos(ang(slice))+q[1]*Math.sin(ang(slice));
       score[slice]=Math.max(0,Math.min(10,Math.round((along-R0)/(R-R0)*10)));draw();
       try{localStorage.setItem('dilim-puan',JSON.stringify(score))}catch(x){}
@@ -389,7 +380,7 @@ document.querySelectorAll('.time b').forEach((grip,n)=>{
     fills.forEach((f,i)=>{
       const a=-Math.PI/2+i*Math.PI/4,r=rad(score[i]),side=r*Math.cos(Math.PI/8);
       const d=score[i]?'M'+[[CX,CY],pt(a,side),pt(a+Math.PI/8,r),pt(a+Math.PI/4,side)].join('L')+'Z':'';
-      f.setAttribute('d',d);mirror[i].setAttribute('d',d);
+      f.setAttribute('d',d);
     });
     fills.forEach((f,i)=>f.setAttribute('fill-opacity',.2+.055*score[i])); // pale when low, same as the right figure when full
     // sizes are in screen pixels, so the ball stays finger-sized on a small phone
