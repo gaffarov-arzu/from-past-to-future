@@ -100,16 +100,17 @@ text.ten{display:none}
 const colors=['#ff6b6b','#ff9f43','#ffd93d','#6bd968','#38d9c0','#4dabf7','#9f8bff','#f783c9'];
 const NS='http://www.w3.org/2000/svg',CX=220,CY=322,R=135;
 // default words for the right figure's slices (0-7); the left figure (8-15) starts empty
-const DEFAULTS=['Healthy and fit','No porn','No massage parlors','Debt free','No alcohol','Married and happy','earn 5000€/m.','several good friends'];
+const DEFAULTS=['15-20% body fat','No porn','No massage parlors','Strong Psychology','No alcohol','Married and happy','+10k networth','several friends'];
+const OLD=['Healthy and fit','No porn','No massage parlors','Debt free','No alcohol','Married and happy','earn 5000€/m.','several good friends'];
 let texts=Array.from({length:16},(_,i)=>i<8?DEFAULTS[i]:'');
 try{
   const read=k=>JSON.parse(localStorage.getItem(k));
-  const s=read('dilim-3');
+  const s=read('dilim-4');
   if(Array.isArray(s))texts=texts.map((d,i)=>typeof s[i]==='string'?s[i]:d);
   else{
-    // carry over what was typed before, without the defaults once copied to the left
-    const old=read('dilim-2')||read('dilim');
-    if(Array.isArray(old))texts=texts.map((d,i)=>old[i]&&!(i>=8&&old[i]===DEFAULTS[i-8])?old[i]:d);
+    // new words on the right figure; keep what was typed on the left
+    const old=read('dilim-3')||read('dilim-2')||read('dilim');
+    if(Array.isArray(old))texts=texts.map((d,i)=>i>=8&&old[i]&&old[i]!==OLD[i-8]?old[i]:d);
   }
 }catch(e){}
 const from=Array(8).fill(0),locked=new Set(),held=new Map(),wedges=[[],[]],labels=[[],[]],inputs=[];
@@ -169,7 +170,7 @@ function openDetail(i){
   d.style.background=colors[i%8];document.getElementById('head').value=texts[i];document.getElementById('area').value=details[i];
   if(!d.open)d.showModal();
 }
-function setText(i,v){texts[i]=v;render();try{localStorage.setItem('dilim-3',JSON.stringify(texts))}catch(e){}}
+function setText(i,v){texts[i]=v;render();try{localStorage.setItem('dilim-4',JSON.stringify(texts))}catch(e){}}
 document.getElementById('head').addEventListener('input',e=>setText(current,e.target.value));
 document.getElementById('area').addEventListener('input',e=>{details[current]=e.target.value;try{localStorage.setItem('dilim-detay',JSON.stringify(details))}catch(x){}});
 function drawLabel(i){drawOne(labels[i>>3][i%8],i)}
