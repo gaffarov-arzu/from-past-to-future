@@ -51,7 +51,9 @@ svg{overflow:visible;width:100%;height:auto;display:block;user-select:none;-webk
 .bolt{fill:var(--bg);stroke:currentColor;stroke-width:3}
 #springs{position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:2;fill:none;overflow:visible}
 .time b.spring{transition:transform 1.8s cubic-bezier(.45,.05,.35,1.2)}
-.w:focus-visible{stroke-dasharray:8 5;outline:none}
+svg,svg *,.time b{-webkit-tap-highlight-color:transparent}
+svg:focus,svg g:focus,.w:focus,.w:focus-visible{outline:none}
+.w:focus-visible{stroke-dasharray:8 5}
 text{paint-order:stroke;stroke:#fff;stroke-width:3px;pointer-events:none;fill:#14172b;font-weight:bold;font-size:15px;text-anchor:middle}
 button{font:inherit;padding:8px 14px;margin:4px;border:2px solid var(--ink);border-radius:20px;background:var(--body);color:var(--ink);cursor:pointer}
 button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
@@ -137,7 +139,9 @@ const pt=(a,r)=>[CX+r*Math.cos(a),CY+r*Math.sin(a)];
       p.setAttribute('tabindex','0');p.setAttribute('role','button');p.setAttribute('aria-label','Dilim '+(i+1));
       p.addEventListener('pointerdown',e=>{
         if(e.button>0&&!e.ctrlKey||side&&(e.ctrlKey||e.metaKey))return;
-        e.preventDefault();from[i]=side;
+        e.preventDefault();
+        if(side&&e.pointerType==='mouse'&&!multi)return;
+        from[i]=side;
         if(multi){locked.has(i)?locked.delete(i):locked.add(i)}
         else if(e.ctrlKey||e.metaKey)locked.add(i);
         else{locked.clear();held.set(e.pointerId,i)}
@@ -298,8 +302,23 @@ document.querySelectorAll('.time b').forEach((grip,n)=>{
     show(i);
     try{localStorage.setItem('dilim-puan',JSON.stringify(score))}catch(x){}
   };
-  addEventListener('pointermove',e=>{mouse=e;if(e.pointerType==='mouse'){if(e.ctrlKey||e.metaKey)ctrlSet();}});
-  addEventListener('keydown',e=>{if(e.key==='Control'||e.key==='Meta')ctrlSet()});
+  // with Ctrl held, every left slice passed over stays selected and shows on the right
+  const mirror=()=>{
+    if(!mouse||multi||document.getElementById('detail').open)return;
+    const q=new DOMPoint(mouse.clientX,mouse.clientY).matrixTransform(top.getScreenCTM().inverse()),dx=q.x-CX,dy=q.y-CY;
+    if(Math.hypot(dx,dy)>R*1.02)return;
+    const i=Math.floor((Math.atan2(dy,dx)+Math.PI/2+2*Math.PI)/(Math.PI/4))%N;
+    from[i]=1;locked.add(i);render();
+  };
+  addEventListener('pointermove',e=>{mouse=e;if(e.pointerType==='mouse'&&(e.ctrlKey||e.metaKey))mirror()});
+  addEventListener('keydown',e=>{if(e.key==='Control'||e.key==='Meta')mirror()});
+  // holding the mouse button gives scores; a double click (writing) puts them back
+  let before=null,last=0;
+  core.addEventListener('dblclick',()=>{
+    if(!before)return;
+    score=[...before];draw();
+    try{localStorage.setItem('dilim-puan',JSON.stringify(score))}catch(x){}
+  });
   const dots=score.map((_,i)=>{
     const d=el('g',{class:'dot',tabindex:0,role:'slider','aria-label':'Dilim '+(i+1)+' puanı','aria-valuemin':0,'aria-valuemax':10},top);
     const c=Math.cos(ang(i)),n=Math.sin(ang(i));
@@ -322,6 +341,7 @@ document.querySelectorAll('.time b').forEach((grip,n)=>{
     };
     const stop=e=>{if(e.pointerId===id){id=null;d.classList.remove('pulling')}};
     d.addEventListener('pointerdown',e=>{
+      if(e.ctrlKey||e.metaKey||e.pointerType==='mouse'&&!multi&&!e.target.matches('.hit,.ball'))return;
       e.stopPropagation();e.preventDefault();
       if(e.button)return;
       id=e.pointerId;d.setPointerCapture(id);
@@ -354,6 +374,19 @@ document.querySelectorAll('.time b').forEach((grip,n)=>{
   cores.forEach(g=>g.addEventListener('touchmove',e=>e.preventDefault(),{passive:false}));
   // press anywhere in a slice and pull: outwards raises its score, inwards lowers it
   core.addEventListener('pointerdown',e=>{
+    if(e.pointerType==='mouse'){
+      if(multi)return;
+      mouse=e;
+      if(e.ctrlKey||e.metaKey){mirror();return}
+      if(e.button||e.target.matches('.hit,.ball'))return;
+      if(Date.now()-last>500)before=[...score];
+      last=Date.now();
+      const move=ev=>{if(ev.pointerId!==e.pointerId||ev.ctrlKey||ev.metaKey)return;mouse=ev;ctrlSet()};
+      const end=ev=>{if(ev.pointerId!==e.pointerId)return;removeEventListener('pointermove',move);removeEventListener('pointerup',end);removeEventListener('pointercancel',end)};
+      addEventListener('pointermove',move);addEventListener('pointerup',end);addEventListener('pointercancel',end);
+      ctrlSet();
+      return;
+    }
     if(e.button||e.ctrlKey||e.metaKey||multi||e.target.closest('.dot'))return;
     const id=e.pointerId,x0=e.clientX,y0=e.clientY;let slice=null,moved=false;
     const where=ev=>{const q=new DOMPoint(ev.clientX,ev.clientY).matrixTransform(top.getScreenCTM().inverse());return [q.x-CX,q.y-CY]};
