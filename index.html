@@ -45,8 +45,10 @@ const col=n=>getComputedStyle(document.documentElement).getPropertyValue('--'+n)
 const X=v=>L+v/MAX*(W-L-R),T=x=>Math.max(0,Math.min(MAX,(x-L)/(W-L-R)*MAX));
 const age=()=>t-1,grow=a=>Math.min(Math.max(a,0),18)/18,tall=a=>100*(.42+.58*grow(Math.floor(a*2)/2));
 const stage=a=>a<3?'Bebek':a<13?'Çocuk':a<18?'Ergen':'Yetişkin';
-let fall=0,gone=0,walk=0,goal=0,ph=0,sw0=0,last=0;
+let fall=0,gone=0,walk=0,merge=0,goal=0,ph=0,sw0=0,last=0;
 const clamp=v=>Math.max(0,Math.min(1,v));
+const SA=25; // adam ölünce gölge bu yaşta kalır
+const ease=v=>v*v*(3-2*v);
 function skeleton(){
   const b='#b7a77f';g.lineCap='round';
   line(0,-46,0,-80,b,3);for(let i=0;i<4;i++)line(-10,-75+i*7,10,-75+i*7,b,2);
@@ -76,7 +78,7 @@ function man_(px,man){
   const an=-k*k*Math.PI/2,lx=q[0][0],ly=q[0][1]*(1-.14*sink*(1-k));
   return[px+lx*Math.cos(an)-ly*Math.sin(an),Y.m-k*14+lx*Math.sin(an)+ly*Math.cos(an)];
 }
-const first=()=>{const p=pins.filter(p=>age()>=p);return p.length?Math.min(...p):null};
+const first=()=>{const p=pins.filter(p=>p<SA&&age()>=p);return p.length?Math.min(...p):null};
 function line(x1,y1,x2,y2,c,w,dash){g.beginPath();g.setLineDash(dash||[]);g.moveTo(x1,y1);g.lineTo(x2,y2);g.strokeStyle=c;g.lineWidth=w;g.stroke();g.setLineDash([])}
 function dot(x,y,r,c){g.beginPath();g.arc(x,y,r,0,7);g.fillStyle=c;g.fill()}
 function text(s,x,y,c,px){g.fillStyle=c;g.font=Math.max(px||14,11/S)+'px Georgia';g.textAlign='center';g.fillText(s,Math.max(50,Math.min(W-50,x)),y)}
@@ -122,6 +124,124 @@ function rope(id,a,b,c,len){
   return[p[N].x,p[N].y];
 }
 
+// ---- gölge: ayakları basılan yere oturan gövde, merdiven ve birleşme ----
+const sc=document.createElement('canvas'),sg=sc.getContext('2d');
+const lerp=(a,b,u)=>a+(b-a)*u,STEPS=10,TW=18,RUN=STEPS*TW;
+let side=1;
+// basılacak yerler: düz yol ve merdiven (x: ortadakine göre uzaklık)
+const FLAT=[0,1,2,3,4,5,6].map(j=>[j*RUN/6,Y.c]);
+const STAIR=Array.from({length:STEPS},(_,i)=>[RUN-(i+1)*TW,Y.c-(Y.c-Y.m)*(i+1)/STEPS]);
+const UP=FLAT.concat(STAIR);
+const DOWN=STAIR.slice().reverse().concat([[RUN,Y.c],[153,Y.c],[126,Y.c],[99,Y.c],[72,Y.c],[45,Y.c]]);
+const INTO=[[45,Y.c],[30,Y.c],[15,Y.c],[0,Y.c]];
+// p: 0..1. Bir ayak yerde dururken öbürü bir sonraki basamağa atılır.
+function gait(path,p,x){
+  const N=path.length-1,at=j=>{const q=path[Math.max(0,Math.min(N,j))];return[x+side*q[0],q[1]]};
+  const v=clamp(p)*(N+1),k=Math.min(N,Math.floor(v)),u=v-k;
+  const a=at(k-1),b=at(k),c=at(k+1),e=ease(u);
+  const swing=[lerp(a[0],c[0],e),lerp(a[1],c[1],ease(clamp(u*1.35)))-Math.sin(u*Math.PI)*12];
+  const feet=k%2?[swing,b]:[b,swing];
+  const hx=lerp(a[0]+b[0],b[0]+c[0],u)/2,base=lerp(a[1]+b[1],b[1]+c[1],e)/2;
+  const slope=clamp(Math.abs(c[1]-a[1])/30);
+  const dir=j=>Math.sign(at(j+1)[0]-at(j-1)[0])||0;
+  return{feet,hip:[hx,base-44+6*slope],face:lerp(dir(k),dir(k+1),u),lean:slope*5};
+}
+const stand=(x,y,swingPh)=>{
+  const s=swingPh?Math.sin(swingPh):0,c=swingPh?Math.cos(swingPh):0,br=Math.sin(performance.now()/700);
+  return{feet:[[x-7+s*12,y-Math.max(0,c)*8],[x+7-s*12,y-Math.max(0,-c)*8]],hip:[x,y-45.5+br*.5],face:swingPh?1:0,lean:0};
+};
+const mix=(A,B,u)=>{const m=(a,b)=>[lerp(a[0],b[0],u),lerp(a[1],b[1],u)];
+  return{feet:[m(A.feet[0],B.feet[0]),m(A.feet[1],B.feet[1])],hip:m(A.hip,B.hip),face:lerp(A.face,B.face,u),lean:lerp(A.lean,B.lean,u)}};
+function knee(h,f,len,dir){
+  const dx=f[0]-h[0],dy=f[1]-h[1],d=Math.hypot(dx,dy)||1,o=Math.sqrt(Math.max(0,len*len-d*d/4));
+  let nx=dy/d,ny=-dx/d;if(nx*dir<0){nx=-nx;ny=-ny}
+  return[h[0]+dx/2+nx*o,h[1]+dy/2+ny*o];
+}
+function limb(c,a,b,w1,w2){ // kalından inceye uzuv
+  const an=Math.atan2(b[1]-a[1],b[0]-a[0])+Math.PI/2,co=Math.cos(an),si=Math.sin(an);
+  c.beginPath();c.moveTo(a[0]+co*w1,a[1]+si*w1);c.lineTo(b[0]+co*w2,b[1]+si*w2);c.lineTo(b[0]-co*w2,b[1]-si*w2);c.lineTo(a[0]-co*w1,a[1]-si*w1);c.fill();
+  c.beginPath();c.arc(a[0],a[1],w1,0,7);c.arc(b[0],b[1],w2,0,7);c.fill();
+}
+// o: {al: saydamlık, rise: yerden doğrulma, reach: el uzatma}
+function shadowMan(P,glow,o){
+  const al=o.al===undefined?1:o.al;if(al<=0)return;
+  const f=P.face,pr=Math.min(1,Math.abs(f)),hip=P.hip,n=performance.now()/1000;
+  const sh=[hip[0]+f*P.lean,hip[1]-33],hd=[sh[0]+f*2.5,sh[1]-13],half=13-6*pr;
+  const ox=hip[0]-110,oy=hip[1]-130,k=S*(devicePixelRatio||1),W_=220,H_=240;
+  if(sc.width!==Math.ceil(W_*k)){sc.width=Math.ceil(W_*k);sc.height=Math.ceil(H_*k)}
+  sg.setTransform(k,0,0,k,0,0);sg.clearRect(0,0,W_,H_);sg.translate(-ox,-oy);sg.globalCompositeOperation='source-over';sg.fillStyle='#000';
+  const hands=[];
+  [0,1].forEach(i=>{
+    const d=i?1:-1,h=[hip[0]+d*5*(1-pr*.8),hip[1]],ft=P.feet[i],kn=knee(h,ft,23.5,pr>.3?f:d);
+    limb(sg,h,kn,6,4.3);limb(sg,kn,ft,4.3,2.6);limb(sg,ft,[ft[0]+(pr>.3?Math.sign(f)*8:d*4),ft[1]],2.8,1.8);
+    const s0=[sh[0]+d*half,sh[1]+2],sw=(P.feet[1-i][0]-hip[0])*.55*pr;
+    let hand=[s0[0]+d*5*(1-pr)+sw,sh[1]+34-Math.abs(sw)*.25];
+    if(o.reach&&d===-side)hand=[lerp(hand[0],s0[0]-side*27,o.reach),lerp(hand[1],sh[1]+17,o.reach)];
+    const el=[(s0[0]+hand[0])/2+d*2.5*(1-pr)-f*3,(s0[1]+hand[1])/2+1];
+    limb(sg,s0,el,4.2,3);limb(sg,el,hand,3,2);hands.push(hand);
+  });
+  sg.beginPath();sg.moveTo(sh[0]-half-2,sh[1]+1);sg.quadraticCurveTo(sh[0],sh[1]-6,sh[0]+half+2,sh[1]+1);
+  sg.quadraticCurveTo(hip[0]+half*.5,hip[1]-14,hip[0]+8-2*pr,hip[1]+2);sg.quadraticCurveTo(hip[0],hip[1]+8,hip[0]-8+2*pr,hip[1]+2);
+  sg.quadraticCurveTo(hip[0]-half*.5,hip[1]-14,sh[0]-half-2,sh[1]+1);sg.fill();
+  limb(sg,[sh[0],sh[1]],hd,4,3.5);sg.beginPath();sg.ellipse(hd[0],hd[1],8,9.5,f*.1,0,7);sg.fill();
+  // üstte koyu, ayaklara doğru dumana dönen renk
+  sg.globalCompositeOperation='source-in';
+  const low=Math.max(P.feet[0][1],P.feet[1][1]),gr=sg.createLinearGradient(0,hd[1]-10,0,low+4);
+  gr.addColorStop(0,'rgba(8,5,18,.97)');gr.addColorStop(.55,'rgba(26,14,50,.95)');gr.addColorStop(1,'rgba(74,48,126,.6)');
+  sg.fillStyle=gr;sg.fillRect(ox,oy,W_,H_);
+  g.save();g.globalAlpha=al;
+  g.globalAlpha=al*.25;g.beginPath();g.ellipse(hip[0],low+1,19,4,0,0,7);g.fillStyle='#120a24';g.fill();
+  const rise=o.rise===undefined?1:o.rise;
+  g.translate(0,low);g.scale(1,.12+.88*rise);g.translate(0,-low);
+  g.globalAlpha=al;g.shadowColor=glow;g.shadowBlur=16;g.drawImage(sc,ox,oy,W_,H_);g.shadowBlur=0;
+  for(let i=0;i<14;i++){const u=(n*.35+i/14)%1,wx=hip[0]-f*u*16+Math.sin(i*2.7+n*1.4)*(6+u*10),wy=lerp(low,hd[1],(i*.37)%1)-u*22;
+    g.globalAlpha=al*(1-u)*Math.min(1,u*5)*.22;dot(wx,wy,2+u*6,'#3b2670')}
+  g.shadowColor='#c9a8ff';g.shadowBlur=8;g.globalAlpha=al;
+  [-3.2,3.2].forEach(d=>{g.beginPath();g.ellipse(hd[0]+d*(1-pr*.4)+f*3,hd[1]-1,2,1.1,d*.06,0,7);g.fillStyle='#e6d6ff';g.fill()});
+  g.restore();
+  return{hands,top:hd[1]-20,x:hip[0],chest:[sh[0],sh[1]+10]};
+}
+function stairs(x,al,lit,glow){
+  if(al<=0)return;g.save();g.lineCap='round';
+  STAIR.forEach((q,i)=>{const px=x+side*q[0],y=q[1],below=i?STAIR[i-1][1]:Y.c,on=Math.max(0,1-Math.abs(lit-i)/1.5);
+    g.globalAlpha=al*(.4+.6*on);if(on>0){g.shadowColor=glow;g.shadowBlur=12*on}else g.shadowBlur=0;
+    line(px+side*TW/2,below,px+side*TW/2,y,glow,1.5);line(px-side*TW/2,y,px+side*TW/2,y,glow,3+2*on)});
+  g.restore();
+}
+// adam ölünce yerden doğrulur, yürür, basamak basamak çıkar
+function climbing(x){
+  if(walk<.1)return{P:stand(x,Y.c,0),o:{al:clamp(walk/.04),rise:ease(clamp(walk/.1))},lit:-9,st:0};
+  if(walk<.92){const p=(walk-.1)/.82,P=gait(UP,p,x);return{P,o:{},lit:p*UP.length-7,st:clamp((p-.2)*5)}}
+  const u=ease((walk-.92)/.08);
+  return{P:mix(gait(UP,1,x),stand(x,Y.m,walk<1?0:sw0),u),o:{},lit:STEPS-1,st:1-u};
+}
+// birleşme: 1 iner, 2 yüz yüze, 3 içine adım atar, 4 erir
+function merging(x){
+  const m=merge;
+  if(m<.5){const p=m/.5,P=gait(DOWN,p,x),u=ease(clamp(p*12));
+    return{P:mix(stand(x,Y.m,0),P,u),o:{},lit:STEPS-1-p*DOWN.length,st:clamp(m*20)*clamp((.42-m)*12)}}
+  const near=stand(x+side*45,Y.c,0);near.face=-side*.7;
+  if(m<.62){const u=ease(clamp((m-.5)/.05));return{P:mix(gait(DOWN,1,x),near,u),o:{reach:ease(clamp((m-.54)/.06))},lit:-9,st:0}}
+  if(m<.78){const p=(m-.62)/.16,P=mix(near,gait(INTO,p,x),ease(clamp(p*5)));
+    return{P:mix(P,stand(x,Y.c,0),ease(clamp((p-.85)/.15))),o:{reach:1-ease(clamp(p*1.6)),al:1-.15*p},lit:-9,st:0}}
+  return{P:stand(x,Y.c,0),o:{al:.85*(1-ease(clamp((m-.8)/.16)))},lit:-9,st:0};
+}
+const mergeStep=()=>merge<.5?'1/4 · Gölge basamak basamak iniyor':merge<.62?'2/4 · Yüz yüze, el uzatıyor':merge<.78?'3/4 · Gölge adım adım içine giriyor':'4/4 · Birleşiyorlar';
+// erime: gölgeden göğse akan parçalar, ayaktan başa dolan koyuluk, halka
+function absorb(x,glow){
+  const u=clamp((merge-.78)/.22);if(u<=0)return;
+  const cy=Y.c-60;g.save();
+  const fill=Math.sin(clamp(u/.85)*Math.PI);
+  g.save();g.beginPath();g.rect(x-60,Y.c+4-120*ease(clamp(u/.5)),120,120);g.clip();g.globalAlpha=fill*.8;person(x,Y.c,100,25,'m','#160c30',0,0);g.restore();
+  g.shadowColor=glow;g.shadowBlur=10;
+  for(let i=0;i<46;i++){const w=clamp((u-(i%23)/23*.45)/.4);if(w<=0||w>=1)continue;
+    const an=i*2.4+w*4,r=(1-ease(w))*(24+i%5*7);
+    g.globalAlpha=Math.sin(w*Math.PI)*.9;dot(x+Math.cos(an)*r,lerp(Y.c-8-(i*13%85),cy,ease(w))+Math.sin(an)*r*.4,3.2-2*w,i%3?'#2a1656':'#a47cf5')}
+  const ring=clamp((u-.7)/.3);
+  if(ring>0){g.globalAlpha=(1-ring)*.8;g.beginPath();g.arc(x,cy,8+ring*70,0,7);g.strokeStyle=glow;g.lineWidth=4*(1-ring)+1;g.stroke()}
+  g.restore();
+}
+
 const H={};
 function draw(){
   g.clearRect(0,0,W,610);
@@ -131,27 +251,29 @@ function draw(){
   line(L,Y.m,X(26),Y.m,man,3);line(X(26),Y.m,W-R,Y.m,soft,1,[3,6]);
   line(L,Y.w,W-R,Y.w,wo,3);line(L,Y.c,W-R,Y.c,born?ch:soft,3,born?null:[6,6]);
   for(let i=0;i<=75;i++){const px=X(i+1),big=i%5===0;line(px,Y.c,px,Y.c+(big?10:5),soft,1);if(i%(W<700?10:5)===0)text(i,px,Y.c+24,soft,11)}
-  const ca=f===null?a:f+(walk>0?Math.max(0,a-25):0),h=born?tall(ca):0,e=f!==null?Math.min(5,1+(a-f)*.4):0;
+  const own=f===null?a:f+(walk>0?Math.max(0,a-25):0),ca=f===null?a:lerp(own,a,ease(clamp((merge-.82)/.18))),h=born?tall(ca):0,e=f!==null?Math.min(5,1+(a-f)*.4):0;
   const chest=Y.c-(born?Math.max(h,tall(a))*.6:0),shadow=walk>0,mx=x-(born&&!shadow?20:0);
   if(dead){H.m=man_(X(26)-20,man);text(fall<1?'Erkek 52, ölüyor':'Erkek 52’de öldü',X(26)-60,Y.m+22,man,15)}
   else{H.m=man_(mx,man);text('Erkek '+Math.floor(26+t),x,22,man,16)}
-  if(shadow){
-    // önce orta çizgide yürür, sonra merdivenden basamak basamak çıkar
-    const side=x>W/2?-1:1,run=150,n=8,rise=(Y.c-Y.m)/n,v=clamp((walk-.2)/.8)*n,k=Math.min(n-1,Math.floor(v)),fr=v-k,up=clamp(fr/.55);
-    const sx=walk<.2?x+side*run*walk/.2:x+side*run*(1-v/n),sy=walk<.2?Y.c:Y.c-rise*(k+up*up*(3-2*up));
-    const dir=walk===1?1:walk<.2?side:-side;
-    if(walk>.12&&walk<1){g.save();g.globalAlpha=Math.min(1,(walk-.12)*8,(1-walk)*8)*.8;
-      for(let j=0;j<n;j++){const x0=x+side*run*(1-j/n),x1=x+side*run*(1-(j+1)/n),y1=Y.c-rise*(j+1);line(x0,y1+rise,x0,y1,glow,2);line(x0,y1,x1,y1,glow,4)}
-      g.restore()}
-    g.save();g.shadowColor=glow;g.shadowBlur=20;g.translate(sx,0);g.scale(dir,1);
-    H.s=person(0,sy,100,30,'m','#000',0,walk<1?ph:sw0).map(q=>[sx+dir*q[0],q[1]]);g.restore();
-    dot(sx-3,sy-91,2,glow);dot(sx+3,sy-91,2,glow);
-    if(f!==null)text('Gölge '+Math.floor(a),sx,sy-112,glow,18);
+  let late=null;
+  if(walk<=0||(walk===1&&merge===0))side=x>W/2?-1:1;
+  if(shadow&&merge<1){
+    const A=merge>0?merging(x):climbing(x);
+    stairs(x,A.st,A.lit,glow);
+    const show=()=>{
+      const q=shadowMan(A.P,glow,A.o);if(!q)return;
+      H.s=[q.hands[side>0?0:1],q.hands[side>0?1:0]];
+      if(f!==null&&merge<.78)text('Gölge '+SA,q.x+(merge>.5?side*22:0),q.top-8,glow,18);
+    };
+    // birleşirken ortadakinin önünde görünsün diye sonra çizilir
+    if(merge>0){late=show;H.s=[A.P.hip]}else show();
   }
   H.w=person(x,Y.w,100,17+t,'f',wo);text('Kadın '+Math.floor(17+t),x,Y.w+24,wo,16);
   if(born){
     if(f!==null&&!shadow){g.shadowColor=glow;g.shadowBlur=14;person(x,Y.c-e,tall(a)-2*e,a,'m','#000',e);g.shadowBlur=0}
     H.c=person(x,Y.c,h,ca,'m',ch);
+    if(late){late();absorb(x,glow)}
+    if(merge===1){const k=(Math.sin(performance.now()/500)+1)/2;g.save();g.shadowColor=glow;g.shadowBlur=14+8*k;dot(x,Y.c-62,3.5+k,'#2a1656');g.restore()}
     const shown=Math.floor(ca);
     text(stage(shown)+' '+shown,x,Y.c+44,ch,16);
   }else text('henüz sadece bir çizgi',W/2,Y.c-16,soft);
@@ -163,7 +285,7 @@ function draw(){
     const held=cut?null:pull('release')||H.c[0];
     const me=rope('m',H.m,held,man,115);dot(...H.m,4.5,man);
     dot(...me,4.5,cut||pull('release')?man:ch);
-    if(shadow){
+    if(shadow&&merge<.78){
       const to=linked?H.c[0]:pull('link');
       const end=rope('s',H.s[0],to,glow,65);
       dot(...H.s[0],4.5,glow);dot(...end,linked?4.5:walk===1?11:4.5,linked?ch:glow);
@@ -172,7 +294,7 @@ function draw(){
   }
   pins.forEach(p=>{const px=X(p+1);dot(px,Y.c,8,glow);dot(px,Y.c,5,'#000');text('🕊 '+p,px,Y.c+64,ink,13)});
   line(x,30,x,568,ink,1,[2,5]);dot(X(goal),586,18,ink);text('⇔',X(goal),593,col('bg'),20);
-  const s=!born?'Henüz çocuk yok. Sürüklemeye devam et.':!dead?'Anne ve babayla bağ duruyor.':fall<1?'Erkek ölüyor…':!cut?'Erkek öldü. Daha ileri gitmek için ortadakinin elindeki ipe dokunup ipi bırak.':linked?'Ortadaki artık gölgenin ipini tutuyor.':shadow&&walk<1?'Gölge içeriden çıkıp yürüyor…':shadow?'İlerlemek için gölgenin ipinin ucunu ortadakinin eline sürükle.':'İp bırakıldı. Takılma olmadığı için gölge yok.';
+  const s=!born?'Henüz çocuk yok. Sürüklemeye devam et.':!dead?'Anne ve babayla bağ duruyor.':fall<1?'Erkek ölüyor…':!cut?'Erkek öldü. Daha ileri gitmek için ortadakinin elindeki ipe dokunup ipi bırak.':merge===1?'Gölge adamın içine girdi. Artık tek.':merge>0?mergeStep():linked?'Gölge '+SA+' yaşında bekliyor. İleri git, ortadaki ona yetişsin.':shadow&&walk<1?'Gölge içeriden çıkıp yürüyor…':shadow?'İlerlemek için gölgenin ipinin ucunu ortadakinin eline sürükle.':'İp bırakıldı. Takılma olmadığı için gölge yok.';
   if(info.textContent!==s)info.textContent=s;
 }
 function toggle(p){
@@ -215,7 +337,7 @@ cv.onkeydown=e=>{
 };
 document.getElementById('pin').onclick=()=>{const p=Math.floor(age());if(p<0)info.textContent='Önce çocuk doğana kadar sürükle.';else if(!pins.includes(p))toggle(p)};
 document.getElementById('clear').onclick=()=>{pins=[];draw()};
-document.getElementById('reset').onclick=()=>{t=goal=fall=gone=walk=0;pins=[];cut=linked=false};
+document.getElementById('reset').onclick=()=>{t=goal=fall=gone=walk=merge=0;pins=[];cut=linked=false};
 let S=1,hold=0;
 const wrap=document.getElementById('wrap'),act=document.getElementById('act');
 function resize(){
@@ -241,7 +363,7 @@ function tick(now){
   const label=fall===1&&!cut?'İpi bırak':cut&&walk===1&&!linked?'Gölgenin ipini tut':'';
   if(label)act.textContent=label;act.style.visibility=label?'visible':'hidden';
   const dt=Math.min(.05,(now-last)/1000||0),q=slow.matches?99:1;last=now;
-  const stuck=pins.some(p=>p<=25);
+  const stuck=pins.some(p=>p<SA);
   if(!cut||(stuck&&!linked))goal=Math.min(goal,26);
   const before=t;t=toward(t,goal,dt*3.5*q);
   ph+=(t-before)*2.6;
@@ -250,7 +372,10 @@ function tick(now){
   fall=toward(fall,t>=26?1:0,dt/3.5*q);
   gone=toward(gone,t>=27?1:0,dt/3*q);
   if(t<26)cut=false;
-  walk=toward(walk,cut&&pins.some(p=>age()>=p)?1:0,dt/6*q);
+  const f=first();
+  walk=toward(walk,cut&&f!==null?1:0,dt/9*q);
+  // ortadaki, takıldığı yaştan büyüyüp gölgenin yaşına varınca birleşirler
+  merge=toward(merge,linked&&f!==null&&f+age()-SA>=SA-.01?1:0,dt/14*q);
   draw();requestAnimationFrame(tick);
 }
 requestAnimationFrame(tick);
