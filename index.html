@@ -3,492 +3,257 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Sekiz Dilim</title>
-<meta name="claude:search" content="İki insan figürünün içinde sekize bölünmüş daireler olan oyun tarzı bir uygulama. Renkli taraftaki dilime basınca diğer tarafta aynı dilim renklenir. Dilimlere yazı yazılabilir ve birden fazla dilim seçilebilir.">
+<title>Üç Çizgi</title>
+<meta name="claude:search" content="Üç çizgili interaktif bir yaşam çizgisi oyunu. Zaman tutamacı sürüklenir, bir çocuk büyür, istenen yaşlar işaretlenir ve gölge yaşı ilerler.">
 <style>
-:root{color-scheme:light;--bg:#eef1f8;--ink:#1c2140;--body:#fff;--empty:#dfe3ee;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#14172b;--ink:#eef0ff;--body:#222743;--empty:#30365a}}
-:root[data-theme=dark]{color-scheme:dark;--bg:#14172b;--ink:#eef0ff;--body:#222743;--empty:#30365a}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 "Trebuchet MS",system-ui,sans-serif}
-main{max-width:920px;margin:auto;padding:12px;text-align:center}
-h1{margin:4px 0;font-size:1.6rem}
-p{margin:4px 0 10px}
-.sides{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.room:first-child{order:2}
-.room{border:4px solid var(--ink);border-radius:10px 10px 0 0;padding:14px 6px 0;background:linear-gradient(transparent 82%,var(--empty) 82%,var(--empty))}
-.time{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px;margin-bottom:10px;background:linear-gradient(var(--ink),var(--ink)) 0 8px/100% 4px no-repeat;font-size:20px;font-weight:bold}
-.time b{display:block;position:relative;z-index:3;width:20px;height:20px;margin:0 auto 32px;border-radius:50%;background:var(--ink);cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
-.time b::after{content:"";position:absolute;inset:-4px;border-radius:50%}
-.time b:active{cursor:grabbing}
-.time span:last-child b{background:#ff9f43}
-.room{position:relative;background-color:var(--bg)}
-.dragging{z-index:2}
-.back{transition:transform 1.8s cubic-bezier(.45,.05,.35,1.15)}
-.limb{fill:none;stroke-linecap:round}
-svg{overflow:visible;width:100%;height:auto;display:block;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
-.fig{fill:var(--body);stroke:var(--ink);stroke-width:5;stroke-linecap:round;stroke-linejoin:round}
-.w{touch-action:none;stroke:var(--ink);stroke-width:2.5;transition:fill .15s,opacity .15s}
-#right .w{cursor:pointer}
-#left .w{cursor:pointer}
-.w{fill:#e8eaf1;fill-opacity:.25}
-.w.on{fill:var(--c);fill-opacity:1}
-.colored .w{fill:var(--c);fill-opacity:.75}
-.colored .w.on{fill-opacity:1}
-.colored .w.plain{fill:#e8eaf1;fill-opacity:.25}
-.over .w{fill-opacity:.2}
-.over.colored .w{fill-opacity:.5}
-.over .w.on{fill-opacity:.8}
-.over text{translate:var(--ox) var(--oy)}
-.sides,.time,.slots{max-width:max(320px,calc((100vh - 270px)*1.06 + 40px));margin-inline:auto}
-.slots{display:grid;grid-template-columns:1fr 1fr;gap:8px;justify-items:center;height:0;margin-inline:auto}
-.slots i{display:block;width:68px;height:34px;margin-top:26px;color:var(--ink)}
-.slots i:first-child{color:#ff9f43}
-.slots svg{width:68px;height:34px}
-.jaw{fill:none;stroke:currentColor;stroke-width:6;stroke-linecap:round;stroke-linejoin:round;transition:transform .18s cubic-bezier(.3,2,.5,1)}
-.jaw.l{transform-origin:14px 1px;transform:rotate(30deg)}
-.jaw.r{transform-origin:54px 1px;transform:rotate(-30deg)}
-.caught .jaw{transform:none}
-.bolt{fill:var(--bg);stroke:currentColor;stroke-width:3}
-#springs{position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:2;fill:none;overflow:visible}
-.time b.spring{transition:transform 1.8s cubic-bezier(.45,.05,.35,1.2)}
-svg,svg *,.time b{-webkit-tap-highlight-color:transparent}
-svg:focus,svg g:focus,.w:focus,.w:focus-visible{outline:none}
-.w:focus-visible{stroke-dasharray:8 5}
-text{paint-order:stroke;stroke:#fff;stroke-width:3px;pointer-events:none;fill:#14172b;font-weight:bold;font-size:15px;text-anchor:middle}
-button{font:inherit;padding:8px 14px;margin:4px;border:2px solid var(--ink);border-radius:20px;background:var(--body);color:var(--ink);cursor:pointer}
-button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
-.inputs{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px;margin-top:10px}
-label{display:flex;align-items:center;gap:6px}
-label span{width:20px;height:20px;border-radius:50%;flex:none}
-dialog{width:min(560px,88vw);border:4px solid var(--ink);border-radius:24px;text-align:center}
-#head{box-sizing:border-box;width:100%;border:0;border-bottom:3px solid #14172b;border-radius:0;background:transparent;color:#14172b;font-size:28px;font-weight:bold;text-align:center}
-#head::placeholder{color:#14172b99}
-#area{box-sizing:border-box;width:100%;height:48vh;border:0;background:transparent;color:#14172b;font:20px/1.5 "Trebuchet MS",system-ui,sans-serif;text-align:left;resize:none}
-#area::placeholder{color:#14172b99}
-dialog::backdrop{background:#000a}
-input{flex:1;min-width:0;font:inherit;padding:7px;border:1px solid var(--ink);border-radius:8px;background:var(--body);color:var(--ink)}
-.radar{pointer-events:none}
-.rim{fill:none;stroke:var(--ink);stroke-width:2.5;stroke-linejoin:round}
-.dot{pointer-events:all;cursor:grab;touch-action:none;outline:none;opacity:0}
-.dot:active{cursor:grabbing}
-.dot.over,.dot.pulling,.dot:focus-visible{opacity:1}
-.dot:not(.over,.pulling,:focus-visible){pointer-events:none}
-.dot .hit{fill:transparent}
-.dot .track{stroke:transparent;stroke-linecap:round;fill:none}
-.dot .band{stroke:var(--ink);stroke-width:1.5;stroke-linejoin:round}
-.dot .ball{fill:#fff;stroke-width:3}
-.dot text{stroke:none;translate:none}
-.dot:focus-visible .ball{stroke-dasharray:7 5}
-/* no numbers */
-text.ten{display:none}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#e9ebf2;--ink:#1d2033;--soft:#7a7f99;--man:#2f6fb0;--woman:#b0487a;--child:#d98a1f;--dark:#000;--glow:#7b52c7}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#1b1e30;--ink:#eceef8;--soft:#9297b5;--man:#6fb0f0;--woman:#ee83b4;--child:#ffb545;--glow:#a47cf5}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#1b1e30;--ink:#eceef8;--soft:#9297b5;--man:#6fb0f0;--woman:#ee83b4;--child:#ffb545;--glow:#a47cf5}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Georgia,serif}
+main{max-width:960px;margin:auto;padding:16px}
+h1{font-weight:400;font-size:28px;margin:0}
+p{margin:4px 0;color:var(--soft)}
+canvas{display:block;width:100%;height:610px;touch-action:none;cursor:ew-resize}
+button{font:inherit;color:var(--ink);background:none;border:1px solid var(--soft);border-radius:20px;padding:8px 16px;margin:4px 6px 4px 0;cursor:pointer}
+#info{color:var(--ink);min-height:3em}
+html,body{height:100%;overflow-x:hidden}
+main{height:100%;box-sizing:border-box;display:flex;flex-direction:column;padding:8px 10px}
+h1{font-size:20px}
+#wrap{flex:1;position:relative;min-height:330px}
+#wrap canvas{position:absolute;inset:0;width:100%;height:100%}
+.row{display:flex;gap:8px;margin-top:8px}
+.row button{flex:1;margin:0;min-height:46px;padding:6px 8px;line-height:1.2;touch-action:none}
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+#act{flex:1.6;background:var(--glow);border-color:var(--glow);color:#fff}
+#info{margin:6px 0 0;min-height:3em;font-size:14px;line-height:1.4;text-align:center}
 </style>
 </head>
 <body>
 <main>
-<div class="sides">
-<div class="room"><svg id="left" viewBox="0 0 440 830" aria-label="Renkli figür"></svg></div>
-<div class="room"><svg id="right" viewBox="0 0 440 830" aria-label="Yansıyan figür"></svg></div>
-</div>
-<div class="slots"><i></i><i></i></div>
-<div class="time" aria-label="Zaman çizgisi"><span><b></b>Şu an</span><span><b></b>Gelecek</span></div>
-<svg id="springs" aria-hidden="true"></svg>
-<button id="multi" aria-pressed="false">Çoklu seçim (telefon için)</button>
-<button id="clear">Seçimi temizle</button>
-<dialog id="detail"><input id="head" maxlength="30" placeholder="Kısa yazı (dilimde görünür)" aria-label="Kısa yazı"><textarea id="area" maxlength="2000" placeholder="Detaylı yazı" aria-label="Detaylı yazı"></textarea><button id="close">Kapat</button></dialog>
+<h1>Üç Çizgi</h1>
+<div id="wrap"><canvas id="c" tabindex="0" aria-label="Üç yaşam çizgisi. Sağ ve sol ok tuşlarıyla zamanı ilerlet."></canvas></div>
+<p id="info" aria-live="polite"></p>
+<div class="row"><button id="back">◀ Geri</button><button id="act">İpi bırak</button><button id="fwd">İleri ▶</button></div>
+<div class="row"><button id="pin">Bu yaşta takılı kal</button><button id="clear">Noktaları sil</button><button id="reset">Başa dön</button></div>
 </main>
 <script>
-const colors=['#ff6b6b','#ff9f43','#ffd93d','#6bd968','#38d9c0','#4dabf7','#9f8bff','#f783c9'];
-const NS='http://www.w3.org/2000/svg',CX=220,CY=322,R=135;
-// default words for the right figure's slices (0-7); the left figure (8-15) starts empty
-const DEFAULTS=['15-20% body fat','No porn','No massage parlors','Strong Psychology','No alcohol','Married and happy','+10k networth','several friends'];
-const OLD=['Healthy and fit','No porn','No massage parlors','Debt free','No alcohol','Married and happy','earn 5000€/m.','several good friends'];
-let texts=Array.from({length:16},(_,i)=>i<8?DEFAULTS[i]:'');
-try{
-  const read=k=>JSON.parse(localStorage.getItem(k));
-  const s=read('dilim-4');
-  if(Array.isArray(s))texts=texts.map((d,i)=>typeof s[i]==='string'?s[i]:d);
-  else{
-    // new words on the right figure; keep what was typed on the left
-    const old=read('dilim-3')||read('dilim-2')||read('dilim');
-    if(Array.isArray(old))texts=texts.map((d,i)=>i>=8&&old[i]&&old[i]!==OLD[i-8]?old[i]:d);
+const cv=document.getElementById('c'),g=cv.getContext('2d'),info=document.getElementById('info');
+const MAX=76,L=30,R=30,Y={m:135,c:350,w:525};
+let t=0,W=0,pins=[],down=null,cut=false,linked=false,trail=[],loose=null,bond=[];
+const col=n=>getComputedStyle(document.documentElement).getPropertyValue('--'+n).trim();
+const X=v=>L+v/MAX*(W-L-R),T=x=>Math.max(0,Math.min(MAX,(x-L)/(W-L-R)*MAX));
+const age=()=>t-1,grow=a=>Math.min(Math.max(a,0),18)/18,tall=a=>100*(.42+.58*grow(Math.floor(a*2)/2));
+const stage=a=>a<3?'Bebek':a<13?'Çocuk':a<18?'Ergen':'Yetişkin';
+let fall=0,gone=0,walk=0,goal=0,ph=0,sw0=0,last=0;
+const clamp=v=>Math.max(0,Math.min(1,v));
+function skeleton(){
+  const b='#b7a77f';g.lineCap='round';
+  line(0,-46,0,-80,b,3);for(let i=0;i<4;i++)line(-10,-75+i*7,10,-75+i*7,b,2);
+  line(-8,-46,8,-46,b,5);
+  [-1,1].forEach(d=>{line(d*5,-46,d*7,-23,b,3);line(d*7,-23,d*8,0,b,3);line(d*10,-78,d*18,-46,b,2.5);dot(d*7,-23,3,b)});
+  dot(0,-90,9,b);dot(-3,-91,2.5,'#222');dot(3,-91,2.5,'#222');line(-3,-85,3,-85,'#222',1.5);g.lineCap='butt';
+}
+function man_(px,man){
+  const sink=clamp(fall/.25),k=clamp((fall-.25)/.4),rot=clamp((t-26)/18),soul=clamp((fall-.6)/.4);
+  g.save();g.translate(px,Y.m-k*14);g.rotate(-k*k*Math.PI/2);g.scale(1,1-.14*sink*(1-k));
+  const skin=fall<.5?man:rot<.25?'#8d93a3':'#6f7a5c';
+  g.globalAlpha=1-clamp(rot*1.3);const q=person(0,0,100,30,'m',skin,0,t<26?sw0:0);
+  if(rot>0&&rot<1){[[-6,-70],[7,-58],[2,-34],[-5,-18]].forEach((q,i)=>dot(q[0],q[1],rot*(3+i),'#4d4a2c'))}
+  g.globalAlpha=clamp(rot*1.4);skeleton();g.restore();
+  if(soul>0){
+    const n=performance.now()/1000,hx=px-68,hy=Y.m-14,sx=hx+soul*30+gone*60+Math.sin(soul*6+n)*14,sy=hy-soul*82-gone*140+Math.sin(n*2)*4,in_=Math.min(1,soul*3)*(1-gone);
+    g.save();g.lineCap='round';g.shadowColor='#5fc8ff';g.shadowBlur=14;
+    for(let j=0;j<3;j++){let ox=sx,oy=sy;
+      for(let i=1;i<=18;i++){const u=i/18,wx=sx+(hx-sx)*u*.85+Math.sin(u*9-n*3+j*2.1)*15*u,wy=sy+(hy-sy)*u*.85+Math.cos(u*7-n*2+j*2)*5*u;
+        g.globalAlpha=in_*(1-u)*.7;line(ox,oy,wx,wy,j?'#6fc6f5':'#a58cff',6*(1-u)+.5);ox=wx;oy=wy}}
+    [[19,.12],[12,.25],[7,.6]].forEach(q=>{g.globalAlpha=in_*q[1];dot(sx,sy,q[0]+Math.sin(n*3)*1.5,'#6fc6f5')});
+    g.globalAlpha=in_;dot(sx,sy,3.5,'#f2fbff');
+    for(let i=0;i<7;i++){const an=n*(.6+i*.13)+i*.9,rr=14+i*3;g.globalAlpha=in_*(.35+.35*Math.sin(n*4+i));dot(sx+Math.cos(an)*rr,sy+Math.sin(an)*rr*.7,1.5,'#6fc6f5')}
+    g.restore();
   }
-}catch(e){}
-const from=Array(8).fill(0),locked=new Set(),held=new Map(),wedges=[[],[]],labels=[[],[]],inputs=[];
-let multi=false;
-// left slices pulled to the maximum show the right figure's words
-const full=Array(8).fill(false);
-function el(name,attrs,parent){const n=document.createElementNS(NS,name);for(const k in attrs)n.setAttribute(k,attrs[k]);parent.appendChild(n);return n}
-const pt=(a,r)=>[CX+r*Math.cos(a),CY+r*Math.sin(a)];
-['left','right'].forEach((id,side)=>{
-  const svg=document.getElementById(id);
-  const limb=(d,w)=>{el('path',{class:'limb',d,style:'stroke:var(--ink);stroke-width:'+(w+10)},svg);el('path',{class:'limb',d,style:'stroke:var(--body);stroke-width:'+w},svg)};
-  limb('M166 500 L158 620 L150 770',58);limb('M274 500 L282 620 L290 770',58);
-  limb('M100 205 Q55 290 46 450',40);limb('M340 205 Q385 290 394 450',40);
-  for(const x of [46,394])el('circle',{class:'fig',cx:x,cy:476,r:22},svg);
-  for(const x of [135,305])el('ellipse',{class:'fig',cx:x,cy:796,rx:45,ry:20},svg);
-  limb('M220 125 V156',40);
-  el('path',{class:'fig',d:'M130 165 H310 Q375 170 372 250 L355 455 Q350 500 300 500 H140 Q90 500 85 455 L68 250 Q65 170 130 165Z'},svg);
-  el('circle',{class:'fig',cx:220,cy:76,r:58},svg);
-  el('path',{class:'fig',d:'M198 66v5 M242 66v5 M198 98q22 18 44 0'},svg);
-  for(let i=0;i<8;i++){
-    const a=-Math.PI/2+i*Math.PI/4,[x1,y1]=pt(a,R*Math.cos(Math.PI/8)),[x2,y2]=pt(a+Math.PI/4,R*Math.cos(Math.PI/8)),tip=pt(a+Math.PI/8,R);
-    const p=el('path',{class:'w',d:`M${CX} ${CY}L${x1} ${y1}L${tip}L${x2} ${y2}Z`},svg);
-    p.style.setProperty('--c',colors[i]);
-    wedges[side][i]=p;
-    p.addEventListener('dblclick',()=>openDetail(i+side*8));
-    {
-      p.setAttribute('tabindex','0');p.setAttribute('role','button');p.setAttribute('aria-label','Dilim '+(i+1));
-      p.addEventListener('pointerdown',e=>{
-        if(e.button>0&&!e.ctrlKey||side&&(e.ctrlKey||e.metaKey))return;
-        e.preventDefault();
-        if(side&&e.pointerType==='mouse'&&!multi)return;
-        from[i]=side;
-        if(multi){locked.has(i)?locked.delete(i):locked.add(i)}
-        else if(e.ctrlKey||e.metaKey)locked.add(i);
-        else{locked.clear();held.set(e.pointerId,i)}
-        render();
-      });
-      p.addEventListener('contextmenu',e=>e.preventDefault());
-      p.addEventListener('pointerenter',e=>{if(!side&&(e.ctrlKey||e.metaKey)){from[i]=side;locked.add(i);render()}});
-      p.addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();from[i]=side;if(e.ctrlKey||e.metaKey||multi){if(!e.repeat)locked.has(i)?locked.delete(i):locked.add(i)}else held.set('key',i);render()}});
-      p.addEventListener('keyup',()=>{held.delete('key');render()});
+  if(fall===1){line(px-50,Y.m-34,px-50,Y.m-62,col('ink'),3);line(px-59,Y.m-54,px-41,Y.m-54,col('ink'),3)}
+  const an=-k*k*Math.PI/2,lx=q[0][0],ly=q[0][1]*(1-.14*sink*(1-k));
+  return[px+lx*Math.cos(an)-ly*Math.sin(an),Y.m-k*14+lx*Math.sin(an)+ly*Math.cos(an)];
+}
+const first=()=>{const p=pins.filter(p=>age()>=p);return p.length?Math.min(...p):null};
+function line(x1,y1,x2,y2,c,w,dash){g.beginPath();g.setLineDash(dash||[]);g.moveTo(x1,y1);g.lineTo(x2,y2);g.strokeStyle=c;g.lineWidth=w;g.stroke();g.setLineDash([])}
+function dot(x,y,r,c){g.beginPath();g.arc(x,y,r,0,7);g.fillStyle=c;g.fill()}
+function text(s,x,y,c,px){g.fillStyle=c;g.font=Math.max(px||14,11/S)+'px Georgia';g.textAlign='center';g.fillText(s,Math.max(50,Math.min(W-50,x)),y)}
+// yaşa göre beden: çocukta büyük baş ve kısa bacak, yetişkinde uzun boy
+function person(x,y,h,a,sex,c,e=0,m=sw0){
+  const k=grow(a),r=h*(.17-.085*k),hip=y-h*(.28+.18*k),sh=y-h+2*r+h*.03;
+  const q=m?.65:1,sw=h*(sex==='f'?.1:.11+.04*k)*q,bw=h*(sex==='f'?.17:.085)*q;
+  g.lineCap=g.lineJoin='round';
+  const hands=[];
+  [-1,1].forEach(d=>{
+    const s=m?d*Math.sin(m):0,up=m?Math.max(0,d*Math.cos(m)):0;
+    const fx=x+(m?s*h*.18:d*h*.08),fy=y-up*h*.11,kx=(x+fx)/2+h*(.01+up*.09),ky=(hip+fy)/2;
+    line(x+d*h*.04,hip,kx,ky,c,h*.07+2*e);line(kx,ky,fx,fy,c,h*.065+2*e);line(fx,fy,fx+h*.08,fy,c,h*.045+2*e);
+    line(x+d*sw*(m?.3:1),sh+h*.02,x+(m?-s*h*.22:d*(sw+h*.06)),hip+h*.02,c,h*.05+2*e);hands.push([x+(m?-s*h*.22:d*(sw+h*.06)),hip+h*.02])});
+  g.beginPath();g.moveTo(x-sw,sh);g.lineTo(x+sw,sh);g.lineTo(x+bw,hip);g.lineTo(x-bw,hip);g.closePath();
+  g.fillStyle=g.strokeStyle=c;g.lineWidth=2+2*e;g.fill();g.stroke();
+  if(sex==='f'){g.beginPath();g.ellipse(x,y-h+r*1.35,r*1.4+e,r*1.7+e,0,0,7);g.fill()}
+  dot(x,y-h+r,r+e,c);dot(x+r+e,y-h+r*1.15,r*.28,c);line(x,y-h+r,x,sh,c,r*.8+2*e);
+  g.lineCap='butt';
+  return hands;
+}
+function path(x1,y1,x2,y2){return Array.from({length:21},(_,i)=>{const u=i/20;return[x1+(x2-x1)*u+Math.sin(u*Math.PI)*34,y1+(y2-y1)*u]})}
+function stroke(pts,c){g.beginPath();pts.forEach(p=>g.lineTo(...p));g.strokeStyle=c;g.lineWidth=4;g.lineJoin='round';g.stroke()}
+// esnek ip: yerçekimi, atalet ve yaylanma (Verlet)
+const RP={},N=18;let F=0,pluck=null;
+function rope(id,a,b,c,len){
+  let r=RP[id];
+  if(!r||r.f<F-1)r=RP[id]={p:Array.from({length:N+1},(_,i)=>{const u=i/N,e=b||[a[0],a[1]+len],x=a[0]+(e[0]-a[0])*u+Math.sin(u*Math.PI)*28,y=a[1]+(e[1]-a[1])*u;return{x,y,X:x,Y:y}}),f:F,step:-1};
+  r.f=F;const p=r.p;
+  if(r.step!==F){
+    r.step=F;
+    const seg=(b?Math.max(60,Math.hypot(b[0]-a[0],b[1]-a[1])*1.1):len)/N;
+    p.forEach(q=>{const vx=(q.x-q.X)*.965,vy=(q.y-q.Y)*.965;q.X=q.x;q.Y=q.y;q.x+=vx;q.y+=vy+.45});
+    for(let n=0;n<8;n++){
+      p[0].x=a[0];p[0].y=a[1];if(b){p[N].x=b[0];p[N].y=b[1]}
+      if(pluck&&pluck.id===id){p[pluck.i].x=pluck.x;p[pluck.i].y=pluck.y}
+      for(let i=0;i<N;i++){const u=p[i],v=p[i+1],dx=v.x-u.x,dy=v.y-u.y,d=Math.hypot(dx,dy)||1,m=(d-seg)/d*.4;
+        u.x+=dx*m;u.y+=dy*m;v.x-=dx*m;v.y-=dy*m}
     }
   }
-  for(let i=0;i<8;i++){
-    const a=-Math.PI/2+(i+.5)*Math.PI/4,[x,y]=pt(a,R*.62);
-    let deg=a*180/Math.PI;if(Math.cos(a)<0)deg+=180;
-    labels[side][i]=el('text',{x,y,transform:`rotate(${deg} ${x} ${y})`},svg);
-    // sideways offset so the two circles' words don't sit on each other when stacked
-    labels[side][i].style.setProperty('--ox',-Math.sin(a)*19+'px');labels[side][i].style.setProperty('--oy',Math.cos(a)*19+'px');
+  p[0].x=a[0];p[0].y=a[1];if(b){p[N].x=b[0];p[N].y=b[1]}
+  stroke(p.map(q=>[q.x,q.y]),c);
+  return[p[N].x,p[N].y];
+}
+
+const H={};
+function draw(){
+  g.clearRect(0,0,W,610);
+  const a=age(),born=a>=0,x=X(t),man=col('man'),wo=col('woman'),ch=col('child'),soft=col('soft'),glow=col('glow'),ink=col('ink');
+  const dead=a>=25,f=born?first():null;
+  if(!dead)cut=false; if(!cut||f===null||walk<1)linked=false;
+  line(L,Y.m,X(26),Y.m,man,3);line(X(26),Y.m,W-R,Y.m,soft,1,[3,6]);
+  line(L,Y.w,W-R,Y.w,wo,3);line(L,Y.c,W-R,Y.c,born?ch:soft,3,born?null:[6,6]);
+  for(let i=0;i<=75;i++){const px=X(i+1),big=i%5===0;line(px,Y.c,px,Y.c+(big?10:5),soft,1);if(i%(W<700?10:5)===0)text(i,px,Y.c+24,soft,11)}
+  const ca=f===null?a:f+(walk>0?Math.max(0,a-25):0),h=born?tall(ca):0,e=f!==null?Math.min(5,1+(a-f)*.4):0;
+  const chest=Y.c-(born?Math.max(h,tall(a))*.6:0),shadow=walk>0,mx=x-(born&&!shadow?20:0);
+  if(dead){H.m=man_(X(26)-20,man);text(fall<1?'Erkek 52, ölüyor':'Erkek 52’de öldü',X(26)-60,Y.m+22,man,15)}
+  else{H.m=man_(mx,man);text('Erkek '+Math.floor(26+t),x,22,man,16)}
+  if(shadow){
+    // önce orta çizgide yürür, sonra merdivenden basamak basamak çıkar
+    const side=x>W/2?-1:1,run=150,n=8,rise=(Y.c-Y.m)/n,v=clamp((walk-.2)/.8)*n,k=Math.min(n-1,Math.floor(v)),fr=v-k,up=clamp(fr/.55);
+    const sx=walk<.2?x+side*run*walk/.2:x+side*run*(1-v/n),sy=walk<.2?Y.c:Y.c-rise*(k+up*up*(3-2*up));
+    const dir=walk===1?1:walk<.2?side:-side;
+    if(walk>.12&&walk<1){g.save();g.globalAlpha=Math.min(1,(walk-.12)*8,(1-walk)*8)*.8;
+      for(let j=0;j<n;j++){const x0=x+side*run*(1-j/n),x1=x+side*run*(1-(j+1)/n),y1=Y.c-rise*(j+1);line(x0,y1+rise,x0,y1,glow,2);line(x0,y1,x1,y1,glow,4)}
+      g.restore()}
+    g.save();g.shadowColor=glow;g.shadowBlur=20;g.translate(sx,0);g.scale(dir,1);
+    H.s=person(0,sy,100,30,'m','#000',0,walk<1?ph:sw0).map(q=>[sx+dir*q[0],q[1]]);g.restore();
+    dot(sx-3,sy-91,2,glow);dot(sx+3,sy-91,2,glow);
+    if(f!==null)text('Gölge '+Math.floor(a),sx,sy-112,glow,18);
   }
-});
-let current=0,details=Array(16).fill('');
-try{const s=JSON.parse(localStorage.getItem('dilim-detay'));if(Array.isArray(s))details=details.map((_,i)=>s[i]||'')}catch(e){}
-function openDetail(i){
-  clearAll();current=i;
-  const d=document.getElementById('detail');
-  d.style.background=colors[i%8];document.getElementById('head').value=texts[i];document.getElementById('area').value=details[i];
-  if(!d.open)d.showModal();
-}
-function setText(i,v){texts[i]=v;render();try{localStorage.setItem('dilim-4',JSON.stringify(texts))}catch(e){}}
-document.getElementById('head').addEventListener('input',e=>setText(current,e.target.value));
-document.getElementById('area').addEventListener('input',e=>{details[current]=e.target.value;try{localStorage.setItem('dilim-detay',JSON.stringify(details))}catch(x){}});
-function drawLabel(i){drawOne(labels[i>>3][i%8],i)}
-function drawOne(t,i){
-  if(i>=8&&full[i-8])i-=8;
-  const x=t.getAttribute('x'),y=+t.getAttribute('y');
-  const words=texts[i].trim().match(/\S{1,10}/g)||[],lines=[];
-  for(const w of words){const last=lines[lines.length-1];if(last&&(last+' '+w).length<=10)lines[lines.length-1]+=' '+w;else lines.push(w)}
-  if(lines.length>3){lines.length=3;lines[2]=lines[2].slice(0,9)+'…'}
-  t.textContent='';
-  lines.forEach((l,n)=>el('tspan',{x,y:y+(n-(lines.length-1)/2)*17+5},t).textContent=l);
-}
-function render(){
-  const on=new Set([...locked,...held.values()]);
-  // side 0 = coloured figure (right), side 1 = plain figure (left)
-  wedges.forEach((list,side)=>list.forEach((w,i)=>{
-    const src=on.has(i)?from[i]:side;
-    w.classList.toggle('on',on.has(i)&&from[i]===0);
-    w.classList.toggle('plain',side===0&&src===1&&!full[i]);
-    drawOne(labels[side][i],i+src*8);
-  }));
-}
-texts.forEach((_,i)=>drawLabel(i));
-const [future,now]=document.querySelectorAll('.room');
-const cores=[],slotOf=[null,null],slots=document.querySelectorAll('.slots i');
-const rooms=[now,future];
-function settle(){
-  cores.forEach((core,n)=>{
-    const lodged=slotOf[n]!==null,svg=rooms[lodged?1-n:n].firstElementChild;
-    if(lodged){core.classList.remove('back');core.style.transform=''}
-    if(core.parentNode!==svg)svg.appendChild(core);
-    core.classList.toggle('over',lodged&&slotOf[1-n]===null);
-  });
-}
-document.querySelectorAll('.time b').forEach((grip,n)=>{
-  const own=n?future:now,other=n?now:future,svg=own.firstElementChild;
-  const core=el('g',{},svg);core.append(...wedges[1-n],...labels[1-n]);
-  cores[n]=core;if(n)core.classList.add('colored');
-  // move only this circle (never the other one), no further than its rubber reaches
-  const place=(dx,dy)=>{
-    const k=440/svg.getBoundingClientRect().width,tx=other.offsetLeft-own.offsetLeft;
-    dx=Math.max(Math.min(0,tx)-30,Math.min(dx,Math.max(0,tx)+30));
-    core.style.transform=dx||dy?`translate(${dx*k}px,${dy*k}px)`:'';
-  };
-  core.addEventListener('pointerdown',e=>{
-    if(!n||e.button||e.ctrlKey||e.metaKey||multi||slotOf[n]!==null)return;
-    e.preventDefault();
-    const x0=e.clientX,y0=e.clientY,id=e.pointerId;let moved=false;
-    const drag=ev=>{
-      if(ev.pointerId!==id)return;
-      if(!moved){
-        if(Math.hypot(ev.clientX-x0,ev.clientY-y0)<8)return;
-        moved=true;held.delete(id);render();core.classList.remove('back');own.style.zIndex=2;other.style.zIndex=1;
-              }
-      place(ev.clientX-x0,0);
-    };
-    const end=ev=>{
-      if(ev.pointerId!==id)return;
-      removeEventListener('pointermove',drag);removeEventListener('pointerup',end);removeEventListener('pointercancel',end);
-      if(!moved)return;
-      core.classList.add('back');place(0,0);
-    };
-    addEventListener('pointermove',drag);addEventListener('pointerup',end);addEventListener('pointercancel',end);
-  });
-  // the small dot: drag it along the line, or drop it into a nest below
-  let start=null,ox=0,oy=0;
-  const put=(x,y)=>{grip.style.transform=x||y?`translate(${x}px,${y}px)`:''};
-  const home=()=>{const r=grip.parentNode.getBoundingClientRect(),t=grip.parentNode.parentNode.getBoundingClientRect();return [r.left+r.width/2,t.top+10]};
-  const toNest=j=>{const [hx,hy]=home(),t=slots[j].getBoundingClientRect();return [t.left+t.width/2-hx,t.bottom-15-hy]};
-  const near=(x,y)=>{const [a,b]=toNest(1-n);return y>9&&Math.hypot(x-a,y-b)<34?1-n:undefined};
-  const park=()=>{if(slotOf[n]!==null&&start===null)put(...toNest(slotOf[n]))};
-  addEventListener('resize',park);
-  // the spring only stretches so far: just past the opposite nest, and not far up or down
-  const pos=e=>{
-    let x=ox+e.clientX-start[0],y=Math.max(-40,Math.min(70,oy+e.clientY-start[1]));
-    const len=Math.hypot(x,y),max=Math.hypot(...toNest(1-n))+30;
-    if(len>max){x*=max/len;y*=max/len}
-    return [x,y];
-  };
-  grip.addEventListener('pointerdown',e=>{
-    if(e.button)return;
-    e.preventDefault();grip.setPointerCapture(e.pointerId);start=[e.clientX,e.clientY];grip.classList.remove('spring');if(slotOf[n]!==null)grip.dataset.pressed=1;
-    const lodged=slotOf[n]!==null;
-    [ox,oy]=lodged?toNest(slotOf[n]):[0,0];slotOf[n]=null;
-    core.classList.remove('back');own.style.zIndex=2;other.style.zIndex=1;
-    settle();if(lodged)place(other.offsetLeft-own.offsetLeft,0);
-    
-  });
-  grip.addEventListener('pointermove',e=>{
-    if(start===null)return;
-    const [x,y]=pos(e),max=other.offsetLeft-own.offsetLeft;
-    const j=near(x,y);
-    if(j===undefined)delete grip.dataset.pressed;
-    // the circle follows its dot sideways, without making the other circle change places
-    place(Math.max(Math.min(0,max),Math.min(x,Math.max(0,max))),0);
-    if(j===undefined)put(x,y);else put(...toNest(j)); // the nest catches the dotslots.forEach((s,i)=>s.classList.toggle('near',i===j));
-  });
-  const drop=e=>{
-    if(start===null)return;
-    const j=e.type==='pointerup'?near(...pos(e)):undefined;
-    start=null;delete grip.dataset.pressed;core.classList.add('back');grip.classList.add('spring');
-    slots.forEach(s=>s.classList.remove('near'));
-    if(j===undefined){place(0,0);put(0,0)}else{slotOf[n]=j;park();settle()}
-  };
-  grip.addEventListener('pointerup',drop);grip.addEventListener('pointercancel',drop);grip.addEventListener('lostpointercapture',drop);
-});
-// slice levels (0-10) on the left figure
-(function(){
-  const N=8,R0=20,core=cores[0];
-  let score=Array(N).fill(5);
-  try{const s=JSON.parse(localStorage.getItem('dilim-puan'));if(Array.isArray(s))score=score.map((v,i)=>Number.isInteger(s[i])&&s[i]>=0&&s[i]<=10?s[i]:v)}catch(e){}
-  const ang=i=>-Math.PI/2+(i+.5)*Math.PI/4,rad=v=>R0+(R-R0)*v/10;
-  // the ball hangs further out than the colour, so a finger does not hide the slice
-  const B0=80,BS=9,far=v=>B0+BS*v;
-  const g=el('g',{class:'radar'},core);
-  // invisible, symmetric: keeps the circle's centre steady for the rubber band
-  el('circle',{cx:CX,cy:CY,r:R+44,fill:'none'},g);
-  const fills=score.map((_,i)=>el('path',{fill:colors[i],'fill-opacity':.75},g));
-  // the same slice lines as the other circle, drawn over the colours
-  wedges[1].forEach(w=>el('path',{class:'rim',d:w.getAttribute('d')},g));
-  core.append(...labels[1]); // slice writing stays above the web
-  const top=el('g',{class:'radar'},core);
-  let mouse=null;
-  const ctrlSet=()=>{
-    if(!mouse||multi||document.getElementById('detail').open)return;
-    const q=new DOMPoint(mouse.clientX,mouse.clientY).matrixTransform(top.getScreenCTM().inverse()),dx=q.x-CX,dy=q.y-CY,len=Math.hypot(dx,dy);
-    if(len>R*1.02)return;
-    const i=Math.floor((Math.atan2(dy,dx)+Math.PI/2+2*Math.PI)/(Math.PI/4))%N;
-    score[i]=Math.max(0,Math.min(10,Math.round((dx*Math.cos(ang(i))+dy*Math.sin(ang(i))-R0)/(R-R0)*10)));
-    show(i);
-    try{localStorage.setItem('dilim-puan',JSON.stringify(score))}catch(x){}
-  };
-  // with Ctrl held, every left slice passed over stays selected and shows on the right
-  const mirror=()=>{
-    if(!mouse||multi||document.getElementById('detail').open)return;
-    const q=new DOMPoint(mouse.clientX,mouse.clientY).matrixTransform(top.getScreenCTM().inverse()),dx=q.x-CX,dy=q.y-CY;
-    if(Math.hypot(dx,dy)>R*1.02)return;
-    const i=Math.floor((Math.atan2(dy,dx)+Math.PI/2+2*Math.PI)/(Math.PI/4))%N;
-    from[i]=1;locked.add(i);render();
-  };
-  addEventListener('pointermove',e=>{mouse=e;if(e.pointerType==='mouse'&&(e.ctrlKey||e.metaKey))mirror()});
-  addEventListener('keydown',e=>{if(e.key==='Control'||e.key==='Meta')mirror()});
-  // holding the mouse button gives scores; a double click (writing) puts them back
-  let before=null,last=0;
-  core.addEventListener('dblclick',()=>{
-    if(!before)return;
-    score=[...before];draw();
-    try{localStorage.setItem('dilim-puan',JSON.stringify(score))}catch(x){}
-  });
-  const dots=score.map((_,i)=>{
-    const d=el('g',{class:'dot',tabindex:0,role:'slider','aria-label':'Dilim '+(i+1)+' puanı','aria-valuemin':0,'aria-valuemax':10},top);
-    const c=Math.cos(ang(i)),n=Math.sin(ang(i));
-    el('path',{class:'track'},d);
-    el('path',{class:'band',fill:colors[i]},d);
-    el('circle',{class:'hit'},d);
-    el('circle',{class:'ball',style:'stroke:'+colors[i]},d);
-    el('text',{},d);
-    const set=v=>{
-      score[i]=Math.max(0,Math.min(10,v));draw();
-      try{localStorage.setItem('dilim-puan',JSON.stringify(score))}catch(e){}
-    };
-    let id=null,grab=0;
-    const move=e=>{
-      if(e.pointerId!==id)return;
-      const q=new DOMPoint(e.clientX,e.clientY).matrixTransform(top.getScreenCTM().inverse());
-      if(Math.floor((Math.atan2(q.y-CY,q.x-CX)+Math.PI/2+2*Math.PI)/(Math.PI/4))%N!==i)return;
-      const along=(q.x-CX)*Math.cos(ang(i))+(q.y-CY)*Math.sin(ang(i));
-      set(Math.round((along-grab-B0)/BS));
-    };
-    const stop=e=>{if(e.pointerId===id){id=null;d.classList.remove('pulling')}};
-    d.addEventListener('pointerdown',e=>{
-      if(e.ctrlKey||e.metaKey||e.pointerType==='mouse'&&!multi&&!e.target.matches('.hit,.ball'))return;
-      e.stopPropagation();e.preventDefault();
-      if(e.button)return;
-      id=e.pointerId;d.setPointerCapture(id);
-      const q=new DOMPoint(e.clientX,e.clientY).matrixTransform(top.getScreenCTM().inverse());
-      grab=(q.x-CX)*c+(q.y-CY)*n-far(score[i]);d.classList.add('pulling');
-    });
-    d.addEventListener('pointermove',move);
-    ['pointerup','pointercancel','lostpointercapture'].forEach(n=>d.addEventListener(n,stop));
-    d.addEventListener('contextmenu',e=>e.preventDefault());
-    d.addEventListener('dblclick',()=>openDetail(i+8));
-    d.addEventListener('keydown',e=>{
-      const step={ArrowUp:1,ArrowRight:1,ArrowDown:-1,ArrowLeft:-1}[e.key];
-      if(step){e.preventDefault();set(score[i]+step)}
-    });
-    return d;
-  });
-  // the ball shows for the slice under the mouse, or the one last touched
-  const show=j=>{dots.forEach((d,i)=>d.classList.toggle('over',i===j));draw()};
-  const hover=e=>{
-    if(e.buttons&&e.type==='pointermove')return;
-    const own=dots.indexOf(e.target.closest('.dot'));
-    const q=new DOMPoint(e.clientX,e.clientY).matrixTransform(top.getScreenCTM().inverse()),dx=q.x-CX,dy=q.y-CY;
-    const j=own>=0?own:Math.hypot(dx,dy)<=R?Math.floor((Math.atan2(dy,dx)+Math.PI/2+2*Math.PI)/(Math.PI/4))%N:-1;
-    if(j<0||!dots[j].classList.contains('over'))show(j);
-  };
-  core.addEventListener('pointermove',hover);core.addEventListener('pointerdown',hover,true);
-  core.addEventListener('pointerleave',e=>{if(e.pointerType!=='touch')show(-1)});
-  addEventListener('pointerdown',e=>{if(!core.contains(e.target))show(-1)});
-  // phones ignore touch-action on shapes inside a drawing: stop the page from scrolling instead
-  cores.forEach(g=>g.addEventListener('touchmove',e=>e.preventDefault(),{passive:false}));
-  // press anywhere in a slice and pull: outwards raises its score, inwards lowers it
-  core.addEventListener('pointerdown',e=>{
-    if(e.pointerType==='mouse'){
-      if(multi)return;
-      mouse=e;
-      if(e.ctrlKey||e.metaKey){mirror();return}
-      if(e.button||e.target.matches('.hit,.ball'))return;
-      if(Date.now()-last>500)before=[...score];
-      last=Date.now();
-      const move=ev=>{if(ev.pointerId!==e.pointerId||ev.ctrlKey||ev.metaKey)return;mouse=ev;ctrlSet()};
-      const end=ev=>{if(ev.pointerId!==e.pointerId)return;removeEventListener('pointermove',move);removeEventListener('pointerup',end);removeEventListener('pointercancel',end)};
-      addEventListener('pointermove',move);addEventListener('pointerup',end);addEventListener('pointercancel',end);
-      ctrlSet();
-      return;
+  H.w=person(x,Y.w,100,17+t,'f',wo);text('Kadın '+Math.floor(17+t),x,Y.w+24,wo,16);
+  if(born){
+    if(f!==null&&!shadow){g.shadowColor=glow;g.shadowBlur=14;person(x,Y.c-e,tall(a)-2*e,a,'m','#000',e);g.shadowBlur=0}
+    H.c=person(x,Y.c,h,ca,'m',ch);
+    const shown=Math.floor(ca);
+    text(stage(shown)+' '+shown,x,Y.c+44,ch,16);
+  }else text('henüz sadece bir çizgi',W/2,Y.c-16,soft);
+  bond=[];loose=null;
+  if(born){
+    const hh=ca,hc=Y.c-h*.87+2*h*(.17-.085*grow(hh));
+    const pull=m=>down&&down.mode===m&&trail.length>1?trail[1]:null;
+    rope('w',H.w[1],H.c[1],wo);dot(...H.w[1],4.5,wo);dot(...H.c[1],4.5,ch);
+    const held=cut?null:pull('release')||H.c[0];
+    const me=rope('m',H.m,held,man,115);dot(...H.m,4.5,man);
+    dot(...me,4.5,cut||pull('release')?man:ch);
+    if(shadow){
+      const to=linked?H.c[0]:pull('link');
+      const end=rope('s',H.s[0],to,glow,65);
+      dot(...H.s[0],4.5,glow);dot(...end,linked?4.5:walk===1?11:4.5,linked?ch:glow);
+      if(!linked&&walk===1)loose=end;
     }
-    if(e.button||e.ctrlKey||e.metaKey||multi||e.target.closest('.dot'))return;
-    const id=e.pointerId,x0=e.clientX,y0=e.clientY;let slice=null,moved=false;
-    const where=ev=>{const q=new DOMPoint(ev.clientX,ev.clientY).matrixTransform(top.getScreenCTM().inverse());return [q.x-CX,q.y-CY]};
-    const pick=([dx,dy])=>Math.hypot(dx,dy)>R0?Math.floor((Math.atan2(dy,dx)+Math.PI/2+2*Math.PI)/(Math.PI/4))%N:null;
-    slice=pick(where(e));
-    const move=ev=>{
-      if(ev.pointerId!==id)return;
-      if(!moved){if(Math.hypot(ev.clientX-x0,ev.clientY-y0)<6)return;moved=true;held.delete(id);render()}
-      const q=where(ev);
-      if(slice===null)slice=pick(q);
-      if(slice===null||pick(q)!==slice||Math.hypot(...q)>R*1.25)return;
-      show(slice);
-      const along=q[0]*Math.cos(ang(slice))+q[1]*Math.sin(ang(slice));
-      score[slice]=Math.max(0,Math.min(10,Math.round((along-R0)/(R-R0)*10)));draw();
-      try{localStorage.setItem('dilim-puan',JSON.stringify(score))}catch(x){}
-    };
-    const end=ev=>{if(ev.pointerId!==id)return;removeEventListener('pointermove',move);removeEventListener('pointerup',end);removeEventListener('pointercancel',end)};
-    addEventListener('pointermove',move);addEventListener('pointerup',end);addEventListener('pointercancel',end);
-  });
-  function draw(){
-    const none=score.every(v=>!v);
-    document.body.classList.toggle('zeroed',none);
-    // each slice is filled across its whole width, up to its level
-    fills.forEach((f,i)=>{
-      const a=-Math.PI/2+i*Math.PI/4,r=rad(score[i]),side=r*Math.cos(Math.PI/8);
-      const d=score[i]?'M'+[[CX,CY],pt(a,side),pt(a+Math.PI/8,r),pt(a+Math.PI/4,side)].join('L')+'Z':'';
-      f.setAttribute('d',d);
-    });
-    fills.forEach((f,i)=>f.setAttribute('fill-opacity',.2+.055*score[i])); // pale when low, same as the right figure when full
-    // sizes are in screen pixels, so the ball stays finger-sized on a small phone
-    const m=top.getScreenCTM(),px=m&&m.a?1/Math.hypot(m.a,m.b):1;
-    dots.forEach((d,i)=>{
-      const [track,band,hit,ball,num]=d.children,c=Math.cos(ang(i)),n=Math.sin(ang(i));
-      const [x0,y0]=pt(ang(i),rad(score[i])),[x,y]=pt(ang(i),far(score[i]));
-      const end=4,mid=Math.max(1.5,4-score[i]/4),q=2*mid-end,mx=(x0+x)/2,my=(y0+y)/2; // thinner the further it stretches
-      band.setAttribute('d',`M${x0-n*end} ${y0+c*end}Q${mx-n*q} ${my+c*q} ${x-n*end} ${y+c*end}L${x+n*end} ${y-c*end}Q${mx+n*q} ${my-c*q} ${x0+n*end} ${y0-c*end}Z`);
-      track.setAttribute('d','M'+pt(ang(i),R0)+'L'+[x,y]);track.style.strokeWidth=18*px;
-      for(const [o,r] of [[hit,18],[ball,11]]){o.setAttribute('cx',x);o.setAttribute('cy',y);o.setAttribute('r',r*px)}
-      num.setAttribute('x',x);num.setAttribute('y',y+4.5*px);num.style.fontSize=13*px+'px';
-      num.textContent=score[i];
-      d.setAttribute('aria-valuenow',score[i]);
-    });
-    score.forEach((v,i)=>full[i]=v===10);render();
   }
+  pins.forEach(p=>{const px=X(p+1);dot(px,Y.c,8,glow);dot(px,Y.c,5,'#000');text('🕊 '+p,px,Y.c+64,ink,13)});
+  line(x,30,x,568,ink,1,[2,5]);dot(X(goal),586,18,ink);text('⇔',X(goal),593,col('bg'),20);
+  const s=!born?'Henüz çocuk yok. Sürüklemeye devam et.':!dead?'Anne ve babayla bağ duruyor.':fall<1?'Erkek ölüyor…':!cut?'Erkek öldü. Daha ileri gitmek için ortadakinin elindeki ipe dokunup ipi bırak.':linked?'Ortadaki artık gölgenin ipini tutuyor.':shadow&&walk<1?'Gölge içeriden çıkıp yürüyor…':shadow?'İlerlemek için gölgenin ipinin ucunu ortadakinin eline sürükle.':'İp bırakıldı. Takılma olmadığı için gölge yok.';
+  if(info.textContent!==s)info.textContent=s;
+}
+function toggle(p){
+  p=Math.floor(p);if(p<0||p>75)return;
+  const n=pins.find(q=>Math.abs(q-p)<=(W<600?1:0));
+  if(n!==undefined)pins=pins.filter(q=>q!==n);else if(pins.length<3)pins.push(p);
   draw();
-})();
-// fixed 10s on the right figure
-for(let i=0;i<8;i++){const [x,y]=pt(-Math.PI/2+(i+.5)*Math.PI/4,R*.82);el('text',{class:'ten',x,y:y+7},cores[1]).textContent='10'}
-// mechanical clips and the springs that tie each dot to its place on the line
-slots.forEach(s=>s.innerHTML='<svg viewBox="0 0 68 34"><path class="jaw l" d="M14 1V15Q15 32 31 34"/><path class="jaw r" d="M54 1V15Q53 32 37 34"/><circle class="bolt" cx="14" cy="1" r="5"/><circle class="bolt" cx="54" cy="1" r="5"/></svg>');
-const dots=[...document.querySelectorAll('.time b')],springLayer=document.getElementById('springs');
-const ties=dots.map((d,n)=>{const color=n?'#ff9f43':'var(--ink)';return [el('path',{style:'stroke:'+color+';stroke-width:3;stroke-linejoin:round'},springLayer),el('circle',{r:14,style:'stroke:'+color+';stroke-width:3'},springLayer)]});
-const bands=[0,1].map(n=>{const color=n?'#ff9f43':'var(--ink)';return [el('path',{style:`fill:${color};fill-opacity:.6`},springLayer),el('circle',{r:6,style:`fill:${color}`},springLayer)]});
-function stretchBands(){
-  cores.forEach((core,n)=>{
-    const [band,pin]=bands[n],v=rooms[n].firstElementChild.getBoundingClientRect(),c=(core.querySelector('.radar>circle')||core).getBoundingClientRect(); // the ball must not shift the measured centre
-   
-    const x0=v.left+220*v.width/440,y0=v.top+322*v.width/440,x=c.left+c.width/2,y=c.top+c.height/2,len=Math.hypot(x-x0,y-y0);
-    pin.setAttribute('cx',x0);pin.setAttribute('cy',y0);
-    if(len<3){band.setAttribute('d','');return}
-    const ux=-(y-y0)/len,uy=(x-x0)/len,end=7,mid=Math.max(1.5,7-len/50),mx=(x0+x)/2,my=(y0+y)/2,q=2*mid-end; // thinner the further it stretches
-    band.setAttribute('d',`M${x0+ux*end} ${y0+uy*end}Q${mx+ux*q} ${my+uy*q} ${x+ux*end} ${y+uy*end}L${x-ux*end} ${y-uy*end}Q${mx-ux*q} ${my-uy*q} ${x0-ux*end} ${y0-uy*end}Z`);
-  });
 }
-(function tick(){
-  stretchBands();
-  const line=document.querySelector('.time').getBoundingClientRect().top+10;
-  const at=dots.map((d,n)=>{
-    const p=d.parentNode.getBoundingClientRect(),r=d.getBoundingClientRect();
-    const hx=p.left+p.width/2,x=r.left+r.width/2,y=r.top+r.height/2,dx=x-hx,dy=y-line,len=Math.hypot(dx,dy);
-    let path='';
-    if(len>3){
-      const turns=14,a=Math.max(3,9-len/70),ux=dx/len,uy=dy/len;
-      path=`M${hx} ${line}`;
-      for(let k=1;k<turns;k++){const t=len*k/turns,w=k%2?a:-a;path+=`L${hx+ux*t-uy*w} ${line+uy*t+ux*w}`}
-      path+=`L${x} ${y}`;
-    }
-    ties[n][0].setAttribute('d',path);ties[n][1].setAttribute('cx',hx);ties[n][1].setAttribute('cy',line);
-    return [x,y];
-  });
-  slots.forEach((s,j)=>{const r=s.getBoundingClientRect();s.classList.toggle('caught',at.some(([x,y],n)=>!dots[n].dataset.pressed&&Math.hypot(x-r.left-r.width/2,y-r.bottom+15)<5))});
-  requestAnimationFrame(tick);
-})();
-render();
-addEventListener('keydown',e=>{if((e.key==='Control'||e.key==='Meta')&&!multi){const i=wedges[0].findIndex(w=>w.matches(':hover'));if(i>=0){from[i%8]=i>>3;locked.add(i%8);render()}}});
-addEventListener('pointermove',e=>{if(!multi&&locked.size&&!e.ctrlKey&&!e.metaKey){locked.clear();render()}});
-// a click outside the box closes it (a text selection dragged outside does not)
-const box=document.getElementById('detail');
-const outside=e=>{const r=box.getBoundingClientRect();return e.target===box&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)};
-let pressedOut=false;
-box.addEventListener('pointerdown',e=>pressedOut=outside(e));
-box.addEventListener('click',e=>{if(pressedOut&&outside(e))box.close()});
-document.getElementById('close').onclick=()=>document.getElementById('detail').close();
-addEventListener('keyup',e=>{if((e.key==='Control'||e.key==='Meta')&&!multi){locked.clear();render()}});
-const release=e=>{held.delete(e.pointerId);render()};
-addEventListener('pointerup',release);addEventListener('pointercancel',release);
-addEventListener('blur',()=>{held.clear();if(!multi)locked.clear();render()});
-function clearAll(){locked.clear();held.clear();render()}
-document.getElementById('clear').onclick=clearAll;
-addEventListener('keydown',e=>{if(e.key==='Escape')clearAll()});
-document.getElementById('multi').onclick=function(){multi=!multi;this.setAttribute('aria-pressed',multi);if(!multi)clearAll()};
+const pos=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)/S,(e.clientY-r.top)/S]};
+cv.onpointerdown=e=>{
+  const p=pos(e);let mode='time';
+  if(loose&&Math.hypot(p[0]-loose[0],p[1]-loose[1])<44)mode='link';
+  else if(Math.abs(p[1]-Y.c)<22)mode='tap';
+  else if(fall===1&&!cut&&H.c&&Math.hypot(p[0]-H.c[0][0],p[1]-H.c[0][1])<40)mode='release';
+  else for(const id in RP){if(RP[id].f<F-1)continue;const i=RP[id].p.findIndex((q,i)=>i>1&&i<N-1&&Math.hypot(p[0]-q.x,p[1]-q.y)<20);if(i>0){mode='pluck';pluck={id,i,x:p[0],y:p[1]};break}}
+  down={p,mode,moved:false};trail=[p];cv.setPointerCapture(e.pointerId);
+  if(mode==='time'){goal=T(p[0]);trail=[]}
+};
+cv.onpointermove=e=>{
+  if(!down)return;const p=pos(e);
+  if(Math.abs(p[0]-down.p[0])>6)down.moved=true;
+  if(down.mode==='tap'&&down.moved)down.mode='time';
+  if(down.mode==='time'){goal=T(p[0]);trail=[]}
+  else if(down.mode==='pluck'){pluck.x=p[0];pluck.y=p[1]}
+  else if(down.mode==='release'){if(down.moved)trail=[H.m,p];draw()
+  }else if(down.mode==='link'){trail=[H.s[0],p];draw()}
+};
+cv.onpointerup=e=>{
+  if(!down)return;const p=pos(e);
+  if(down.mode==='tap')toggle(T(down.p[0])-1);
+  if(down.mode==='release')cut=true;
+  if(down.mode==='link'&&Math.hypot(p[0]-H.c[0][0],p[1]-H.c[0][1])<45)linked=true;
+  down=null;pluck=null;trail=[];draw();
+};
+cv.onpointercancel=()=>{pluck=null;down=null;trail=[];draw()};
+cv.onkeydown=e=>{
+  const d={ArrowRight:1,ArrowLeft:-1}[e.key];
+  if(d){e.preventDefault();goal=Math.max(0,Math.min(MAX,goal+d*.5))}
+  if(e.key==='k'&&fall===1){if(cut)linked=first()!==null;cut=true;draw()}
+};
+document.getElementById('pin').onclick=()=>{const p=Math.floor(age());if(p<0)info.textContent='Önce çocuk doğana kadar sürükle.';else if(!pins.includes(p))toggle(p)};
+document.getElementById('clear').onclick=()=>{pins=[];draw()};
+document.getElementById('reset').onclick=()=>{t=goal=fall=gone=walk=0;pins=[];cut=linked=false};
+let S=1,hold=0;
+const wrap=document.getElementById('wrap'),act=document.getElementById('act');
+function resize(){
+  const w=wrap.clientWidth,h=wrap.clientHeight,d=devicePixelRatio||1;
+  S=Math.max(.5,Math.min(1,h/610));W=w/S;cv.width=w*d;cv.height=h*d;g.setTransform(d*S,0,0,d*S,0,0);draw();
+}
+new ResizeObserver(resize).observe(wrap);
+[['back',-1],['fwd',1]].forEach(([id,d])=>{
+  const b=document.getElementById(id);
+  b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);hold=d};
+  b.onpointerup=b.onpointercancel=b.onlostpointercapture=()=>hold=0;
+  b.onclick=e=>{if(e.detail===0)goal=Math.max(0,Math.min(MAX,goal+d))};
+});
+act.onclick=()=>{if(fall===1&&!cut)cut=true;else if(cut&&walk===1)linked=true};
+matchMedia('(prefers-color-scheme:dark)').addEventListener('change',draw);
+new MutationObserver(draw).observe(document.documentElement,{attributes:true});
+resize();
+const slow=matchMedia('(prefers-reduced-motion:reduce)');
+const toward=(v,to,d)=>v<to?Math.min(to,v+d):Math.max(to,v-d);
+function tick(now){
+  F++;
+  if(hold)goal=Math.max(0,Math.min(MAX,goal+hold*Math.min(.05,(now-last)/1000||0)*3.5));
+  const label=fall===1&&!cut?'İpi bırak':cut&&walk===1&&!linked?'Gölgenin ipini tut':'';
+  if(label)act.textContent=label;act.style.visibility=label?'visible':'hidden';
+  const dt=Math.min(.05,(now-last)/1000||0),q=slow.matches?99:1;last=now;
+  const stuck=pins.some(p=>p<=25);
+  if(!cut||(stuck&&!linked))goal=Math.min(goal,26);
+  const before=t;t=toward(t,goal,dt*3.5*q);
+  ph+=(t-before)*2.6;
+  if(t===before&&walk>0&&walk<1)ph+=(cut?1:-1)*dt*9;
+  sw0=t!==before&&!slow.matches?ph:0;
+  fall=toward(fall,t>=26?1:0,dt/3.5*q);
+  gone=toward(gone,t>=27?1:0,dt/3*q);
+  if(t<26)cut=false;
+  walk=toward(walk,cut&&pins.some(p=>age()>=p)?1:0,dt/6*q);
+  draw();requestAnimationFrame(tick);
+}
+requestAnimationFrame(tick);
 </script>
 </body>
 </html>
