@@ -45,7 +45,7 @@ const col=n=>getComputedStyle(document.documentElement).getPropertyValue('--'+n)
 const X=v=>L+v/MAX*(W-L-R),T=x=>Math.max(0,Math.min(MAX,(x-L)/(W-L-R)*MAX));
 const age=()=>t-1,grow=a=>Math.min(Math.max(a,0),18)/18,tall=a=>100*(.42+.58*grow(Math.floor(a*2)/2));
 const stage=a=>a<3?'Bebek':a<13?'Çocuk':a<18?'Ergen':'Yetişkin';
-let fall=0,gone=0,walk=0,merge=0,goal=0,ph=0,sw0=0,last=0;
+let fall=0,gone=0,walk=0,merge=0,toss=0,goal=0,ph=0,sw0=0,last=0;
 const clamp=v=>Math.max(0,Math.min(1,v));
 const SA=25; // adam ölünce gölge bu yaşta kalır
 const ease=v=>v*v*(3-2*v);
@@ -242,6 +242,12 @@ function absorb(x,glow){
   g.restore();
 }
 
+// çocuk doğduğu anda ipin ucu elden doğrudan ortaya fırlar
+function fling(hand,len,to,bend,lift){
+  const u=1-(1-toss)*(1-toss),v=1-u,a=[hand[0],hand[1]+len],c=[(a[0]+to[0])/2+bend,Math.min(a[1],to[1])-lift];
+  return[v*v*a[0]+2*v*u*c[0]+u*u*to[0],v*v*a[1]+2*v*u*c[1]+u*u*to[1]];
+}
+
 const H={};
 function draw(){
   g.clearRect(0,0,W,610);
@@ -278,13 +284,21 @@ function draw(){
     text(stage(shown)+' '+shown,x,Y.c+44,ch,16);
   }else text('henüz sadece bir çizgi',W/2,Y.c-16,soft);
   bond=[];loose=null;
+  if(!born){ // çocuk yokken ipler anne ve babanın elinde
+    const we=rope('w',H.w[1],null,wo,40),me=rope('m',H.m,null,man,80);
+    dot(...H.w[1],4.5,wo);dot(...we,4.5,wo);dot(...H.m,4.5,man);dot(...me,4.5,man);
+  }
   if(born){
     const hh=ca,hc=Y.c-h*.87+2*h*(.17-.085*grow(hh));
     const pull=m=>down&&down.mode===m&&trail.length>1?trail[1]:null;
-    rope('w',H.w[1],H.c[1],wo);dot(...H.w[1],4.5,wo);dot(...H.c[1],4.5,ch);
-    const held=cut?null:pull('release')||H.c[0];
+    const flying=toss<1;
+    const we=rope('w',H.w[1],flying?fling(H.w[1],40,H.c[1],-60,50):H.c[1],wo);dot(...H.w[1],4.5,wo);dot(...we,4.5,flying?wo:ch);
+    const held=cut?null:flying?fling(H.m,80,H.c[0],70,10):pull('release')||H.c[0];
     const me=rope('m',H.m,held,man,115);dot(...H.m,4.5,man);
-    dot(...me,4.5,cut||pull('release')?man:ch);
+    dot(...me,4.5,cut||flying||pull('release')?man:ch);
+    // çocuk ipleri yakalayınca kısa bir parlama
+    const got=clamp((toss-.7)/.3);
+    if(got>0&&got<1)[[H.c[0],man],[H.c[1],wo]].forEach(([q,c])=>{g.globalAlpha=1-got;g.beginPath();g.arc(q[0],q[1],5+got*18,0,7);g.strokeStyle=c;g.lineWidth=2.5;g.stroke();g.globalAlpha=1});
     if(shadow&&merge<.78){
       const to=linked?H.c[0]:pull('link');
       const end=rope('s',H.s[0],to,glow,65);
@@ -294,7 +308,7 @@ function draw(){
   }
   pins.forEach(p=>{const px=X(p+1);dot(px,Y.c,8,glow);dot(px,Y.c,5,'#000');text('🕊 '+p,px,Y.c+64,ink,13)});
   line(x,30,x,568,ink,1,[2,5]);dot(X(goal),586,18,ink);text('⇔',X(goal),593,col('bg'),20);
-  const s=!born?'Henüz çocuk yok. Sürüklemeye devam et.':!dead?'Anne ve babayla bağ duruyor.':fall<1?'Erkek ölüyor…':!cut?'Erkek öldü. Daha ileri gitmek için ortadakinin elindeki ipe dokunup ipi bırak.':merge===1?'Gölge adamın içine girdi. Artık tek.':merge>0?mergeStep():linked?'Gölge '+SA+' yaşında bekliyor. İleri git, ortadaki ona yetişsin.':shadow&&walk<1?'Gölge içeriden çıkıp yürüyor…':shadow?'İlerlemek için gölgenin ipinin ucunu ortadakinin eline sürükle.':'İp bırakıldı. Takılma olmadığı için gölge yok.';
+  const s=!born?'Anne ve babanın elinde birer ip var. Çocuk doğana kadar sürükle.':toss<1?'Çocuk doğdu. İplerini ortaya atıyorlar…':!dead?'Anne ve babayla bağ duruyor.':fall<1?'Erkek ölüyor…':!cut?'Erkek öldü. Daha ileri gitmek için ortadakinin elindeki ipe dokunup ipi bırak.':merge===1?'Gölge adamın içine girdi. Artık tek.':merge>0?mergeStep():linked?'Gölge '+SA+' yaşında bekliyor. İleri git, ortadaki ona yetişsin.':shadow&&walk<1?'Gölge içeriden çıkıp yürüyor…':shadow?'İlerlemek için gölgenin ipinin ucunu ortadakinin eline sürükle.':'İp bırakıldı. Takılma olmadığı için gölge yok.';
   if(info.textContent!==s)info.textContent=s;
 }
 function toggle(p){
@@ -372,6 +386,7 @@ function tick(now){
   fall=toward(fall,t>=26?1:0,dt/3.5*q);
   gone=toward(gone,t>=27?1:0,dt/3*q);
   if(t<26)cut=false;
+  toss=t>=1?toward(toss,1,dt/.6*q):0;
   const f=first();
   walk=toward(walk,cut&&f!==null?1:0,dt/9*q);
   // ortadaki, takıldığı yaştan büyüyüp gölgenin yaşına varınca birleşirler
